@@ -54,8 +54,8 @@ static const struct rhashtable_params batadv_wifi_net_devices_params = {
 static struct rhashtable batadv_wifi_net_devices;
 
 /**
- * batadv_hardif_release() - release hard interface from lists and queue for
- *  free after rcu grace period
+ * batadv_hardif_release() - release hard interface and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the hard interface
  */
 void batadv_hardif_release(struct kref *ref)
