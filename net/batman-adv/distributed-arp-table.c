@@ -174,8 +174,8 @@ static void batadv_dat_start_timer(struct batadv_priv *bat_priv)
 }
 
 /**
- * batadv_dat_entry_release() - release dat_entry from lists and queue for free
- *  after rcu grace period
+ * batadv_dat_entry_release() - release dat_entry and queue for free after rcu
+ *  grace period
  * @ref: kref pointer of the dat_entry
  */
 static void batadv_dat_entry_release(struct kref *ref)

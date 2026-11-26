@@ -35,8 +35,8 @@
 #include "tvlv.h"
 
 /**
- * batadv_tvlv_handler_release() - release tvlv handler from lists and queue for
- *  free after rcu grace period
+ * batadv_tvlv_handler_release() - release tvlv handler and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the tvlv
  */
 static void batadv_tvlv_handler_release(struct kref *ref)
@@ -97,7 +97,7 @@ batadv_tvlv_handler_get(struct batadv_priv *bat_priv, u8 type, u8 version)
 }
 
 /**
- * batadv_tvlv_container_release() - release tvlv from lists and free
+ * batadv_tvlv_container_release() - release tvlv and free
  * @ref: kref pointer of the tvlv
  */
 static void batadv_tvlv_container_release(struct kref *ref)

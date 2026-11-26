@@ -418,8 +418,8 @@ void batadv_tt_local_unreserve_vlan(struct batadv_priv *bat_priv)
 }
 
 /**
- * batadv_tt_local_entry_release() - release tt_local_entry from lists and queue
- *  for free after rcu grace period
+ * batadv_tt_local_entry_release() - release tt_local_entry and queue for free
+ *  after rcu grace period
  * @ref: kref pointer of the batadv_tt_local_entry
  */
 static void batadv_tt_local_entry_release(struct kref *ref)
@@ -605,8 +605,8 @@ static void batadv_tt_global_size_dec(struct batadv_orig_node *orig_node,
 }
 
 /**
- * batadv_tt_orig_list_entry_release() - release tt orig entry from lists and
- *  queue for free after rcu grace period
+ * batadv_tt_orig_list_entry_release() - release tt orig entry and queue for
+ *  free after rcu grace period
  * @ref: kref pointer of the tt orig entry
  */
 static void batadv_tt_orig_list_entry_release(struct kref *ref)

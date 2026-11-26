@@ -207,8 +207,8 @@ out:
 }
 
 /**
- * batadv_orig_node_vlan_release() - release originator-vlan object from lists
- *  and queue for free after rcu grace period
+ * batadv_orig_node_vlan_release() - release originator-vlan object and queue
+ *  for free after rcu grace period
  * @ref: kref pointer of the originator-vlan object
  */
 void batadv_orig_node_vlan_release(struct kref *ref)
@@ -251,8 +251,8 @@ err:
 }
 
 /**
- * batadv_neigh_ifinfo_release() - release neigh_ifinfo from lists and queue for
- *  free after rcu grace period
+ * batadv_neigh_ifinfo_release() - release neigh_ifinfo and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the neigh_ifinfo
  */
 void batadv_neigh_ifinfo_release(struct kref *ref)
@@ -288,8 +288,8 @@ void batadv_hardif_neigh_release(struct kref *ref)
 }
 
 /**
- * batadv_neigh_node_release() - release neigh_node from lists and queue for
- *  free after rcu grace period
+ * batadv_neigh_node_release() - release neigh_node and queue for free after rcu
+ *  grace period
  * @ref: kref pointer of the neigh_node
  */
 void batadv_neigh_node_release(struct kref *ref)
@@ -820,8 +820,8 @@ out_put_mesh_iface:
 }
 
 /**
- * batadv_orig_ifinfo_release() - release orig_ifinfo from lists and queue for
- *  free after rcu grace period
+ * batadv_orig_ifinfo_release() - release orig_ifinfo and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the orig_ifinfo
  */
 void batadv_orig_ifinfo_release(struct kref *ref)
