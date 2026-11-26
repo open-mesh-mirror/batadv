@@ -470,8 +470,8 @@ free_skb:
  * @frag_head: header to use in new fragment
  * @fragment_size: size of new fragment
  *
- * Split the passed skb into two fragments: A new one with size matching the
- * passed mtu and the old one with the rest. The new skb contains data from the
+ * Split the passed skb into two fragments: A new one with @fragment_size bytes
+ * of payload and the old one with the rest. The new skb contains data from the
  * tail of the old skb.
  *
  * Return: the new fragment, NULL on error.

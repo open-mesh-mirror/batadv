@@ -724,13 +724,13 @@ void batadv_update_min_mtu(struct net_device *mesh_iface)
 }
 
 /**
- * batadv_hardif_activate_interface() - move a hard interface to the active
- *  state
+ * batadv_hardif_activate_interface() - start activation of a hard interface
  * @hard_iface: the interface that has come up
  *
- * Activate an interface, select it as the primary interface if no
- * primary is currently active and invoke the algorithm-specific
- * activate hook.
+ * Move an inactive interface to BATADV_IF_TO_BE_ACTIVATED, select it as the
+ * primary interface if no primary is currently active and invoke the
+ * algorithm-specific activate hook. The routing algorithm then moves it to
+ * BATADV_IF_ACTIVE.
  */
 static void
 batadv_hardif_activate_interface(struct batadv_hard_iface *hard_iface)
