@@ -143,8 +143,8 @@ static bool batadv_compare_claim(const struct hlist_node *node,
 }
 
 /**
- * batadv_backbone_gw_release() - release backbone gw from lists and queue for
- *  free after rcu grace period
+ * batadv_backbone_gw_release() - release backbone gw and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the backbone gw
  */
 static void batadv_backbone_gw_release(struct kref *ref)
@@ -171,8 +171,8 @@ static void batadv_backbone_gw_put(struct batadv_bla_backbone_gw *backbone_gw)
 }
 
 /**
- * batadv_claim_release() - release claim from lists and queue for free after
- *  rcu grace period
+ * batadv_claim_release() - release claim and queue for free after rcu grace
+ *  period
  * @ref: kref pointer of the claim
  */
 static void batadv_claim_release(struct kref *ref)

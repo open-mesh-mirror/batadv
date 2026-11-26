@@ -56,8 +56,8 @@
 #define BATADV_DHCP_CHADDR_OFFSET	28
 
 /**
- * batadv_gw_node_release() - release gw_node from lists and queue for free
- *  after rcu grace period
+ * batadv_gw_node_release() - release gw_node and queue for free after rcu grace
+ *  period
  * @ref: kref pointer of the gw_node
  */
 void batadv_gw_node_release(struct kref *ref)
