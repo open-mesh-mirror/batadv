@@ -1115,7 +1115,7 @@ void batadv_tp_start(struct batadv_priv *bat_priv, const u8 *dst,
 	 */
 	tp_vars->cc.ss_threshold = BATADV_TP_AWND;
 
-	/* RTO initial value is 3 seconds.
+	/* RTO initial value is 1 second.
 	 * Details in Section 2.1 of RFC6298
 	 */
 	WRITE_ONCE(tp_vars->cc.rto, 1000);
