@@ -1708,6 +1708,8 @@ out:
  * batadv_tp_meter_recv() - main TP Meter receiving function
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the buffer containing the received packet
+ *
+ * The skb is always consumed.
  */
 void batadv_tp_meter_recv(struct batadv_priv *bat_priv, struct sk_buff *skb)
 {

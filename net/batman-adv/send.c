@@ -965,6 +965,8 @@ static int __batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
  * after that. Furthermore, queues additional retransmissions on wireless
  * interfaces.
  *
+ * The skb is not consumed by this function.
+ *
  * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
  */
 int batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
