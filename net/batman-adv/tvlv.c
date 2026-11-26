@@ -214,7 +214,7 @@ static void batadv_tvlv_container_remove(struct batadv_priv *bat_priv,
  *  provided type and version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv container type to unregister
- * @version: tvlv container type to unregister
+ * @version: tvlv container version to unregister
  */
 void batadv_tvlv_container_unregister(struct batadv_priv *bat_priv,
 				      u8 type, u8 version)

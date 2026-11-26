@@ -1028,7 +1028,7 @@ free_orig_node:
 /**
  * batadv_purge_neigh_ifinfo() - purge obsolete ifinfo entries from neighbor
  * @bat_priv: the bat priv with all the mesh interface information
- * @neigh: orig node which is to be checked
+ * @neigh: neighbor which is to be checked
  */
 static void
 batadv_purge_neigh_ifinfo(struct batadv_priv *bat_priv,

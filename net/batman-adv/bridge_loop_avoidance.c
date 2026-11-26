@@ -606,7 +606,7 @@ batadv_bla_update_own_backbone_gw(struct batadv_priv *bat_priv,
 /**
  * batadv_bla_answer_request() - answer a bla request by sending own claims
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: interface where the request came on
+ * @primary_if: the selected primary interface
  * @vid: the vid where the request came on
  *
  * Repeat all of our own claims, and finally send an ANNOUNCE frame
@@ -1000,8 +1000,8 @@ static bool batadv_handle_unclaim(struct batadv_priv *bat_priv,
  * batadv_handle_claim() - check for CLAIM frame
  * @bat_priv: the bat priv with all the mesh interface information
  * @primary_if: the primary hard interface of this batman mesh interface
- * @backbone_addr: originator address of the backbone (Ethernet Source)
- * @claim_addr: client mac address to be claimed (ARP sender HW MAC)
+ * @backbone_addr: originator address of the backbone (ARP sender HW MAC)
+ * @claim_addr: client mac address to be claimed (Ethernet Source)
  * @vid: the VLAN ID of the frame
  *
  * Return: true if handled
@@ -1839,7 +1839,7 @@ bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
  * batadv_bla_is_backbone_gw() - check if originator is a backbone gw for a VLAN
  * @skb: the frame to be checked
  * @orig_node: the orig_node of the frame
- * @hdr_size: maximum length of the frame
+ * @hdr_size: size of the batman-adv header preceding the ethernet header
  *
  * Warning: This function may reallocate the skb data buffer via
  * pskb_may_pull()/batadv_get_vid()/... Any pointer into the skb data (e.g.
@@ -1904,7 +1904,7 @@ void batadv_bla_free(struct batadv_priv *bat_priv)
  * batadv_bla_loopdetect_check() - check and handle a detected loop
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the packet to check
- * @primary_if: interface where the request came on
+ * @primary_if: the selected primary interface
  * @vid: the VLAN ID of the frame
  *
  * Checks if this packet is a loop detect frame which has been sent by us,

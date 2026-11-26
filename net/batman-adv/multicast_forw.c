@@ -1175,7 +1175,7 @@ err:
 /**
  * batadv_mcast_forw_mcsend() - send a self prepared batman-adv multicast packet
  * @bat_priv: the bat priv with all the mesh interface information
- * @skb: the multicast packet to encapsulate and send
+ * @skb: the multicast packet to send
  *
  * Transmits a batman-adv multicast packet that was locally prepared and
  * consumes/frees it.
