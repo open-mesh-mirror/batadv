@@ -46,11 +46,8 @@ static void batadv_send_outstanding_bcast_packet(struct work_struct *work);
  * @hard_iface: the interface to use to send the packet
  * @dst_addr: the payload destination
  *
- * Send out an already prepared packet to the given neighbor or broadcast it
- * using the specified interface. Either hard_iface or neigh_node must be not
- * NULL.
- * If neigh_node is NULL, then the packet is broadcasted using hard_iface,
- * otherwise it is sent as unicast to the given neighbor.
+ * Send out an already prepared packet to @dst_addr using the specified
+ * interface.
  *
  * Regardless of the return value, the skb is consumed.
  *
@@ -436,7 +433,7 @@ int batadv_send_skb_via_tt_generic(struct batadv_priv *bat_priv,
  * @vid: the vid to be used to search the translation table
  *
  * Look up the currently selected gateway. Wrap the given skb into a batman-adv
- * unicast header and send this frame to this gateway node.
+ * unicast-4addr header and send this frame to this gateway node.
  *
  * The skb is always consumed by this function.
  *
@@ -1003,13 +1000,6 @@ void batadv_send_bcast_packet(struct batadv_priv *bat_priv,
 /**
  * batadv_forw_packet_bcasts_left() - check if a retransmission is necessary
  * @forw_packet: the forwarding packet to check
- *
- * Checks whether a given packet has any (re)transmissions left on the provided
- * interface.
- *
- * hard_iface may be NULL: In that case the number of transmissions this skb had
- * so far is compared with the maximum amount of retransmissions independent of
- * any interface instead.
  *
  * Return: True if (re)transmissions are left, false otherwise.
  */

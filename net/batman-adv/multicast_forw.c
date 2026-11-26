@@ -610,8 +610,6 @@ batadv_mcast_forw_push_tvlvs(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * Pushes a batman-adv multicast packet header onto the given skb and sets
  * the provided total TVLV length value in it.
  *
- * Caller needs to ensure enough skb headroom is available.
- *
  * Return: -ENOMEM if there is not enough skb headroom available. Otherwise, on
  * success 0.
  */
@@ -817,7 +815,7 @@ batadv_mcast_forw_shrink_align_offset(unsigned int num_dests_old,
  * by the reduced number of destinations in the multicast tracker TVLV. In
  * particular this updates:
  *
- * The num_dest field of the multicast tracker TVLV.
+ * The num_dests field of the multicast tracker TVLV.
  * The TVLV length field of the according generic TVLV header.
  * The batman-adv multicast packet's total TVLV length field.
  *

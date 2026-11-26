@@ -259,9 +259,6 @@ static void batadv_tp_batctl_error_notify(enum batadv_tp_meter_reason reason,
  * @bat_priv: the bat priv with all the mesh interface information
  * @dst: the other endpoint MAC address to look for
  *
- * Look for a tp_vars object matching dst as end_point and return it after
- * having increment the refcounter. Return NULL is not found
- *
  * Return: matching tp_vars or NULL when no tp_vars with @dst was found.
  * The returned object has an increased refcounter.
  */
@@ -323,10 +320,6 @@ static bool batadv_tp_list_active(struct batadv_priv *bat_priv, const u8 *dst)
  * @bat_priv: the bat priv with all the mesh interface information
  * @dst: the other endpoint MAC address to look for
  * @session: session identifier
- *
- * Look for a tp_vars object matching dst as end_point, session as tp meter
- * session and return it after having increment the refcounter. Return NULL
- * is not found
  *
  * Return: matching tp_vars or NULL when no tp_vars was found.
  * The returned object has an increased refcounter.
@@ -1208,10 +1201,6 @@ out_put_orig_node:
  * @dst: the other endpoint MAC address to look for
  * @session: session identifier
  *
- * Look for a tp_vars object matching dst as end_point, session as tp meter
- * session and return it after having increment the refcounter. Return NULL
- * is not found
- *
  * Return: matching tp_vars or NULL when no tp_vars was found.
  * The returned object has an increased refcounter.
  */
@@ -1299,7 +1288,7 @@ static void batadv_tp_reset_receiver_timer(struct batadv_tp_receiver *tp_vars)
 
 /**
  * batadv_tp_receiver_shutdown() - stop a tp meter receiver when timeout is
- *  reached without received ack
+ *  reached without received message
  * @t: address to timer_list inside tp_vars
  */
 static void batadv_tp_receiver_shutdown(struct timer_list *t)
