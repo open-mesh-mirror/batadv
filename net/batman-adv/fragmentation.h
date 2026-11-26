@@ -32,6 +32,8 @@ int batadv_frag_send_packet(struct sk_buff *skb,
  * batadv_frag_check_entry() - check if a list of fragments has timed out
  * @frags_entry: table entry to check
  *
+ * Caller must hold frags_entry->lock.
+ *
  * Return: true if the frags entry has timed out, false otherwise.
  */
 static inline bool

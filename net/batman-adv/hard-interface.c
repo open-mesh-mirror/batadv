@@ -73,6 +73,8 @@ void batadv_hardif_release(struct kref *ref)
  * batadv_hardif_get_by_netdev() - Get hard interface object of a net_device
  * @net_dev: net_device to search for
  *
+ * Caller must hold the rtnl lock.
+ *
  * Return: batadv_hard_iface of net_dev, NULL on errors.
  * The returned object has an increased refcounter.
  */
@@ -793,6 +795,8 @@ batadv_hardif_deactivate_interface(struct batadv_hard_iface *hard_iface)
  * @net_dev: netdev struct of the interface to add to mesh interface
  * @mesh_iface: netdev struct of the mesh interface
  *
+ * Caller must hold the rtnl lock.
+ *
  * Return: 0 on success or negative error number in case of failure
  */
 int batadv_hardif_enable_interface(struct net_device *net_dev,
@@ -902,6 +906,8 @@ err_dev:
 /**
  * batadv_hardif_disable_interface() - Remove hard interface from mesh interface
  * @hard_iface: hard interface to be removed
+ *
+ * Caller must hold the rtnl lock.
  */
 void batadv_hardif_disable_interface(struct batadv_hard_iface *hard_iface)
 {

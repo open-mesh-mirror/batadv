@@ -1268,7 +1268,7 @@ struct batadv_priv_mcast {
 	 * @mla_list: list of multicast addresses we are currently announcing
 	 *  via TT
 	 */
-	struct hlist_head mla_list; /* see __batadv_mcast_mla_update() */
+	struct hlist_head mla_list;
 
 	/**
 	 * @want_all_unsnoopables_list: a list of orig_nodes wanting all
