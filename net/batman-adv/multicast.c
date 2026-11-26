@@ -684,6 +684,8 @@ static void batadv_mcast_mla_list_free(struct hlist_head *mcast_list)
  * translation table except the ones listed in the given mcast_list.
  *
  * If mcast_list is NULL then all are retracted.
+ *
+ * Caller needs to hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
 					struct hlist_head *mcast_list)
@@ -715,6 +717,8 @@ static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
  *
  * Adds multicast listener announcements from the given mcast_list to the
  * translation table if they have not been added yet.
+ *
+ * Caller needs to hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_mla_tt_add(struct batadv_priv *bat_priv,
 				    struct hlist_head *mcast_list)
@@ -762,6 +766,8 @@ static void batadv_mcast_mla_tt_add(struct batadv_priv *bat_priv,
  *
  * This is only interesting for nodes with a bridge on top of their
  * mesh interface.
+ *
+ * Caller needs to hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_querier_log(struct batadv_priv *bat_priv, char *str_proto,
@@ -809,6 +815,8 @@ batadv_mcast_querier_log(struct batadv_priv *bat_priv, char *str_proto,
  * removed from a mesh interface. And when a bridge is present, it further
  * outputs information about the querier state which is relevant for the
  * multicast flags this node is going to set.
+ *
+ * Caller needs to hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_bridge_log(struct batadv_priv *bat_priv,
@@ -841,6 +849,8 @@ batadv_mcast_bridge_log(struct batadv_priv *bat_priv,
  *
  * Whenever the multicast TVLV flags this node announces change, this function
  * should be used to notify userspace about the change.
+ *
+ * Caller needs to hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_flags_log(struct batadv_priv *bat_priv, u8 flags)
 	__must_hold(&bat_priv->mcast.mla_lock)
@@ -875,6 +885,8 @@ static void batadv_mcast_flags_log(struct batadv_priv *bat_priv, u8 flags)
  *
  * Updates the own multicast tvlv with our current multicast related settings,
  * capabilities and inabilities.
+ *
+ * Caller needs to hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_mla_flags_update(struct batadv_priv *bat_priv,
@@ -904,11 +916,6 @@ batadv_mcast_mla_flags_update(struct batadv_priv *bat_priv,
  *
  * Updates the own multicast listener announcements in the translation
  * table as well as the own, announced multicast tvlv container.
- *
- * Note that non-conflicting reads and writes to bat_priv->mcast.mla_list
- * in batadv_mcast_mla_tt_retract() and batadv_mcast_mla_tt_add() are
- * ensured by the non-parallel execution of the worker this function
- * belongs to.
  */
 static void __batadv_mcast_mla_update(struct batadv_priv *bat_priv)
 {
@@ -1850,6 +1857,8 @@ static void batadv_mcast_want_rtr6_update(struct batadv_priv *bat_priv,
  *
  * If the BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag of this originator, orig, has
  * toggled then this method updates the counter accordingly.
+ *
+ * Caller needs to hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_have_mc_ptype_update(struct batadv_priv *bat_priv,
 					      struct batadv_orig_node *orig,

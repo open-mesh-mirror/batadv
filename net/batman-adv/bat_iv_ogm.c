@@ -896,6 +896,8 @@ batadv_iv_ogm_slide_own_bcast_window(struct batadv_hard_iface *hard_iface)
 /**
  * batadv_iv_ogm_schedule_buff() - schedule submission of hardif ogm buffer
  * @hard_iface: interface whose ogm buffer should be transmitted
+ *
+ * Caller needs to hold the hard_iface->bat_iv.ogm_buff_mutex.
  */
 static void batadv_iv_ogm_schedule_buff(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_iv.ogm_buff_mutex)
