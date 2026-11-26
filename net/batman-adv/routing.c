@@ -1000,7 +1000,7 @@ static bool batadv_check_unicast_ttvn(struct batadv_priv *bat_priv,
 /**
  * batadv_recv_unhandled_unicast_packet() - receive and process packets which
  *	are in the unicast number space but not yet known to the implementation
- * @skb: unicast tvlv packet to process
+ * @skb: unicast packet to process
  * @recv_if: pointer to interface this packet was received on
  *
  * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure

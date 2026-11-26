@@ -43,7 +43,7 @@ static void batadv_send_outstanding_bcast_packet(struct work_struct *work);
 /**
  * batadv_send_skb_packet() - send an already prepared packet
  * @skb: the packet to send
- * @hard_iface: the interface to use to send the broadcast packet
+ * @hard_iface: the interface to use to send the packet
  * @dst_addr: the payload destination
  *
  * Send out an already prepared packet to the given neighbor or broadcast it

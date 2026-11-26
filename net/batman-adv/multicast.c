@@ -993,7 +993,7 @@ static bool batadv_mcast_is_report_ipv4(struct sk_buff *skb)
  *  potential
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the IPv4 packet to check
- * @is_unsnoopable: stores whether the destination is snoopable
+ * @is_unsnoopable: stores whether the destination is unsnoopable
  * @is_routable: stores ETH_P_IP when destination is routable
  *
  * Checks whether the given IPv4 packet has the potential to be forwarded with a
@@ -1061,7 +1061,7 @@ static bool batadv_mcast_is_report_ipv6(struct sk_buff *skb)
  *  potential
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the IPv6 packet to check
- * @is_unsnoopable: stores whether the destination is snoopable
+ * @is_unsnoopable: stores whether the destination is unsnoopable
  * @is_routable: stores ETH_P_IPV6 when destination is routable
  *
  * Checks whether the given IPv6 packet has the potential to be forwarded with a
@@ -1103,7 +1103,7 @@ static int batadv_mcast_forw_mode_check_ipv6(struct batadv_priv *bat_priv,
  * batadv_mcast_forw_mode_check() - check for optimized forwarding potential
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the multicast frame to check
- * @is_unsnoopable: stores whether the destination is snoopable
+ * @is_unsnoopable: stores whether the destination is unsnoopable
  * @is_routable: stores the protocol (ETH_P_IP or ETH_P_IPV6) if the destination
  *  is routable
  *

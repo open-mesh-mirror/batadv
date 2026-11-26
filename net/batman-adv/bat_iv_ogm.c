@@ -2039,7 +2039,7 @@ batadv_iv_ogm_neigh_get_tq_avg(struct batadv_neigh_node *neigh_node,
  * @if_outgoing: Limit dump to entries with this outgoing interface
  * @orig_node: Originator to dump
  * @neigh_node: Single hops neighbour
- * @best: Is the best originator
+ * @best: Is the best neighbour
  *
  * Return: Error code, or 0 on success
  */

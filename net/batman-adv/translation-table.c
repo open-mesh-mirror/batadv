@@ -583,7 +583,7 @@ static void batadv_tt_global_size_mod(struct batadv_orig_node *orig_node,
 /**
  * batadv_tt_global_size_inc() - increase by one the global table size for the
  *  given vid
- * @orig_node: the originator which global table size has to be decreased
+ * @orig_node: the originator which global table size has to be increased
  * @vid: the vlan identifier
  */
 static void batadv_tt_global_size_inc(struct batadv_orig_node *orig_node,
@@ -2713,7 +2713,7 @@ batadv_tt_global_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @seq: Sequence number of netlink message
  * @bat_priv: The bat priv with all the mesh interface information
  * @common: tt local & tt global common data
- * @sub_s: Number of entries to skip
+ * @sub_s: Number of orig entries to skip
  *
  * This function assumes the caller holds rcu_read_lock().
  *
@@ -2761,7 +2761,7 @@ batadv_tt_global_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
  * @bat_priv: The bat priv with all the mesh interface information
  * @head: Pointer to the list containing the global tt entries
  * @idx_s: Number of entries to skip
- * @sub: Number of entries to skip
+ * @sub: Number of orig entries to skip in the first entry
  *
  * Return: Error code, or 0 on success
  */
@@ -3691,7 +3691,7 @@ static bool batadv_tt_local_valid(void *entry_ptr,
 /**
  * batadv_tt_global_valid() - verify global tt entry and get flags
  * @entry_ptr: to be checked global tt entry
- * @data_ptr: an orig_node object (may be NULL)
+ * @data_ptr: the orig_node which has to announce the entry
  * @flags: a pointer to store TT flags for this client to
  *
  * Checks the validity of the given global TT entry. If it is, then the provided
@@ -4403,7 +4403,7 @@ bool batadv_is_my_client(struct batadv_priv *bat_priv, const u8 *addr,
 /**
  * batadv_handle_tt_response() - process incoming tt reply
  * @bat_priv: the bat priv with all the mesh interface information
- * @tt_data: tt data containing the tt request information
+ * @tt_data: tt data containing the tt response information
  * @resp_src: mac address of tt reply sender
  * @num_entries: number of tt change entries appended to the tt data
  */
@@ -5190,7 +5190,7 @@ void batadv_tt_local_resize_to_mtu(struct net_device *mesh_iface)
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
  * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
- * @tvlv_value: tvlv buffer containing the gateway data
+ * @tvlv_value: tvlv buffer containing the tt data
  * @tvlv_value_len: tvlv buffer length
  */
 static void batadv_tt_tvlv_ogm_handler_v1(struct batadv_priv *bat_priv,
