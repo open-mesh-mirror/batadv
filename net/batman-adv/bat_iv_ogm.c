@@ -793,7 +793,8 @@ static bool batadv_iv_ogm_queue_add(struct batadv_priv *bat_priv,
  *
  * Decrement the TTL, apply the hop penalty and queue the OGM for
  * retransmission. OGMs that do not arrive over the best next hop are only
- * forwarded for link-quality measurement reasons (and marked accordingly).
+ * forwarded (and marked accordingly) when they come from a single hop
+ * neighbour, for link-quality measurement reasons.
  */
 static void batadv_iv_ogm_forward(struct batadv_orig_node *orig_node,
 				  const struct ethhdr *ethhdr,
@@ -1896,8 +1897,9 @@ static void batadv_iv_ogm_process(const struct sk_buff *skb, int ogm_offset,
  *  queued forward packet
  * @work: work item embedded in the forward packet
  *
- * Emit the queued OGM forward packet and, for own primary-interface packets,
- * schedule the next periodic OGM. The forward packet is freed afterwards.
+ * Emit the queued OGM forward packet and, for an own OGM sent on its
+ * originating interface, schedule the next periodic OGM. The forward packet is
+ * freed afterwards.
  */
 static void batadv_iv_send_outstanding_bat_ogm_packet(struct work_struct *work)
 {
@@ -2470,8 +2472,8 @@ batadv_iv_ogm_neigh_is_sob(struct batadv_neigh_node *candidate,
 }
 
 /**
- * batadv_iv_iface_enabled() - notification handler for activated interfaces
- * @hard_iface: interface that was just activated
+ * batadv_iv_iface_enabled() - notification handler for enabled interfaces
+ * @hard_iface: interface that was just enabled
  *
  * Set up the per-interface reschedule work and start sending periodic OGMs.
  */

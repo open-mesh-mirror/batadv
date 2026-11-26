@@ -198,8 +198,8 @@ default_throughput:
 }
 
 /**
- * batadv_v_elp_throughput_metric_update() - worker updating the throughput
- *  metric of a single hop neighbour
+ * batadv_v_elp_throughput_metric_update() - update the throughput metric of a
+ *  single hop neighbour
  * @neigh: the neighbour to probe
  */
 static void

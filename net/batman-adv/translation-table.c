@@ -2645,7 +2645,7 @@ batadv_transtable_best_orig(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_tt_global_dump_subentry() - Dump all TT local entries into a message
+ * batadv_tt_global_dump_subentry() - Dump one TT orig entry into a message
  * @msg: Netlink message to dump into
  * @portid: Port making netlink request
  * @seq: Sequence number of netlink message
@@ -2754,7 +2754,7 @@ batadv_tt_global_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
 }
 
 /**
- * batadv_tt_global_dump_bucket() - Dump one TT local bucket into a message
+ * batadv_tt_global_dump_bucket() - Dump one TT global bucket into a message
  * @msg: Netlink message to dump into
  * @portid: Port making netlink request
  * @seq: Sequence number of netlink message
@@ -3338,7 +3338,7 @@ out:
 }
 
 /**
- * batadv_tt_global_crc() - calculates the checksum of the local table belonging
+ * batadv_tt_global_crc() - calculates the checksum of the global table belonging
  *  to the given orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: originator for which the CRC should be computed
@@ -3695,8 +3695,7 @@ static bool batadv_tt_local_valid(void *entry_ptr,
  * @flags: a pointer to store TT flags for this client to
  *
  * Checks the validity of the given global TT entry. If it is, then the provided
- * flags pointer is updated either with the common (summed) TT flags if data_ptr
- * is NULL or the specific, per originator TT flags otherwise.
+ * flags pointer is updated with the per originator TT flags of @data_ptr.
  *
  * Return: true if the entry is valid and announced by @data_ptr, false
  * otherwise.
@@ -5146,8 +5145,8 @@ bool batadv_tt_add_temporary_global_entry(struct batadv_priv *bat_priv,
  *  maximum packet size that can be transported through the mesh
  * @mesh_iface: netdev struct of the mesh interface
  *
- * Remove entries older than 'timeout' and half timeout if more entries need
- * to be removed.
+ * Remove entries older than half of BATADV_TT_LOCAL_TIMEOUT and halve the
+ * timeout again if more entries need to be removed.
  */
 void batadv_tt_local_resize_to_mtu(struct net_device *mesh_iface)
 {

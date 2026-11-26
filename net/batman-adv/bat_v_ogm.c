@@ -268,7 +268,7 @@ unlock:
 }
 
 /**
- * batadv_v_ogm_send_meshif() - periodic worker broadcasting the own OGM
+ * batadv_v_ogm_send_meshif() - broadcast the own OGM
  * @bat_priv: the bat priv with all the mesh interface information
  */
 static void batadv_v_ogm_send_meshif(struct batadv_priv *bat_priv)
