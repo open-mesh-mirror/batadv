@@ -218,7 +218,7 @@ static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
  * @to_purge: function in charge to decide whether an entry has to be purged or
  *	      not. This function takes the dat_entry as argument and has to
  *	      returns a boolean value: true is the entry has to be deleted,
- *	      false otherwise
+ *	      false otherwise. NULL deletes all entries
  *
  * Loops over each entry in the DAT local storage and deletes it if and only if
  * the to_purge function passed as argument returns true.
@@ -585,7 +585,7 @@ static void batadv_dbg_arp(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @max: current round max address
  * @last_max: address of the last selected candidate
  * @candidate: orig_node under evaluation
- * @max_orig_node: last selected candidate
+ * @max_orig_node: current round max candidate
  *
  * Return: true if the node has been elected as next candidate or false
  * otherwise.
@@ -861,7 +861,7 @@ void batadv_dat_status_update(struct net_device *net_dev)
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
  * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
- * @tvlv_value: tvlv buffer containing the gateway data
+ * @tvlv_value: tvlv buffer (unused, the dat container is empty)
  * @tvlv_value_len: tvlv buffer length
  */
 static void batadv_dat_tvlv_ogm_handler_v1(struct batadv_priv *bat_priv,
@@ -1156,7 +1156,8 @@ out:
 /**
  * batadv_dat_get_vid() - extract the VLAN identifier from skb if any
  * @skb: the buffer containing the packet to extract the VID from
- * @hdr_size: the size of the batman-adv header encapsulating the packet
+ * @hdr_size: the size of the batman-adv header encapsulating the packet,
+ *  increased by VLAN_HLEN if the packet is vlan tagged
  *
  * The caller must ensure that at least @hdr_size + ETH_HLEN bytes are
  * accessible after skb->data.

@@ -291,7 +291,7 @@ batadv_v_neigh_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @if_outgoing: Limit dump to entries with this outgoing interface
  * @orig_node: Originator to dump
  * @neigh_node: Single hops neighbour
- * @best: Is the best originator
+ * @best: Is the best neighbour
  *
  * Return: Error code, or 0 on success
  */

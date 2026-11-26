@@ -1094,7 +1094,7 @@ static void batadv_meshif_free(struct net_device *dev)
 
 /**
  * batadv_meshif_init_early() - early stage initialization of mesh interface
- * @dev: registered network device to modify
+ * @dev: network device to modify
  */
 static void batadv_meshif_init_early(struct net_device *dev)
 {
