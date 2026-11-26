@@ -82,7 +82,7 @@ enum batadv_tt_client_flags {
  * mesh.
  *
  * Those attributes are used to determine the public multicast flags this
- * originator is going to announce via TT.
+ * originator is going to announce via the multicast TVLV.
  *
  * For netlink, if BATADV_MCAST_FLAGS_BRIDGED is unset then all querier
  * related flags are undefined.
@@ -192,7 +192,7 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_TPMETER_RESULT: result of run (see
-	 * batadv_tp_meter_status)
+	 * batadv_tp_meter_reason)
 	 */
 	BATADV_ATTR_TPMETER_RESULT,
 
@@ -401,14 +401,14 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_GW_BANDWIDTH_DOWN: defines the download bandwidth which
-	 *  is propagated by this node if %BATADV_ATTR_GW_BANDWIDTH_MODE was set
+	 *  is propagated by this node if %BATADV_ATTR_GW_MODE was set
 	 *  to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_DOWN,
 
 	/**
 	 * @BATADV_ATTR_GW_BANDWIDTH_UP: defines the upload bandwidth which
-	 *  is propagated by this node if %BATADV_ATTR_GW_BANDWIDTH_MODE was set
+	 *  is propagated by this node if %BATADV_ATTR_GW_MODE was set
 	 *  to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_UP,
@@ -441,9 +441,8 @@ enum batadv_nl_attrs {
 	/**
 	 * @BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED: whether multicast
 	 *  optimizations should be replaced by simple broadcast-like flooding
-	 *  of multicast packets. If set to non-zero then all nodes in the mesh
-	 *  are going to use classic flooding for any multicast packet with no
-	 *  optimizations.
+	 *  of multicast packets. If set to non-zero then this node is going to
+	 *  use classic flooding for any multicast packet with no optimizations.
 	 */
 	BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED,
 

@@ -280,7 +280,8 @@ struct batadv_hard_iface {
 struct batadv_orig_ifinfo_bat_iv {
 	/**
 	 * @bcast_own: bitfield which counts the number of our OGMs this
-	 * orig_node rebroadcasted "back" to us  (relative to last_real_seqno)
+	 * orig_node rebroadcasted "back" to us  (relative to
+	 * &batadv_hard_iface_bat_iv.ogm_seqno)
 	 */
 	DECLARE_BITMAP(bcast_own, BATADV_TQ_LOCAL_WINDOW_SIZE);
 
@@ -400,7 +401,7 @@ struct batadv_orig_bat_iv {
 	/**
 	 * @ogm_cnt_lock: lock protecting &batadv_orig_ifinfo_bat_iv.bcast_own,
 	 * &batadv_orig_ifinfo_bat_iv.bcast_own_sum,
-	 * &batadv_neigh_ifinfo_bat_iv.bat_iv.real_bits and
+	 * &batadv_neigh_ifinfo_bat_iv.real_bits and
 	 * &batadv_neigh_ifinfo_bat_iv.real_packet_count
 	 */
 	spinlock_t ogm_cnt_lock;
@@ -710,7 +711,7 @@ struct batadv_neigh_ifinfo_bat_iv {
 
 	/**
 	 * @real_bits: bitfield containing the number of OGMs received from this
-	 *  neigh node (relative to orig_node->last_real_seqno)
+	 *  neigh node (relative to &batadv_orig_ifinfo.last_real_seqno)
 	 */
 	DECLARE_BITMAP(real_bits, BATADV_TQ_LOCAL_WINDOW_SIZE);
 
@@ -1093,12 +1094,13 @@ struct batadv_priv_bla {
 
 	/**
 	 * @num_requests_lock: locks update num_requests +
-	 * batadv_backbone_gw::state + batadv_backbone_gw::wait_periods update
+	 * &batadv_bla_backbone_gw.state + &batadv_bla_backbone_gw.wait_periods
+	 * update
 	 */
 	spinlock_t num_requests_lock;
 
 	/**
-	 * @claim_hash: hash table containing mesh nodes this host has claimed
+	 * @claim_hash: hash table containing the claims of all backbone gws
 	 */
 	struct batadv_hashtable *claim_hash;
 
@@ -1366,7 +1368,10 @@ struct batadv_tp_unacked {
  * struct batadv_tp_vars_common - common tp meter private variables per session
  */
 struct batadv_tp_vars_common {
-	/** @list: list node for &bat_priv.tp_sender_list/&bat_priv.tp_receiver_list */
+	/**
+	 * @list: list node for &batadv_priv.tp_sender_list or
+	 *  &batadv_priv.tp_receiver_list
+	 */
 	struct hlist_node list;
 
 	/** @timer: timer for ack (receiver) and retry (sender) */
@@ -1521,7 +1526,7 @@ struct batadv_meshif_vlan {
 	/** @tt: TT private attributes (VLAN specific) */
 	struct batadv_vlan_tt tt;
 
-	/** @list: list node for &bat_priv.meshif_vlan_list */
+	/** @list: list node for &batadv_priv.meshif_vlan_list */
 	struct hlist_node list;
 
 	/**
@@ -1909,7 +1914,7 @@ struct batadv_tt_common_entry {
 
 	/**
 	 * @flags_lock: protect modifications of @flags and
-	 *  @batadv_tt_global_entry.roam_at
+	 *  &batadv_tt_global_entry.roam_at
 	 */
 	spinlock_t flags_lock;
 
@@ -2035,8 +2040,8 @@ struct batadv_tt_roam_node {
 	u16 vid;
 
 	/**
-	 * @counter: number of allowed roaming events per client within a single
-	 * OGM interval (changes are committed with each OGM)
+	 * @counter: number of allowed roaming events per client within
+	 * BATADV_ROAMING_MAX_TIME after @first_time
 	 */
 	atomic_t counter;
 
@@ -2059,12 +2064,13 @@ struct batadv_skb_cb {
 };
 
 /**
- * struct batadv_forw_packet - structure for bcast packets to be sent/forwarded
+ * struct batadv_forw_packet - structure for bcast and OGM packets to be
+ *  sent/forwarded
  */
 struct batadv_forw_packet {
 	/**
-	 * @list: list node for &batadv_priv.forw.bcast_list and
-	 *  &batadv_priv.forw.bat_list
+	 * @list: list node for &batadv_priv.forw_bcast_list and
+	 *  &batadv_priv.forw_bat_list
 	 */
 	struct hlist_node list;
 
@@ -2080,7 +2086,7 @@ struct batadv_forw_packet {
 	 */
 	bool own:1;
 
-	/** @skb: bcast packet's skb buffer */
+	/** @skb: packet's skb buffer */
 	struct sk_buff *skb;
 
 	/** @packet_len: size of aggregated OGM packet inside the skb buffer */
@@ -2108,7 +2114,7 @@ struct batadv_forw_packet {
 	struct batadv_hard_iface *if_incoming;
 
 	/**
-	 * @if_outgoing: packet where the packet should be sent to, or NULL if
+	 * @if_outgoing: interface where the packet should be sent to, or NULL if
 	 *  unspecified
 	 */
 	struct batadv_hard_iface *if_outgoing;
