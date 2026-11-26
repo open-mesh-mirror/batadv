@@ -2125,6 +2125,9 @@ __batadv_mcast_flags_dump(struct sk_buff *msg, u32 portid,
  * @cb: netlink callback structure
  * @primary_if: the primary interface pointer to return the result in
  *
+ * On success, the interface stored in @primary_if has an increased
+ * refcounter.
+ *
  * Return: 0 or error code.
  */
 static int
