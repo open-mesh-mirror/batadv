@@ -1404,59 +1404,38 @@ skip:
 }
 
 /**
- * batadv_bla_update_orig_address() - Update the backbone gateways when the own
+ * batadv_bla_update_orig_address() - Purge the bla state when the own
  *  originator address changes
  * @bat_priv: the bat priv with all the mesh interface information
  * @primary_if: the new selected primary_if
  * @oldif: the old primary interface, may be NULL
+ *
+ * The own backbone gateways are hashed by the originator address. They can't
+ * be kept when another interface becomes the primary interface. All claims and
+ * backbone gateways are dropped and have to be learned again.
  */
 void batadv_bla_update_orig_address(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
 				    struct batadv_hard_iface *oldif)
 {
-	struct batadv_bla_backbone_gw *backbone_gw;
-	struct batadv_hashtable *hash;
-	struct hlist_head *head;
+	bool purge = false;
 	__be16 group;
-	int i;
 
 	/* reset bridge loop avoidance group id */
 	group = htons(crc16(0, primary_if->net_dev->dev_addr, ETH_ALEN));
 	bat_priv->bla.claim_dest.group = group;
 
-	/* purge everything when bridge loop avoidance is turned off */
+	if (oldif != primary_if)
+		purge = true;
+
 	if (!READ_ONCE(bat_priv->bridge_loop_avoidance))
-		oldif = NULL;
+		purge = true;
 
-	if (!oldif) {
-		batadv_bla_purge_claims(bat_priv, NULL, 1);
-		batadv_bla_purge_backbone_gw(bat_priv, 1);
-		return;
-	}
-
-	hash = bat_priv->bla.backbone_hash;
-	if (!hash)
+	if (!purge)
 		return;
 
-	for (i = 0; i < hash->size; i++) {
-		head = &hash->table[i];
-
-		rcu_read_lock();
-		hlist_for_each_entry_rcu(backbone_gw, head, hash_entry) {
-			/* own orig still holds the old value. */
-			if (!batadv_compare_eth(backbone_gw->key.orig,
-						oldif->net_dev->dev_addr))
-				continue;
-
-			ether_addr_copy(backbone_gw->key.orig,
-					primary_if->net_dev->dev_addr);
-			/* send an announce frame so others will ask for our
-			 * claims and update their tables.
-			 */
-			batadv_bla_send_announce(bat_priv, backbone_gw);
-		}
-		rcu_read_unlock();
-	}
+	batadv_bla_purge_claims(bat_priv, NULL, 1);
+	batadv_bla_purge_backbone_gw(bat_priv, 1);
 }
 
 /**
