@@ -143,6 +143,28 @@ static bool batadv_compare_claim(const struct hlist_node *node,
 }
 
 /**
+ * batadv_compare_claim_entry() - check if a hash node is a specific claim
+ * @node: list node of the claim stored in the bucket
+ * @data2: &batadv_bla_claim.key of the claim which is looked for
+ *
+ * Unlike batadv_compare_claim(), this only matches the very object which
+ * embeds the key passed as @data2 and not just any claim with the same key. It
+ * is meant for batadv_hash_remove() callers which must not unlink a claim they
+ * did not look up themselves.
+ *
+ * Return: true if @node belongs to the claim of @data2, false otherwise
+ */
+static bool batadv_compare_claim_entry(const struct hlist_node *node,
+				       const void *data2)
+{
+	const struct batadv_bla_claim *claim;
+
+	claim = container_of(data2, struct batadv_bla_claim, key);
+
+	return node == &claim->hash_entry;
+}
+
+/**
  * batadv_backbone_gw_release() - release backbone gw from lists and queue for
  *  free after rcu grace period
  * @ref: kref pointer of the backbone gw
@@ -834,41 +856,33 @@ batadv_bla_claim_get_backbone_gw(struct batadv_bla_claim *claim)
 /**
  * batadv_bla_del_claim() - delete a claim from the claim hash
  * @bat_priv: the bat priv with all the mesh interface information
- * @mac: mac address of the claim to be removed
- * @vid: VLAN id for the claim to be removed
+ * @claim: the claim to be removed
+ *
+ * Only this claim object is removed. A claim which was added with the same
+ * key after @claim was removed by another context stays in the hash.
+ *
+ * Return: true if @claim was removed from the claim hash, false if it was
+ * already removed by another context
  */
-static void batadv_bla_del_claim(struct batadv_priv *bat_priv,
-				 const u8 *mac, const unsigned short vid)
+static bool batadv_bla_del_claim(struct batadv_priv *bat_priv,
+				 struct batadv_bla_claim *claim)
 {
-	struct batadv_bla_claim *claim_removed_entry;
 	struct hlist_node *claim_removed_node;
-	struct batadv_bla_claim_key claim_key;
-	struct batadv_bla_claim *claim;
-
-	ether_addr_copy(claim_key.addr, mac);
-	claim_key.vid = vid;
-	claim = batadv_claim_hash_find(bat_priv, &claim_key);
-	if (!claim)
-		return;
 
 	batadv_dbg(BATADV_DBG_BLA, bat_priv, "%s(): %pM, vid %d\n", __func__,
-		   mac, batadv_print_vid(vid));
+		   claim->key.addr, batadv_print_vid(claim->key.vid));
 
 	claim_removed_node = batadv_hash_remove(bat_priv->bla.claim_hash,
-						batadv_compare_claim,
+						batadv_compare_claim_entry,
 						batadv_choose_claim,
 						&claim->key);
 	if (!claim_removed_node)
-		goto free_claim;
+		return false;
 
 	/* reference from the hash is gone */
-	claim_removed_entry = hlist_entry(claim_removed_node,
-					  struct batadv_bla_claim, hash_entry);
-	batadv_claim_put(claim_removed_entry);
-
-free_claim:
-	/* don't need the reference from hash_find() anymore */
 	batadv_claim_put(claim);
+
+	return true;
 }
 
 /**
@@ -967,9 +981,36 @@ static bool batadv_handle_request(struct batadv_priv *bat_priv,
 }
 
 /**
+ * batadv_bla_unclaim() - delete a claim and announce it when it is our own
+ * @bat_priv: the bat priv with all the mesh interface information
+ * @primary_if: the primary hard interface of this batman mesh interface, may
+ *  be NULL to suppress the UNCLAIM frame
+ * @backbone_addr: originator address of the backbone of the claim
+ * @claim: the claim to be removed
+ */
+static void batadv_bla_unclaim(struct batadv_priv *bat_priv,
+			       struct batadv_hard_iface *primary_if,
+			       const u8 *backbone_addr,
+			       struct batadv_bla_claim *claim)
+{
+	/* The UNCLAIM frame only contains the key. It must not be sent for an
+	 * already removed claim because it would delete a new claim with the
+	 * same key on the other backbone gateways.
+	 */
+	if (!batadv_bla_del_claim(bat_priv, claim))
+		return;
+
+	/* announce the removal if it is our own */
+	if (primary_if && batadv_compare_eth(backbone_addr,
+					     primary_if->net_dev->dev_addr))
+		batadv_bla_send_claim(bat_priv, claim->key.addr,
+				      claim->key.vid,
+				      BATADV_CLAIM_TYPE_UNCLAIM);
+}
+
+/**
  * batadv_handle_unclaim() - check for UNCLAIM frame
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: the primary hard interface of this batman mesh interface
  * @backbone_addr: originator address of the backbone (Ethernet source)
  * @claim_addr: Client to be unclaimed (ARP sender HW MAC)
  * @vid: the VLAN ID of the frame
@@ -977,22 +1018,26 @@ static bool batadv_handle_request(struct batadv_priv *bat_priv,
  * Return: true if handled
  */
 static bool batadv_handle_unclaim(struct batadv_priv *bat_priv,
-				  struct batadv_hard_iface *primary_if,
 				  const u8 *backbone_addr, const u8 *claim_addr,
 				  unsigned short vid)
 {
-	/* unclaim in any case if it is our own */
-	if (primary_if && batadv_compare_eth(backbone_addr,
-					     primary_if->net_dev->dev_addr))
-		batadv_bla_send_claim(bat_priv, claim_addr, vid,
-				      BATADV_CLAIM_TYPE_UNCLAIM);
+	struct batadv_bla_claim_key claim_key;
+	struct batadv_bla_claim *claim;
 
 	/* this must be an UNCLAIM frame */
 	batadv_dbg(BATADV_DBG_BLA, bat_priv,
 		   "%s(): UNCLAIM %pM on vid %d (sent by %pM)...\n", __func__,
 		   claim_addr, batadv_print_vid(vid), backbone_addr);
 
-	batadv_bla_del_claim(bat_priv, claim_addr, vid);
+	ether_addr_copy(claim_key.addr, claim_addr);
+	claim_key.vid = vid;
+	claim = batadv_claim_hash_find(bat_priv, &claim_key);
+	if (!claim)
+		return true;
+
+	batadv_bla_del_claim(bat_priv, claim);
+	batadv_claim_put(claim);
+
 	return true;
 }
 
@@ -1239,8 +1284,8 @@ static bool batadv_bla_process_claim(struct batadv_priv *bat_priv,
 			return true;
 		break;
 	case BATADV_CLAIM_TYPE_UNCLAIM:
-		if (batadv_handle_unclaim(bat_priv, primary_if,
-					  ethhdr->h_source, hw_src, vid))
+		if (batadv_handle_unclaim(bat_priv, ethhdr->h_source, hw_src,
+					  vid))
 			return true;
 		break;
 
@@ -1392,9 +1437,8 @@ purge_now:
 				   "%s(): %pM, vid %d\n", __func__,
 				   claim->key.addr, claim->key.vid);
 
-			batadv_handle_unclaim(bat_priv, primary_if,
-					      backbone_gw->key.orig,
-					      claim->key.addr, claim->key.vid);
+			batadv_bla_unclaim(bat_priv, primary_if,
+					   backbone_gw->key.orig, claim);
 skip:
 			batadv_backbone_gw_put(backbone_gw);
 			batadv_claim_put(claim);
@@ -2162,9 +2206,9 @@ bool batadv_bla_tx(struct batadv_priv *bat_priv, struct sk_buff *skb,
 			 */
 			batadv_dbg(BATADV_DBG_BLA, bat_priv, "%s(): Roaming client %pM detected. Unclaim it.\n",
 				   __func__, ethhdr->h_source);
-			batadv_handle_unclaim(bat_priv, primary_if,
-					      primary_if->net_dev->dev_addr,
-					      ethhdr->h_source, vid);
+			batadv_bla_unclaim(bat_priv, primary_if,
+					   primary_if->net_dev->dev_addr,
+					   claim);
 			goto allow;
 		} else {
 			batadv_dbg(BATADV_DBG_BLA, bat_priv, "%s(): Race for claim %pM detected. Drop packet.\n",
