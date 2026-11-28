@@ -1890,7 +1890,7 @@ void batadv_dat_snoop_outgoing_dhcp_ack(struct batadv_priv *bat_priv,
  * field and DHCP Your IP Address field are added to the local DAT cache.
  *
  * Warning: This function may reallocate the skb data buffer via
- * pskb_may_pull()/batadv_dat_get_vid()/... Any pointer into the skb data
+ * pskb_may_pull()/batadv_get_vid()/... Any pointer into the skb data
  * (e.g.obtained from skb->data or eth_hdr()) before this call must be
  * considered invalid afterwards and has to be reacquired.
  */
@@ -1898,9 +1898,10 @@ void batadv_dat_snoop_incoming_dhcp_ack(struct batadv_priv *bat_priv,
 					struct sk_buff *skb, int hdr_size)
 {
 	u8 chaddr[BATADV_DHCP_CHADDR_LEN];
+	struct vlan_ethhdr *vhdr;
 	struct ethhdr *ethhdr;
 	unsigned short vid;
-	int hdr_size_tmp;
+	int network_offset;
 	__be32 ip_src;
 	__be32 yiaddr;
 	__be16 proto;
@@ -1912,15 +1913,27 @@ void batadv_dat_snoop_incoming_dhcp_ack(struct batadv_priv *bat_priv,
 	if (unlikely(!pskb_may_pull(skb, hdr_size + ETH_HLEN)))
 		return;
 
+	vid = batadv_get_vid(skb, hdr_size);
+
 	ethhdr = (struct ethhdr *)(skb->data + hdr_size);
-	skb_set_network_header(skb, hdr_size + ETH_HLEN);
+	network_offset = hdr_size + ETH_HLEN;
 	proto = ethhdr->h_proto;
+
+	/* the IP header is behind a potential vlan header */
+	if (proto == htons(ETH_P_8021Q)) {
+		if (unlikely(!pskb_may_pull(skb, hdr_size + VLAN_ETH_HLEN)))
+			return;
+
+		vhdr = (struct vlan_ethhdr *)(skb->data + hdr_size);
+		proto = vhdr->h_vlan_encapsulated_proto;
+		network_offset += VLAN_HLEN;
+	}
+
+	skb_set_network_header(skb, network_offset);
 
 	if (!batadv_dat_check_dhcp_ack(skb, proto, &ip_src, chaddr, &yiaddr))
 		return;
 
-	hdr_size_tmp = hdr_size;
-	vid = batadv_dat_get_vid(skb, &hdr_size_tmp);
 	ethhdr = (struct ethhdr *)(skb->data + hdr_size);
 	hw_src = ethhdr->h_source;
 
