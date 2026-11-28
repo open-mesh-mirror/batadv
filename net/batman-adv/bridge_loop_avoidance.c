@@ -294,6 +294,26 @@ batadv_backbone_hash_find(struct batadv_priv *bat_priv, const u8 *addr,
 }
 
 /**
+ * batadv_bla_claim_has_backbone_gw() - check if claim belongs to a backbone gw
+ * @claim: claim to check
+ * @backbone_gw: backbone gateway to compare with
+ *
+ * Return: true if @claim is currently assigned to @backbone_gw, false otherwise
+ */
+static bool
+batadv_bla_claim_has_backbone_gw(struct batadv_bla_claim *claim,
+				 const struct batadv_bla_backbone_gw *backbone_gw)
+{
+	bool ret;
+
+	spin_lock_bh(&claim->backbone_lock);
+	ret = claim->backbone_gw == backbone_gw;
+	spin_unlock_bh(&claim->backbone_lock);
+
+	return ret;
+}
+
+/**
  * batadv_bla_del_backbone_claims() - delete all claims for a backbone
  * @backbone_gw: backbone gateway where the claims should be removed
  */
@@ -320,7 +340,8 @@ batadv_bla_del_backbone_claims(struct batadv_bla_backbone_gw *backbone_gw)
 		spin_lock(list_lock);
 		hlist_for_each_entry_safe(claim, node_tmp,
 					  head, hash_entry) {
-			if (claim->backbone_gw != backbone_gw)
+			if (!batadv_bla_claim_has_backbone_gw(claim,
+							      backbone_gw))
 				continue;
 
 			hlist_del_rcu(&claim->hash_entry);
@@ -618,7 +639,8 @@ static void batadv_bla_answer_request(struct batadv_priv *bat_priv,
 		rcu_read_lock();
 		hlist_for_each_entry_rcu(claim, head, hash_entry) {
 			/* only own claims are interesting */
-			if (claim->backbone_gw != backbone_gw)
+			if (!batadv_bla_claim_has_backbone_gw(claim,
+							      backbone_gw))
 				continue;
 
 			batadv_bla_send_claim(bat_priv, claim->key.addr,
