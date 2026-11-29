@@ -134,8 +134,8 @@ static u8 batadv_ring_buffer_avg(const u8 lq_recv[])
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: mac address of the originator
  *
- * Return: the originator object corresponding to the passed mac address or NULL
- * on failure.
+ * Return: the originator object corresponding to the passed mac address or
+ * %NULL on failure.
  * If the object does not exist, it is created and initialised.
  * The returned object has an increased refcounter.
  */
@@ -179,7 +179,7 @@ free_orig_node_hash:
  * @neigh_addr: the mac address of the neighbour
  * @orig_node: originator object representing the neighbour
  *
- * Return: pointer to the neigh_node or NULL in case of failure.
+ * Return: pointer to the neigh_node or %NULL in case of failure.
  * The returned object has an increased refcounter.
  */
 static struct batadv_neigh_node * __must_check
@@ -200,7 +200,7 @@ batadv_iv_ogm_neigh_new(struct batadv_hard_iface *hard_iface,
  *
  * Allocate and prepare the per-interface OGM buffer
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_iv_ogm_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -319,7 +319,7 @@ unlock:
  * @bat_priv: the bat priv with all the mesh interface information
  *
  * The next emission point is the configured orig_interval randomised by
- * +/- BATADV_JITTER milliseconds to reduce chance of potential collisions
+ * +/- %BATADV_JITTER milliseconds to reduce chance of potential collisions
  * between neighbours.
  *
  * Return: jiffies value when the next OGM should be transmitted
@@ -1071,7 +1071,7 @@ static u8 batadv_iv_orig_ifinfo_sum(struct batadv_orig_node *orig_node,
  *
  * Return: Number of own OGMs of the neighbor's incoming interface which were
  * directly rebroadcasted by the neighbor and received again on this
- * interface. Returns 0 if the neighbor's originator entry is not available
+ * interface. Returns %0 if the neighbor's originator entry is not available
  * anymore.
  */
 static u8 batadv_iv_ogm_neigh_ifinfo_sum(struct batadv_priv *bat_priv,
@@ -1950,7 +1950,7 @@ out:
  *
  * @skb is always consumed by this function.
  *
- * Return: NET_RX_SUCCESS or NET_RX_DROP
+ * Return: %NET_RX_SUCCESS or %NET_RX_DROP
  */
 static int batadv_iv_ogm_receive(struct sk_buff *skb,
 				 struct batadv_hard_iface *if_incoming)
@@ -2040,7 +2040,7 @@ batadv_iv_ogm_neigh_get_tq_avg(struct batadv_neigh_node *neigh_node,
  * @neigh_node: Single hops neighbour
  * @best: Is the best neighbour
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2106,7 +2106,7 @@ batadv_iv_ogm_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  *
  * This function assumes the caller holds rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2168,7 +2168,7 @@ batadv_iv_ogm_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
  * @idx_s: Number of entries to be skipped
  * @sub: Number of sub entries to be skipped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_orig_dump_bucket(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2244,7 +2244,7 @@ batadv_iv_ogm_orig_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @diff: pointer to integer receiving the calculated difference
  *
  * The content of *@diff is only valid when this function returns true.
- * It is less, equal to or greater than 0 if the metric via neigh1 is lower,
+ * It is less, equal to or greater than %0 if the metric via neigh1 is lower,
  * the same as or higher than the metric via neigh2
  *
  * Return: true when the difference could be calculated, false otherwise
@@ -2287,7 +2287,7 @@ out:
  * @seq: Sequence number of netlink message
  * @hardif_neigh: Neighbour to be dumped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2335,7 +2335,7 @@ batadv_iv_ogm_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
  *
  * This function assumes the caller holds rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_neigh_dump_hardif(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2419,7 +2419,7 @@ batadv_iv_ogm_neigh_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @neigh2: the second neighbor object of the comparison
  * @if_outgoing2: outgoing interface for the second neighbor
  *
- * Return: a value less, equal to or greater than 0 if the metric via neigh1 is
+ * Return: a value less, equal to or greater than %0 if the metric via neigh1 is
  * lower, the same as or higher than the metric via neigh2
  */
 static int batadv_iv_ogm_neigh_cmp(struct batadv_neigh_node *neigh1,
@@ -2498,7 +2498,7 @@ static void batadv_iv_init_sel_class(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  *
  * Return: gateway node with the highest score for the current selection class,
- *  or NULL if no eligible gateway exists.
+ *  or %NULL if no eligible gateway exists.
  * The returned object has an increased refcounter.
  */
 static struct batadv_gw_node * __must_check
@@ -2666,7 +2666,7 @@ out:
  * @bat_priv: The bat priv with all the mesh interface information
  * @gw_node: Gateway to be dumped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int batadv_iv_gw_dump_entry(struct sk_buff *msg, u32 portid,
 				   struct netlink_callback *cb,
@@ -2798,7 +2798,7 @@ static struct batadv_algo_ops batadv_batman_iv __read_mostly = {
 /**
  * batadv_iv_init() - B.A.T.M.A.N. IV initialization function
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int __init batadv_iv_init(void)
 {

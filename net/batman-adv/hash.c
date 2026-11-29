@@ -42,7 +42,7 @@ void batadv_hash_destroy(struct batadv_hashtable *hash)
  * batadv_hash_new() - Allocates and clears the hashtable
  * @size: number of hash buckets to allocate
  *
- * Return: newly allocated hashtable, NULL on errors
+ * Return: newly allocated hashtable, %NULL on errors
  */
 struct batadv_hashtable *batadv_hash_new(u32 size)
 {
