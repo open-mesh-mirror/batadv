@@ -1363,7 +1363,8 @@ out:
  * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
  *  function reserves the amount of space needed to send the entire global TT
  *  table. In case of success the value is updated with the real amount of
- *  reserved bytes
+ *  reserved bytes.
+ *
  * Allocate the needed amount of memory for the entire TT TVLV and write its
  * header made up of one tvlv_tt_data object and a series of tvlv_tt_vlan_data
  * objects, one per active VLAN served by the originator node.
@@ -3716,8 +3717,8 @@ static bool batadv_tt_global_valid(void *entry_ptr,
  *  specified tt hash
  * @bat_priv: the bat priv with all the mesh interface information
  * @hash: hash table containing the tt entries
- * @tt_len: expected tvlv tt data buffer length in number of bytes
  * @tvlv_buff: pointer to the buffer to fill with the TT data
+ * @tt_len: expected tvlv tt data buffer length in number of bytes
  * @valid_cb: function to filter tt change entries and to return committed
  *  %BATADV_TT_SYNC_MASK flags of this client
  * @cb_data: data passed to the filter function as argument
