@@ -663,7 +663,7 @@ next:
  * @curr_gw_orig: originator representing the currently selected GW
  * @orig_node: the originator representing the new candidate
  *
- * Return: %true if orig_node can be selected as current GW, %false otherwise
+ * Return: %true if @orig_node can be selected as current GW, %false otherwise
  */
 static bool batadv_v_gw_is_eligible(struct batadv_priv *bat_priv,
 				    struct batadv_orig_node *curr_gw_orig,

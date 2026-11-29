@@ -128,7 +128,7 @@ static bool batadv_compare_tt_entry(const struct hlist_node *node,
  * @data: &struct batadv_tt_common_entry_key to map
  * @size: the size of the hash table
  *
- * Return: the hash index where the object with the key 'data' should be
+ * Return: the hash index where the object with the key @data should be
  * stored at.
  */
 static inline u32 batadv_choose_tt(const void *data, u32 size)
@@ -491,8 +491,8 @@ int batadv_tt_global_hash_count(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_tt_local_size_mod() - change the size by v of the local table
- *  identified by vid
+ * batadv_tt_local_size_mod() - change the size by @v of the local table
+ *  identified by @vid
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier of the sub-table to change
  * @v: the amount to sum to the local table size
@@ -513,7 +513,7 @@ static void batadv_tt_local_size_mod(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tt_local_size_inc() - increase by one the local table size for the
- *  given vid
+ *  given @vid
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier
  *
@@ -530,7 +530,7 @@ static void batadv_tt_local_size_inc(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tt_local_size_dec() - decrease by one the local table size for the
- *  given vid
+ *  given @vid
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier
  *
@@ -552,8 +552,8 @@ static void batadv_tt_local_size_dec(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_tt_global_size_mod() - change the size by v of the global table
- *  for orig_node identified by vid
+ * batadv_tt_global_size_mod() - change the size by @v of the global table
+ *  for @orig_node identified by @vid
  * @orig_node: the originator for which the table has to be modified
  * @vid: the VLAN identifier
  * @v: the amount to sum to the global table size
@@ -581,7 +581,7 @@ static void batadv_tt_global_size_mod(struct batadv_orig_node *orig_node,
 
 /**
  * batadv_tt_global_size_inc() - increase by one the global table size for the
- *  given vid
+ *  given @vid
  * @orig_node: the originator which global table size has to be increased
  * @vid: the vlan identifier
  */
@@ -593,7 +593,7 @@ static void batadv_tt_global_size_inc(struct batadv_orig_node *orig_node,
 
 /**
  * batadv_tt_global_size_dec() - decrease by one the global table size for the
- *  given vid
+ *  given @vid
  * @orig_node: the originator which global table size has to be decreased
  * @vid: the vlan identifier
  */
@@ -739,7 +739,7 @@ unlock:
 }
 
 /**
- * batadv_tt_entries() - compute the number of entries fitting in tt_len bytes
+ * batadv_tt_entries() - compute the number of entries fitting in @tt_len bytes
  * @tt_len: available space
  *
  * Return: the number of entries.
@@ -1360,7 +1360,7 @@ out:
  * @tt_data: uninitialised pointer to the address of the TVLV buffer
  * @tt_change: uninitialised pointer to the address of the area where the TT
  *  changes can be stored
- * @tt_len: pointer to the length to reserve to the tt_change. if %-1 this
+ * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
  *  function reserves the amount of space needed to send the entire global TT
  *  table. In case of success the value is updated with the real amount of
  *  reserved bytes
@@ -1460,7 +1460,7 @@ out:
  * @tt_data: uninitialised pointer to the address of the TVLV buffer
  * @tt_change: uninitialised pointer to the address of the area where the TT
  *  changes can be stored
- * @tt_len: pointer to the length to reserve to the tt_change. if %-1 this
+ * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
  *  function reserves the amount of space needed to send the entire local TT
  *  table. In case of success the value is updated with the real amount of
  *  reserved bytes
@@ -2188,7 +2188,7 @@ static void batadv_tt_changes_list_free(struct batadv_priv *bat_priv)
  *  extracted from
  * @orig_node: the originator for which the orig_list_entry has to be found
  *
- * retrieve the orig_tt_list_entry belonging to orig_node from the
+ * retrieve the orig_tt_list_entry belonging to @orig_node from the
  * &struct batadv_tt_global_entry list
  *
  * Return: found entry on success, %NULL if not found.
@@ -2255,7 +2255,7 @@ batadv_tt_global_entry_has_orig(const struct batadv_tt_global_entry *entry,
  * batadv_tt_global_sync_flags() - update TT sync flags
  * @tt_global: the TT global entry to update sync flags in
  *
- * Updates the sync flag bits in the tt_global flag attribute with a logical
+ * Updates the sync flag bits in the @tt_global flag attribute with a logical
  * OR of all sync flags from any of its TT orig entries.
  */
 static void
@@ -2485,7 +2485,7 @@ batadv_tt_global_create(const unsigned char *tt_addr, unsigned short vid,
  * the function argument.
  * If a TT local entry exists for this non-mesh client remove it.
  *
- * The caller must hold the orig_node refcount.
+ * The caller must hold the @orig_node refcount.
  *
  * Return: %true if the entry has been added, updated or ignored because it
  * is announced by a backbone gateway, %false otherwise
@@ -2844,11 +2844,11 @@ int batadv_tt_global_dump(struct sk_buff *msg, struct netlink_callback *cb)
 
 /**
  * _batadv_tt_global_del_orig_entry() - remove and free an orig_entry
- * @tt_global_entry: the global entry to remove the orig_entry from
+ * @tt_global_entry: the global entry to remove the @orig_entry from
  * @orig_entry: the orig entry to remove and free
  *
- * Remove an orig_entry from its list in the given tt_global_entry and
- * free this orig_entry afterwards.
+ * Remove an orig_entry from its list in the given @tt_global_entry and
+ * free this @orig_entry afterwards.
  *
  * Caller must hold tt_global_entry->list_lock and ensure orig_entry->list is
  * part of a list.
@@ -2890,13 +2890,13 @@ batadv_tt_global_del_orig_list(struct batadv_tt_global_entry *tt_global_entry)
 }
 
 /**
- * batadv_tt_global_del_orig_node() - remove orig_node from a global tt entry
+ * batadv_tt_global_del_orig_node() - remove @orig_node from a global tt entry
  * @bat_priv: the bat priv with all the mesh interface information
- * @tt_global_entry: the global entry to remove the orig_node from
+ * @tt_global_entry: the global entry to remove the @orig_node from
  * @orig_node: the originator announcing the client
  * @message: message to append to the log on deletion
  *
- * Remove the given orig_node and its according orig_entry from the given
+ * Remove the given @orig_node and its according orig_entry from the given
  * global tt entry.
  */
 static void
@@ -3270,7 +3270,7 @@ _batadv_is_ap_isolated(struct batadv_tt_local_entry *tt_local_entry,
  * @vid: VLAN identifier
  *
  * Return: a pointer to the originator that was selected as destination in the
- * mesh for contacting the client 'addr', %NULL otherwise.
+ * mesh for contacting the client @addr, %NULL otherwise.
  * In case of multiple originators serving the same client, the function returns
  * the best one (best in terms of metric towards the destination node).
  * The returned object has an increased refcounter.
@@ -3327,7 +3327,7 @@ out:
 
 /**
  * batadv_tt_global_crc() - calculates the checksum of the global table belonging
- *  to the given orig_node
+ *  to the given @orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: originator for which the CRC should be computed
  * @vid: VLAN identifier for which the CRC32 has to be computed
@@ -3622,7 +3622,7 @@ static void batadv_tt_req_purge(struct batadv_priv *bat_priv)
  * @orig_node: orig node this request is being issued for
  *
  * Return: the pointer to the new tt_req_node struct if no request
- * has already been issued for this orig_node, %NULL otherwise.
+ * has already been issued for this @orig_node, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_req_node * __must_check
@@ -3663,7 +3663,7 @@ unlock:
  *  client to. No other flags of the entry are returned
  *
  * Checks the validity of the given local TT entry. If it is, then the provided
- * flags pointer is updated.
+ * @flags pointer is updated.
  *
  * Return: %true if the entry is a valid, %false otherwise.
  */
@@ -3683,7 +3683,7 @@ static bool batadv_tt_local_valid(void *entry_ptr,
  * @flags: a pointer to store TT flags for this client to
  *
  * Checks the validity of the given global TT entry. If it is, then the provided
- * flags pointer is updated with the per originator TT flags of @data_ptr.
+ * @flags pointer is updated with the per originator TT flags of @data_ptr.
  *
  * Return: %true if the entry is valid and announced by @data_ptr, %false
  * otherwise.
@@ -3721,10 +3721,10 @@ static bool batadv_tt_global_valid(void *entry_ptr,
  *  %BATADV_TT_SYNC_MASK flags of this client
  * @cb_data: data passed to the filter function as argument
  *
- * Fills the tvlv buff with the tt entries from the specified hash. If valid_cb
- * is not provided then this becomes a no-op.
+ * Fills the tvlv buff with the tt entries from the specified @hash. If
+ * @valid_cb is not provided then this becomes a no-op.
  *
- * Return: Remaining unused length in tvlv_buff.
+ * Return: Remaining unused length in @tvlv_buff.
  */
 static u16 batadv_tt_tvlv_generate(struct batadv_priv *bat_priv,
 				   struct batadv_hashtable *hash,
@@ -3853,7 +3853,8 @@ static void batadv_tt_local_update_crc(struct batadv_priv *bat_priv)
 }
 
 /**
- * batadv_tt_global_update_crc() - update all the global CRCs for this orig_node
+ * batadv_tt_global_update_crc() - update all the global CRCs for
+ *  this @orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: the orig_node for which the CRCs have to be updated
  */
@@ -4919,7 +4920,8 @@ void batadv_tt_local_commit_changes(struct batadv_priv *bat_priv)
  * @dst: destination mac address of packet
  * @vid: vlan id of packet
  *
- * Return: %true when src+dst(+vid) pair should be isolated, %false otherwise
+ * Return: %true when @src + @dst (+ @vid) pair should be isolated, %false
+ * otherwise
  */
 bool batadv_is_ap_isolated(struct batadv_priv *bat_priv, const u8 *src,
 			   const u8 *dst, unsigned short vid)
