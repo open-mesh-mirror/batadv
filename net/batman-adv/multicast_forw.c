@@ -456,14 +456,12 @@ batadv_mcast_forw_push_adjust_padding(struct sk_buff *skb, int *count,
 	if (likely((num_dests_pushed % 2) == (*count % 2)))
 		goto out;
 
-	/**
-	 * estimated even number of destinations, but turned out to be odd
+	/* estimated even number of destinations, but turned out to be odd
 	 * -> remove padding
 	 */
 	if (!(*count % 2) && (num_dests_pushed % 2))
 		batadv_mcast_forw_push_scrape_padding(skb, tvlv_len);
-	/**
-	 * estimated odd number of destinations, but turned out to be even
+	/* estimated odd number of destinations, but turned out to be even
 	 * -> add padding
 	 */
 	else if ((*count % 2) && (!(num_dests_pushed % 2)))
@@ -1065,8 +1063,7 @@ int batadv_mcast_forw_tracker_tvlv_handler(struct batadv_priv *bat_priv,
  */
 unsigned int batadv_mcast_forw_packet_hdrlen(unsigned int num_dests)
 {
-	/**
-	 * If the number of destination entries is even then we need to add
+	/* If the number of destination entries is even then we need to add
 	 * two byte padding to the tracker TVLV.
 	 */
 	int padding = (!(num_dests % 2)) ? 2 : 0;
