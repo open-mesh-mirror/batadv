@@ -338,8 +338,8 @@ batadv_mcast_mla_flags_get(struct batadv_priv *bat_priv)
  * @mcast_addr: the multicast address to check
  * @mcast_list: the list with multicast addresses to search in
  *
- * Return: true if the given address is already in the given list.
- * Otherwise returns false.
+ * Return: %true if the given address is already in the given list.
+ * Otherwise returns %false.
  */
 static bool batadv_mcast_mla_is_duplicate(const u8 *mcast_addr,
 					  struct hlist_head *mcast_list)
@@ -978,7 +978,7 @@ static void batadv_mcast_mla_update(struct work_struct *work)
  *
  * Checks whether the given frame is a valid IGMP report.
  *
- * Return: If so then true, otherwise false.
+ * Return: If so then %true, otherwise %false.
  */
 static bool batadv_mcast_is_report_ipv4(struct sk_buff *skb)
 {
@@ -1047,7 +1047,7 @@ static int batadv_mcast_forw_mode_check_ipv4(struct batadv_priv *bat_priv,
  *
  * Checks whether the given frame is a valid MLD report.
  *
- * Return: If so then true, otherwise false.
+ * Return: If so then %true, otherwise %false.
  */
 static bool batadv_mcast_is_report_ipv6(struct sk_buff *skb)
 {
