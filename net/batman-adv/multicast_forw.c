@@ -85,7 +85,7 @@ batadv_mcast_forw_push_padding(struct sk_buff *skb, unsigned short *tvlv_len)
  * batadv_mcast_forw_push_est_padding() - push padding bytes if necessary
  * @skb: the skb to potentially push the padding onto
  * @count: the (estimated) number of originators the multicast packet needs to
- *  be sent to
+ *         be sent to
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
  * If the number of destination entries is even then this adds two
@@ -426,10 +426,10 @@ static bool batadv_mcast_forw_push_insert_padding(struct sk_buff *skb,
 /**
  * batadv_mcast_forw_push_adjust_padding() - adjust padding if necessary
  * @skb: the skb to potentially adjust the TVLV's padding on
- * @count: the estimated number of originators the multicast packet needs to
- *  be sent to
+ * @count: the estimated number of originators the multicast packet needs to be
+ *         sent to
  * @num_dests_pushed: the number of originators that were actually added to the
- *  multicast packet's tracker TVLV
+ *                    multicast packet's tracker TVLV
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
  * Adjusts the padding in the multicast packet's tracker TVLV depending on the
@@ -478,7 +478,7 @@ out:
  * @skb: the skb to push the destination addresses onto
  * @vid: the vlan identifier
  * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet needs to be sent to
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
@@ -571,7 +571,7 @@ static int batadv_mcast_forw_push_tracker(struct sk_buff *skb, int num_dests,
  * @skb: the skb to push the tracker TVLV onto
  * @vid: the vlan identifier
  * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet needs to be sent to
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
@@ -1123,7 +1123,7 @@ static int batadv_mcast_forw_expand_head(struct batadv_priv *bat_priv,
  * @skb: the multicast packet to encapsulate and send
  * @vid: the vlan identifier
  * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet needs to be sent to
  *
  * Encapsulates the given multicast packet in a batman-adv multicast packet.

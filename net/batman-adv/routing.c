@@ -135,12 +135,12 @@ out:
  *  protection time.
  * @bat_priv: the bat priv with all the mesh interface information
  * @seq_num_diff: difference between the current/received sequence number and
- *  the last sequence number
+ *                the last sequence number
  * @seq_old_max_diff: maximum age of sequence number not considered as restart
  * @last_reset: jiffies timestamp of the last reset, will be updated when reset
- *  is detected
+ *              is detected
  * @protection_started: is set to %true if the protection window was started,
- *   doesn't change otherwise.
+ *                      doesn't change otherwise.
  *
  * Return:
  * * %false - if the packet is to be accepted.

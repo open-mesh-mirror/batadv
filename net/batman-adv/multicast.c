@@ -153,8 +153,8 @@ batadv_mcast_mla_rtr_flags_meshif_get_ipv6(struct net_device *dev)
 /**
  * batadv_mcast_mla_rtr_flags_meshif_get() - get mcast router flags from node
  * @bat_priv: the bat priv with all the mesh interface information
- * @bridge: bridge interface on top of the mesh_iface if present,
- *  otherwise pass %NULL
+ * @bridge: bridge interface on top of the mesh_iface if present, otherwise pass
+ *          %NULL
  *
  * Checks the presence of IPv4 and IPv6 multicast routers on this
  * node.
@@ -184,8 +184,8 @@ static u8 batadv_mcast_mla_rtr_flags_meshif_get(struct batadv_priv *bat_priv,
 /**
  * batadv_mcast_mla_rtr_flags_bridge_get() - get mcast router flags from bridge
  * @bat_priv: the bat priv with all the mesh interface information
- * @bridge: bridge interface on top of the mesh_iface if present,
- *  otherwise pass %NULL
+ * @bridge: bridge interface on top of the mesh_iface if present, otherwise pass
+ *          %NULL
  *
  * Checks the presence of IPv4 and IPv6 multicast routers behind a bridge.
  *
@@ -215,8 +215,8 @@ static u8 batadv_mcast_mla_rtr_flags_bridge_get(struct batadv_priv *bat_priv,
 /**
  * batadv_mcast_mla_rtr_flags_get() - get multicast router flags
  * @bat_priv: the bat priv with all the mesh interface information
- * @bridge: bridge interface on top of the mesh_iface if present,
- *  otherwise pass %NULL
+ * @bridge: bridge interface on top of the mesh_iface if present, otherwise pass
+ *          %NULL
  *
  * Checks the presence of IPv4 and IPv6 multicast routers on this
  * node or behind its bridge.
@@ -1113,7 +1113,7 @@ static int batadv_mcast_forw_mode_check_ipv6(struct batadv_priv *bat_priv,
  * @skb: the multicast frame to check
  * @is_unsnoopable: stores whether the destination is unsnoopable
  * @is_routable: stores the protocol (%ETH_P_IP or %ETH_P_IPV6) if the
- *  destination is routable
+ *               destination is routable
  *
  * Checks whether the given multicast ethernet frame has the potential to be
  * forwarded with a mode more optimal than classic flooding.
@@ -1201,7 +1201,7 @@ static int batadv_mcast_forw_rtr_count(struct batadv_priv *bat_priv,
  * @skb: the multicast packet to check
  * @vid: the vlan identifier
  * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet need to be sent to
  *
  * For a multicast packet with multiple destination originators, checks which
@@ -1246,7 +1246,7 @@ batadv_mcast_forw_mode_by_count(struct batadv_priv *bat_priv,
  * @skb: the multicast packet to check
  * @vid: the vlan identifier
  * @is_routable: stores the protocol (%ETH_P_IP or %ETH_P_IPV6) if the
- *  destination is routable
+ *               destination is routable
  *
  * Return: The forwarding mode as &enum batadv_forw_mode.
  */
@@ -1577,7 +1577,7 @@ batadv_mcast_forw_want_rtr(struct batadv_priv *bat_priv,
  * @skb: the multicast packet to transmit
  * @vid: the vlan identifier
  * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  *
  * Sends copies of a frame with multicast destination to any node that signaled
  * interest in it, that is either via the translation table or the according

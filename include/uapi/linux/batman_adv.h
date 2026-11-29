@@ -348,68 +348,68 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_AGGREGATED_OGMS_ENABLED: whether the batman protocol
-	 *  messages of the mesh interface shall be aggregated or not.
+	 * messages of the mesh interface shall be aggregated or not.
 	 */
 	BATADV_ATTR_AGGREGATED_OGMS_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_AP_ISOLATION_ENABLED: whether the data traffic going
-	 *  from a wireless client to another wireless client will be silently
-	 *  dropped.
+	 * from a wireless client to another wireless client will be silently
+	 * dropped.
 	 */
 	BATADV_ATTR_AP_ISOLATION_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_ISOLATION_MARK: the isolation mark which is used to
-	 *  classify clients as "isolated" by the Extended Isolation feature.
+	 * classify clients as "isolated" by the Extended Isolation feature.
 	 */
 	BATADV_ATTR_ISOLATION_MARK,
 
 	/**
 	 * @BATADV_ATTR_ISOLATION_MASK: the isolation (bit)mask which is used to
-	 *  classify clients as "isolated" by the Extended Isolation feature.
+	 * classify clients as "isolated" by the Extended Isolation feature.
 	 */
 	BATADV_ATTR_ISOLATION_MASK,
 
 	/**
 	 * @BATADV_ATTR_BONDING_ENABLED: whether the data traffic going through
-	 *  the mesh will be sent using multiple interfaces at the same time.
+	 * the mesh will be sent using multiple interfaces at the same time.
 	 */
 	BATADV_ATTR_BONDING_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_BRIDGE_LOOP_AVOIDANCE_ENABLED: whether the bridge loop
-	 *  avoidance feature is enabled. This feature detects and avoids loops
-	 *  between the mesh and devices bridged with the mesh interface
+	 * avoidance feature is enabled. This feature detects and avoids loops
+	 * between the mesh and devices bridged with the mesh interface
 	 */
 	BATADV_ATTR_BRIDGE_LOOP_AVOIDANCE_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_DISTRIBUTED_ARP_TABLE_ENABLED: whether the distributed
-	 *  arp table feature is enabled. This feature uses a distributed hash
-	 *  table to answer ARP requests without flooding the request through
-	 *  the whole mesh.
+	 * arp table feature is enabled. This feature uses a distributed hash
+	 * table to answer ARP requests without flooding the request through
+	 * the whole mesh.
 	 */
 	BATADV_ATTR_DISTRIBUTED_ARP_TABLE_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_FRAGMENTATION_ENABLED: whether the data traffic going
-	 *  through the mesh will be fragmented or silently discarded if the
-	 *  packet size exceeds the outgoing interface MTU.
+	 * through the mesh will be fragmented or silently discarded if the
+	 * packet size exceeds the outgoing interface MTU.
 	 */
 	BATADV_ATTR_FRAGMENTATION_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_GW_BANDWIDTH_DOWN: defines the download bandwidth which
-	 *  is propagated by this node if @BATADV_ATTR_GW_MODE was set
-	 *  to 'server'.
+	 * is propagated by this node if @BATADV_ATTR_GW_MODE was set
+	 * to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_DOWN,
 
 	/**
 	 * @BATADV_ATTR_GW_BANDWIDTH_UP: defines the upload bandwidth which
-	 *  is propagated by this node if @BATADV_ATTR_GW_MODE was set
-	 *  to 'server'.
+	 * is propagated by this node if @BATADV_ATTR_GW_MODE was set
+	 * to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_UP,
 
@@ -421,55 +421,55 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_GW_SEL_CLASS: defines the selection criteria this node
-	 *  will use to choose a gateway if gw_mode was set to 'client'.
+	 * will use to choose a gateway if gw_mode was set to 'client'.
 	 */
 	BATADV_ATTR_GW_SEL_CLASS,
 
 	/**
 	 * @BATADV_ATTR_HOP_PENALTY: defines the penalty which will be applied
-	 *  to an originator message's tq-field on every hop and/or per
-	 *  hard interface
+	 * to an originator message's tq-field on every hop and/or per
+	 * hard interface
 	 */
 	BATADV_ATTR_HOP_PENALTY,
 
 	/**
 	 * @BATADV_ATTR_LOG_LEVEL: bitmask with to define which debug messages
-	 *  should be send to the debug log/trace ring buffer
+	 * should be send to the debug log/trace ring buffer
 	 */
 	BATADV_ATTR_LOG_LEVEL,
 
 	/**
 	 * @BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED: whether multicast
-	 *  optimizations should be replaced by simple broadcast-like flooding
-	 *  of multicast packets. If set to non-zero then this node is going to
-	 *  use classic flooding for any multicast packet with no optimizations.
+	 * optimizations should be replaced by simple broadcast-like flooding
+	 * of multicast packets. If set to non-zero then this node is going to
+	 * use classic flooding for any multicast packet with no optimizations.
 	 */
 	BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_NETWORK_CODING_ENABLED: whether Network Coding (using
-	 *  some magic to send fewer wifi packets but still the same content) is
-	 *  enabled or not.
+	 * some magic to send fewer wifi packets but still the same content) is
+	 * enabled or not.
 	 */
 	BATADV_ATTR_NETWORK_CODING_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_ORIG_INTERVAL: defines the interval in milliseconds in
-	 *  which batman sends its protocol messages.
+	 * which batman sends its protocol messages.
 	 */
 	BATADV_ATTR_ORIG_INTERVAL,
 
 	/**
 	 * @BATADV_ATTR_ELP_INTERVAL: defines the interval in milliseconds in
-	 *  which batman emits probing packets for neighbor sensing (ELP).
+	 * which batman emits probing packets for neighbor sensing (ELP).
 	 */
 	BATADV_ATTR_ELP_INTERVAL,
 
 	/**
 	 * @BATADV_ATTR_THROUGHPUT_OVERRIDE: defines the throughput value to be
-	 *  used by B.A.T.M.A.N. V when estimating the link throughput using
-	 *  this interface. If the value is set to %0 then batman-adv will try
-	 *  to estimate the throughput by itself.
+	 * used by B.A.T.M.A.N. V when estimating the link throughput using
+	 * this interface. If the value is set to %0 then batman-adv will try
+	 * to estimate the throughput by itself.
 	 */
 	BATADV_ATTR_THROUGHPUT_OVERRIDE,
 
@@ -534,7 +534,7 @@ enum batadv_nl_commands {
 
 	/**
 	 * @BATADV_CMD_GET_HARDIF: Get attributes from a hardif of the
-	 *  current mesh(if)
+	 * current mesh(if)
 	 */
 	BATADV_CMD_GET_HARDIF,
 
@@ -596,19 +596,19 @@ enum batadv_nl_commands {
 
 	/**
 	 * @BATADV_CMD_SET_HARDIF: Set attributes for hardif of the
-	 *  current mesh(if)
+	 * current mesh(if)
 	 */
 	BATADV_CMD_SET_HARDIF,
 
 	/**
 	 * @BATADV_CMD_GET_VLAN: Get attributes from a VLAN of the
-	 *  current mesh(if)
+	 * current mesh(if)
 	 */
 	BATADV_CMD_GET_VLAN,
 
 	/**
 	 * @BATADV_CMD_SET_VLAN: Set attributes for VLAN of the
-	 *  current mesh(if)
+	 * current mesh(if)
 	 */
 	BATADV_CMD_SET_VLAN,
 
@@ -680,13 +680,13 @@ enum batadv_tp_meter_reason {
 enum batadv_ifla_attrs {
 	/**
 	 * @IFLA_BATADV_UNSPEC: unspecified attribute which is not parsed by
-	 *  rtnetlink
+	 * rtnetlink
 	 */
 	IFLA_BATADV_UNSPEC,
 
 	/**
 	 * @IFLA_BATADV_ALGO_NAME: routing algorithm (name) which should be
-	 *  used by the newly registered batadv net_device.
+	 * used by the newly registered batadv net_device.
 	 */
 	IFLA_BATADV_ALGO_NAME,
 

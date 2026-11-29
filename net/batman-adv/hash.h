@@ -80,8 +80,8 @@ void batadv_hash_destroy(struct batadv_hashtable *hash);
  * @hash: storage hash table
  * @compare: callback to determine if 2 hash elements are identical
  * @choose: callback calculating the hash index
- * @data: key of the element to add (the key embedded in the element),
- *  passed to the aforementioned callbacks as argument
+ * @data: key of the element to add (the key embedded in the element), passed to
+ *        the aforementioned callbacks as argument
  * @data_node: to be added element
  *
  * Return: %0 on success, %1 if the element already is in the hash
@@ -134,7 +134,7 @@ out:
  * @compare: callback to determine if 2 hash elements are identical
  * @choose: callback calculating the hash index
  * @data: key of the element to remove, passed to the aforementioned callbacks
- *  as argument
+ *        as argument
  *
  * Return: returns pointer to hlist_node on success, so you can remove the used
  * structure yourself, or %NULL if not found

@@ -307,7 +307,7 @@ out:
  * @skb: payload to send
  * @packet_type: the batman unicast packet type to use
  * @packet_subtype: the unicast 4addr packet subtype (only relevant for unicast
- *  4addr packets)
+ *                  4addr packets)
  * @orig_node: the originator to send the packet to
  * @vid: the vid to be used to search the translation table
  *
@@ -383,7 +383,7 @@ out:
  * @skb: payload to send
  * @packet_type: the batman unicast packet type to use
  * @packet_subtype: the unicast 4addr packet subtype (only relevant for unicast
- *  4addr packets)
+ *                  4addr packets)
  * @dst_hint: can be used to override the destination contained in the skb
  * @vid: the vid to be used to search the translation table
  *

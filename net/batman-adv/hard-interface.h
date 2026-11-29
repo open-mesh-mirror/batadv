@@ -46,13 +46,13 @@ enum batadv_hard_if_bcast {
 
 	/**
 	 * @BATADV_HARDIF_BCAST_NORECIPIENT: Broadcast not needed, there is no
-	 *  recipient
+	 * recipient
 	 */
 	BATADV_HARDIF_BCAST_NORECIPIENT,
 
 	/**
 	 * @BATADV_HARDIF_BCAST_DUPFWD: There is just the neighbor we got it
-	 *  from
+	 * from
 	 */
 	BATADV_HARDIF_BCAST_DUPFWD,
 
