@@ -160,10 +160,10 @@ batadv_mcast_mla_rtr_flags_meshif_get_ipv6(struct net_device *dev)
  * node.
  *
  * Return:
- *	BATADV_NO_FLAGS: Both an IPv4 and IPv6 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR4: No IPv4 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR6: No IPv6 multicast router is present
- *	The former two OR'd: no multicast router is present
+ * * BATADV_NO_FLAGS - Both an IPv4 and IPv6 multicast router is present
+ * * BATADV_MCAST_WANT_NO_RTR4 - No IPv4 multicast router is present
+ * * BATADV_MCAST_WANT_NO_RTR6 - No IPv6 multicast router is present
+ * * The former two OR'd - no multicast router is present
  */
 static u8 batadv_mcast_mla_rtr_flags_meshif_get(struct batadv_priv *bat_priv,
 						struct net_device *bridge)
@@ -190,10 +190,10 @@ static u8 batadv_mcast_mla_rtr_flags_meshif_get(struct batadv_priv *bat_priv,
  * Checks the presence of IPv4 and IPv6 multicast routers behind a bridge.
  *
  * Return:
- *	BATADV_NO_FLAGS: Both an IPv4 and IPv6 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR4: No IPv4 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR6: No IPv6 multicast router is present
- *	The former two OR'd: no multicast router is present
+ * * BATADV_NO_FLAGS - Both an IPv4 and IPv6 multicast router is present
+ * * BATADV_MCAST_WANT_NO_RTR4 - No IPv4 multicast router is present
+ * * BATADV_MCAST_WANT_NO_RTR6 - No IPv6 multicast router is present
+ * * The former two OR'd - no multicast router is present
  */
 static u8 batadv_mcast_mla_rtr_flags_bridge_get(struct batadv_priv *bat_priv,
 						struct net_device *bridge)
@@ -222,10 +222,10 @@ static u8 batadv_mcast_mla_rtr_flags_bridge_get(struct batadv_priv *bat_priv,
  * node or behind its bridge.
  *
  * Return:
- *	BATADV_NO_FLAGS: Both an IPv4 and IPv6 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR4: No IPv4 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR6: No IPv6 multicast router is present
- *	The former two OR'd: no multicast router is present
+ * * BATADV_NO_FLAGS - Both an IPv4 and IPv6 multicast router is present
+ * * BATADV_MCAST_WANT_NO_RTR4 - No IPv4 multicast router is present
+ * * BATADV_MCAST_WANT_NO_RTR6 - No IPv6 multicast router is present
+ * * The former two OR'd - no multicast router is present
  */
 static u8 batadv_mcast_mla_rtr_flags_get(struct batadv_priv *bat_priv,
 					 struct net_device *bridge)
@@ -1207,16 +1207,16 @@ static int batadv_mcast_forw_rtr_count(struct batadv_priv *bat_priv,
  * complete batman-adv multicast header.
  *
  * Return:
- *	BATADV_FORW_MCAST: If all nodes have multicast packet routing
- *	capabilities and an MTU >= 1280 on all hard interfaces (including us)
- *	and the encapsulated multicast packet with all destination addresses
- *	would still fit into an 1280 bytes batman-adv multicast packet
- *	(excluding the outer ethernet frame) and we could successfully push
- *	the full batman-adv multicast packet header.
- *	BATADV_FORW_UCASTS: If the packet cannot be sent in a batman-adv
- *	multicast packet and the amount of batman-adv unicast packets needed
- *	is smaller or equal to the configured multicast fanout.
- *	BATADV_FORW_BCAST: Otherwise.
+ * * BATADV_FORW_MCAST - If all nodes have multicast packet routing
+ *   capabilities and an MTU >= 1280 on all hard interfaces (including us)
+ *   and the encapsulated multicast packet with all destination addresses
+ *   would still fit into an 1280 bytes batman-adv multicast packet
+ *   (excluding the outer ethernet frame) and we could successfully push
+ *   the full batman-adv multicast packet header.
+ * * BATADV_FORW_UCASTS - If the packet cannot be sent in a batman-adv
+ *   multicast packet and the amount of batman-adv unicast packets needed
+ *   is smaller or equal to the configured multicast fanout.
+ * * BATADV_FORW_BCAST - Otherwise.
  */
 static enum batadv_forw_mode
 batadv_mcast_forw_mode_by_count(struct batadv_priv *bat_priv,
