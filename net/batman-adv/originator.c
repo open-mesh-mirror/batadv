@@ -23,6 +23,7 @@
 #include <linux/netlink.h>
 #include <linux/rculist.h>
 #include <linux/rcupdate.h>
+#include <linux/sched.h>
 #include <linux/skbuff.h>
 #include <linux/slab.h>
 #include <linux/spinlock.h>
@@ -43,6 +44,11 @@
 
 /* hash class keys */
 static struct lock_class_key batadv_orig_hash_lock_class_key;
+
+/* non-empty buckets which batadv_purge_orig_ref() handles before it lets
+ * pending softirqs and other tasks run
+ */
+#define BATADV_ORIG_PURGE_BUDGET 64
 
 /**
  * batadv_orig_hash_find() - Find and return originator from orig_hash
@@ -1210,6 +1216,8 @@ batadv_find_best_neighbor(struct batadv_priv *bat_priv,
  * batadv_purge_orig_node() - purges obsolete information from an orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
+ * @work: work counter of the hash walk, the budget is used up when the routes
+ *  of the orig_node have to be updated
  *
  * This function checks if the orig_node or substructures of it have become
  * obsolete, and purges this information if that's the case.
@@ -1217,7 +1225,8 @@ batadv_find_best_neighbor(struct batadv_priv *bat_priv,
  * Return: true if the orig_node is to be removed, false otherwise.
  */
 static bool batadv_purge_orig_node(struct batadv_priv *bat_priv,
-				   struct batadv_orig_node *orig_node)
+				   struct batadv_orig_node *orig_node,
+				   u32 *work)
 {
 	struct batadv_neigh_node *best_neigh_node;
 	struct batadv_hard_iface *hard_iface;
@@ -1240,6 +1249,9 @@ static bool batadv_purge_orig_node(struct batadv_priv *bat_priv,
 
 	if (!changed_ifinfo && !changed_neigh)
 		return false;
+
+	/* each deleted route walks over the complete global TT */
+	*work = BATADV_ORIG_PURGE_BUDGET;
 
 	/* first for NULL ... */
 	best_neigh_node = batadv_find_best_neighbor(bat_priv, orig_node,
@@ -1282,10 +1294,16 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 	struct batadv_orig_node *orig_node;
 	struct hlist_node *node_tmp;
 	struct hlist_head *head;
+	u32 work = 0;
 	u32 i;
 
 	if (!hash)
 		return;
+
+	/* Do not process pending softirqs after each bucket. They are only
+	 * processed when the budget is used up.
+	 */
+	local_bh_disable();
 
 	/* for all origins... */
 	for (i = 0; i < hash->size; i++) {
@@ -1294,10 +1312,11 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 			continue;
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(orig_node, node_tmp,
 					  head, hash_entry) {
-			if (batadv_purge_orig_node(bat_priv, orig_node)) {
+			if (batadv_purge_orig_node(bat_priv, orig_node,
+						   &work)) {
 				batadv_gw_node_delete(bat_priv, orig_node);
 				hlist_del_rcu(&orig_node->hash_entry);
 				atomic_inc(&hash->generation);
@@ -1305,14 +1324,27 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 							  orig_node, -1,
 							  "originator timed out");
 				batadv_orig_node_put(orig_node);
+
+				/* the complete global TT was walked */
+				work = BATADV_ORIG_PURGE_BUDGET;
 				continue;
 			}
 
 			batadv_frag_purge_orig(orig_node,
 					       batadv_frag_check_entry);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
+
+		work++;
+		if (work < BATADV_ORIG_PURGE_BUDGET)
+			continue;
+
+		local_bh_enable();
+		cond_resched();
+		local_bh_disable();
+		work = 0;
 	}
+	local_bh_enable();
 
 	batadv_gw_election(bat_priv);
 }
