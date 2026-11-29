@@ -71,7 +71,7 @@ enum batadv_dup_status {
 
 	/**
 	 * @BATADV_ORIG_DUP: OGM is a duplicate in the originator (but not for
-	 *  the neighbor)
+	 * the neighbor)
 	 */
 	BATADV_ORIG_DUP,
 
@@ -786,7 +786,7 @@ static bool batadv_iv_ogm_queue_add(struct batadv_priv *bat_priv,
  * @batadv_ogm_packet: OGM packet to be forwarded
  * @is_single_hop_neigh: %true if the OGM was received via a one-hop neighbour
  * @is_from_best_next_hop: %true if the sender is the currently selected best
- *  next hop towards @orig_node
+ *                         next hop towards @orig_node
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  *
@@ -1039,7 +1039,7 @@ static void batadv_iv_ogm_reschedule(struct work_struct *work)
  * batadv_iv_orig_ifinfo_sum() - Get bcast_own sum for originator over interface
  * @orig_node: originator which rebroadcasted the OGMs directly
  * @if_outgoing: interface which transmitted the original OGM and received the
- *  direct rebroadcast
+ *               direct rebroadcast
  *
  * Return: Number of replied (rebroadcasted) OGMs which were transmitted by
  *  an originator and directly (without intermediate hop) received by a specific
