@@ -97,12 +97,12 @@ static size_t batadv_frag_size_limit(void)
  * @chain: chain in fragments table to init
  * @seqno: sequence number of the received fragment
  *
- * Make chain ready for a fragment with sequence number "seqno". Delete existing
+ * Make @chain ready for a fragment with sequence number @seqno. Delete existing
  * entries if they have an "old" sequence number.
  *
  * Caller must hold chain->lock.
  *
- * Return: %true if chain is empty and the caller can just insert the new
+ * Return: %true if @chain is empty and the caller can just insert the new
  * fragment without searching for the right position.
  */
 static bool batadv_frag_init_chain(struct batadv_frag_table_entry *chain,

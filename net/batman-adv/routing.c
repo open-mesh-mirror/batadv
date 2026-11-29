@@ -535,7 +535,7 @@ static int batadv_check_unicast_packet(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_last_bonding_get() - Get last_bonding_candidate of orig_node
+ * batadv_last_bonding_get() - Get last_bonding_candidate of @orig_node
  * @orig_node: originator node whose last bonding candidate should be retrieved
  *
  * Return: last bonding candidate of router or %NULL if not found.
@@ -557,7 +557,7 @@ batadv_last_bonding_get(struct batadv_orig_node *orig_node)
 }
 
 /**
- * batadv_last_bonding_replace() - Replace last_bonding_candidate of orig_node
+ * batadv_last_bonding_replace() - Replace last_bonding_candidate of @orig_node
  * @orig_node: originator node whose bonding candidates should be replaced
  * @new_candidate: new bonding candidate or %NULL
  */
@@ -584,7 +584,7 @@ batadv_last_bonding_replace(struct batadv_orig_node *orig_node,
  * @orig_node: the destination node
  * @recv_if: pointer to interface this packet was received on
  *
- * Return: the router which should be used for this orig_node on
+ * Return: the router which should be used for this @orig_node on
  * this interface, or %NULL if not available.
  * The returned object has an increased refcounter.
  */
@@ -815,7 +815,7 @@ free_skb:
  * @dst_addr: the payload destination
  * @vid: VLAN identifier
  *
- * Search the translation table for dst_addr and update the unicast header with
+ * Search the translation table for @dst_addr and update the unicast header with
  * the new corresponding information (originator address where the destination
  * client currently is and its known TTVN)
  *
