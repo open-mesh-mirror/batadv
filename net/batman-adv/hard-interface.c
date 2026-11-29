@@ -73,7 +73,7 @@ void batadv_hardif_release(struct kref *ref)
  * batadv_hardif_get_by_netdev() - Get hard interface object of a net_device
  * @net_dev: net_device to search for
  *
- * Caller must hold the rtnl lock.
+ * Context: The caller must hold the rtnl lock.
  *
  * Return: &struct batadv_hard_iface of @net_dev, %NULL on errors.
  * The returned object has an increased refcounter.
@@ -234,8 +234,9 @@ static bool batadv_is_valid_iface(const struct net_device *net_dev)
  *  interface on top of another 'real' interface
  * @netdev: the device to check
  *
- * Callers must hold the rtnl semaphore. You may want batadv_get_real_netdev()
- * instead of this.
+ * You may want batadv_get_real_netdev() instead of this.
+ *
+ * Context: The caller must hold the rtnl lock.
  *
  * Return: the 'real' net device or the original net device and %NULL in case
  *  of an error.
@@ -545,6 +546,8 @@ out:
  * Replace the currently selected primary interface with @new_hard_iface,
  * invoke the algorithm-specific primary_set hook and update the originator
  * MAC address.
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void batadv_primary_if_select(struct batadv_priv *bat_priv,
 				     struct batadv_hard_iface *new_hard_iface)
@@ -795,7 +798,7 @@ batadv_hardif_deactivate_interface(struct batadv_hard_iface *hard_iface)
  * @net_dev: netdev struct of the interface to add to mesh interface
  * @mesh_iface: netdev struct of the mesh interface
  *
- * Caller must hold the rtnl lock.
+ * Context: The caller must hold the rtnl lock.
  *
  * Return: %0 on success or negative error number in case of failure
  */
@@ -907,7 +910,7 @@ err_dev:
  * batadv_hardif_disable_interface() - Remove hard interface from mesh interface
  * @hard_iface: hard interface to be removed
  *
- * Caller must hold the rtnl lock.
+ * Context: The caller must hold the rtnl lock.
  */
 void batadv_hardif_disable_interface(struct batadv_hard_iface *hard_iface)
 {
@@ -981,6 +984,8 @@ static int batadv_hard_if_event_meshif(unsigned long event,
  * @net_dev: net_device to add to batadv_wifi_net_devices
  * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
+ * Context: The caller must hold the rtnl lock.
+ *
  * Return: %0 on success, negative value on error
  */
 static int
@@ -1015,6 +1020,8 @@ err_free:
 /**
  * batadv_wifi_net_device_remove() - remove information about wifi net_device
  * @device_state: wifi net_device state to remove from batadv_wifi_net_devices
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void
 batadv_wifi_net_device_remove(struct batadv_wifi_net_device_state *device_state)
@@ -1035,6 +1042,8 @@ batadv_wifi_net_device_remove(struct batadv_wifi_net_device_state *device_state)
  * it could be identified as wifi device. If the net_device is no
  * longer a wifi device, it is automatically removed from
  * batadv_wifi_net_devices.
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void
 batadv_wifi_net_device_update(struct net_device *net_dev)
@@ -1062,6 +1071,8 @@ batadv_wifi_net_device_update(struct net_device *net_dev)
 /**
  * batadv_wifi_net_device_unregister() - remove wifi state of net_device
  * @net_dev: net_device to remove from batadv_wifi_net_devices
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void
 batadv_wifi_net_device_unregister(struct net_device *net_dev)

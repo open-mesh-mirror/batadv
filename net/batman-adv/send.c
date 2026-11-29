@@ -639,7 +639,7 @@ batadv_forw_packet_list_steal(struct hlist_head *forw_list,
  * waits for any possibly running packet forwarding thread to finish and
  * finally, safely frees this forward packet.
  *
- * This function might sleep.
+ * Context: May sleep.
  */
 static void batadv_forw_packet_list_free(struct hlist_head *head)
 {
@@ -1096,7 +1096,7 @@ out:
  * @hard_iface. If @hard_iface is %NULL, broadcast and OGMv1 packets on all hard
  * interfaces will be canceled and purged.
  *
- * This function might sleep.
+ * Context: May sleep.
  */
 void
 batadv_purge_outstanding_packets(struct batadv_priv *bat_priv,
