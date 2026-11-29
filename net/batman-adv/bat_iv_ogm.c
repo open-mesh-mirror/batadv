@@ -10,6 +10,7 @@
 #include <linux/atomic.h>
 #include <linux/bitmap.h>
 #include <linux/bitops.h>
+#include <linux/bottom_half.h>
 #include <linux/bug.h>
 #include <linux/byteorder/generic.h>
 #include <linux/cache.h>
@@ -864,6 +865,8 @@ batadv_iv_ogm_slide_own_bcast_window(struct batadv_hard_iface *hard_iface)
 	u32 i;
 	u8 *w;
 
+	/* do not process pending softirqs after each originator */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 
@@ -875,17 +878,18 @@ batadv_iv_ogm_slide_own_bcast_window(struct batadv_hard_iface *hard_iface)
 				if (orig_ifinfo->if_outgoing != hard_iface)
 					continue;
 
-				spin_lock_bh(&orig_node->bat_iv.ogm_cnt_lock);
+				spin_lock(&orig_node->bat_iv.ogm_cnt_lock);
 				word = orig_ifinfo->bat_iv.bcast_own;
 				batadv_bit_get_packet(bat_priv, word, 1, 0);
 				w = &orig_ifinfo->bat_iv.bcast_own_sum;
 				*w = bitmap_weight(word,
 						   BATADV_TQ_LOCAL_WINDOW_SIZE);
-				spin_unlock_bh(&orig_node->bat_iv.ogm_cnt_lock);
+				spin_unlock(&orig_node->bat_iv.ogm_cnt_lock);
 			}
 		}
 		rcu_read_unlock();
 	}
+	local_bh_enable();
 }
 
 /**
