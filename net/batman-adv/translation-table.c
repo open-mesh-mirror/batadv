@@ -665,8 +665,8 @@ static u16 batadv_tt_flags_get(struct batadv_tt_common_entry *common)
  * batadv_tt_local_set_pending(). Its entry is marked as del_unqueued to get the
  * DEL requeued by batadv_tt_local_purge_list().
  *
- * The caller must hold the flags_lock of @common. The events of an entry are
- * then queued in the same order in which its flags were modified.
+ * Context: The caller must hold the flags_lock of @common. The events of an
+ * entry are then queued in the same order in which its flags were modified.
  *
  * Return: %true if the event was stored, %false if the memory for it could not
  * be allocated.
@@ -1069,9 +1069,9 @@ batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
  * hashed entry is simply refreshed again when the next packet of the client is
  * received.
  *
- * The caller must hold the hash bucket list_lock of the entry and must have
- * checked that the entry is still part of the local table or is inserting it
- * under this list_lock.
+ * Context: The caller must hold the hash bucket list_lock of the entry and must
+ * have checked that the entry is still part of the local table or is inserting
+ * it under this list_lock.
  *
  * Return: %true if the entry was refreshed, %false if the required ADD event
  * could not be queued.
@@ -1832,9 +1832,10 @@ int batadv_tt_local_dump(struct sk_buff *msg, struct netlink_callback *cb)
  * @tt_local: the local TT entry to remove
  * @message: message to append to the log on deletion
  *
- * The caller must hold the hash bucket list_lock and the flags_lock of the
- * entry. It must have checked that the entry is still part of the local table
- * and has to drop the reference of the hash after it released the flags_lock.
+ * Context: The caller must hold the hash bucket list_lock and the flags_lock of
+ * the entry. It must have checked that the entry is still part of the local
+ * table and has to drop the reference of the hash after it released the
+ * flags_lock.
  */
 static void batadv_tt_local_unhash(struct batadv_priv *bat_priv,
 				   struct batadv_tt_local_entry *tt_local,
@@ -1880,14 +1881,13 @@ static void batadv_tt_local_unhash(struct batadv_priv *bat_priv,
  * retry it. Such an entry is marked as del_unqueued instead. It stays in the
  * local table until batadv_tt_local_purge_list() was able to queue its DEL.
  *
- * The caller must hold the flags_lock of @tt_local_entry and must not have
- * released it since it checked that the entry has to be removed. Both the
- * queue-then-mark order and this single flags_lock section are required.
- *
- * The caller must also hold the hash bucket list_lock of @tt_local_entry and
- * must have ensured that the entry is still part of the local table. A DEL for
- * an entry which was already purged could otherwise cancel the ADD of a new
- * entry for the same client.
+ * Context: The caller must hold the flags_lock of @tt_local_entry and must not
+ * have released it since it checked that the entry has to be removed. Both the
+ * queue-then-mark order and this single flags_lock section are required. The
+ * caller must also hold the hash bucket list_lock of @tt_local_entry and must
+ * have ensured that the entry is still part of the local table. A DEL for an
+ * entry which was already purged could otherwise cancel the ADD of a new entry
+ * for the same client.
  */
 static void
 batadv_tt_local_set_pending(struct batadv_priv *bat_priv,
@@ -2025,7 +2025,7 @@ u16 batadv_tt_local_remove(struct batadv_priv *bat_priv, const u8 *addr,
  * @timeout: parameter deciding whether a given tt local entry is considered
  *  inactive or not
  *
- * The caller must hold the hash bucket list_lock of @head.
+ * Context: The caller must hold the hash bucket list_lock of @head.
  */
 static void batadv_tt_local_purge_list(struct batadv_priv *bat_priv,
 				       struct hlist_head *head,
@@ -2593,7 +2593,8 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_global_entry: global translation table entry to be analyzed
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
+ *
  * Return: best originator list entry or %NULL on errors.
  * The returned object has no increased refcounter and is only valid inside
  * the RCU read-side critical section of the caller.
@@ -2707,7 +2708,7 @@ batadv_tt_global_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @common: tt local & tt global common data
  * @sub_s: Number of orig entries to skip
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
  *
  * Return: Error code, or %0 on success
  */
@@ -2850,8 +2851,8 @@ int batadv_tt_global_dump(struct sk_buff *msg, struct netlink_callback *cb)
  * Remove an orig_entry from its list in the given @tt_global_entry and
  * free this @orig_entry afterwards.
  *
- * Caller must hold tt_global_entry->list_lock and ensure orig_entry->list is
- * part of a list.
+ * Context: The caller must hold tt_global_entry->list_lock and ensure
+ * orig_entry->list is part of a list.
  */
 static void
 _batadv_tt_global_del_orig_entry(struct batadv_tt_global_entry *tt_global_entry,
@@ -4651,8 +4652,9 @@ void batadv_tt_free(struct batadv_priv *bat_priv)
  * stay in the local table until batadv_tt_local_purge_list() was able to queue
  * it.
  *
- * The caller must hold the hash bucket list_lock and the flags_lock of the
- * entry. It must have checked that the entry is still part of the local table.
+ * Context: The caller must hold the hash bucket list_lock and the flags_lock of
+ * the entry. It must have checked that the entry is still part of the local
+ * table.
  *
  * Return: %true if the entry was unhashed and the caller has to drop the
  * reference of the hash after it released the flags_lock, %false otherwise.
@@ -4702,8 +4704,8 @@ batadv_tt_local_unhash_pending(struct batadv_priv *bat_priv,
  * ADD which is queued for a later ttvn. It is brought back into the
  * %BATADV_TT_CLIENT_NEW state.
  *
- * The caller must hold tt->commit_lock. It is the one which took @change from
- * the queued changes of the new ttvn.
+ * Context: The caller must hold tt->commit_lock. It is the one which took
+ * @change from the queued changes of the new ttvn.
  */
 static void
 batadv_tt_local_commit_change(struct batadv_priv *bat_priv,
@@ -4799,10 +4801,10 @@ batadv_tt_local_commit_change(struct batadv_priv *bat_priv,
  * queued is removed. An entry which still waits for its DEL
  * (&batadv_tt_local_entry.del_unqueued) stays in the local table.
  *
- * The caller must hold tt->commit_lock and has to commit the queued changes
- * right away. The DEL of each removed entry is still queued because no commit
- * could have taken it since the entry was marked. All removals are therefore
- * announced with the next ttvn.
+ * Context: The caller must hold tt->commit_lock and has to commit the queued
+ * changes right away. The DEL of each removed entry is still queued because no
+ * commit could have taken it since the entry was marked. All removals are
+ * therefore announced with the next ttvn.
  */
 static void batadv_tt_local_purge_pending_clients(struct batadv_priv *bat_priv)
 	__must_hold(&bat_priv->tt.commit_lock)
@@ -4854,7 +4856,7 @@ static void batadv_tt_local_purge_pending_clients(struct batadv_priv *bat_priv)
  *  which have been queued in the time since the last commit
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Caller must hold tt->commit_lock.
+ * Context: The caller must hold tt->commit_lock.
  */
 static void batadv_tt_local_commit_changes_nolock(struct batadv_priv *bat_priv)
 	__must_hold(&bat_priv->tt.commit_lock)
