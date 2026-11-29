@@ -555,8 +555,8 @@ out:
  * batadv_gw_dhcp_recipient_get() - check if a packet is a DHCP message
  * @skb: the packet to check
  * @header_len: a pointer to the batman-adv header size
- * @chaddr: buffer where the client address will be stored. Valid
- *  only if the function returns %BATADV_DHCP_TO_CLIENT
+ * @chaddr: buffer where the client address will be stored. Valid only if the
+ *          function returns %BATADV_DHCP_TO_CLIENT
  *
  * Warning: This function may reallocate the skb data buffer via
  * pskb_may_pull()/... Any pointer into the skb data (e.g.

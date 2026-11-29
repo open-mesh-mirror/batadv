@@ -580,8 +580,8 @@ static void batadv_v_init_sel_class(struct batadv_priv *bat_priv)
  * batadv_v_gw_throughput_get() - retrieve the GW-bandwidth for a given GW
  * @gw_node: the GW to retrieve the metric for
  * @bw: the pointer where the metric will be stored. The metric is computed as
- *  the minimum between the GW advertised throughput and the path throughput to
- *  it in the mesh
+ *      the minimum between the GW advertised throughput and the path throughput
+ *      to it in the mesh
  *
  * Return: %0 on success, %-1 on failure
  */

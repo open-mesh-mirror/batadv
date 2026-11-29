@@ -112,14 +112,14 @@ struct batadv_hard_iface_bat_iv {
 enum batadv_v_hard_iface_flags {
 	/**
 	 * @BATADV_FULL_DUPLEX: tells if the connection over this link is
-	 *  full-duplex
+	 * full-duplex
 	 */
 	BATADV_FULL_DUPLEX	= BIT(0),
 
 	/**
 	 * @BATADV_WARNING_DEFAULT: tells whether we have warned the user that
-	 *  no throughput data is available for this interface and that default
-	 *  values are assumed.
+	 * no throughput data is available for this interface and that default
+	 * values are assumed.
 	 */
 	BATADV_WARNING_DEFAULT	= BIT(1),
 };
@@ -157,7 +157,7 @@ struct batadv_hard_iface_bat_v {
 
 	/**
 	 * @throughput_override: throughput override to disable link
-	 *  auto-detection
+	 * auto-detection
 	 */
 	u32 throughput_override;
 
@@ -203,7 +203,7 @@ struct batadv_wifi_net_device_state {
 
 	/**
 	 * @wifi_flags: flags whether this is (directly or indirectly) a wifi
-	 *  interface
+	 * interface
 	 */
 	u32 wifi_flags;
 
@@ -240,7 +240,7 @@ struct batadv_hard_iface {
 
 	/**
 	 * @mesh_iface: the batman-adv interface which uses this network
-	 *  interface
+	 * interface
 	 */
 	struct net_device *mesh_iface;
 
@@ -446,29 +446,29 @@ struct batadv_orig_node {
 
 	/**
 	 * @mcast_want_all_unsnoopables_node: a list node for the
-	 *  mcast.want_all_unsnoopables list
+	 * mcast.want_all_unsnoopables list
 	 */
 	struct hlist_node mcast_want_all_unsnoopables_node;
 
 	/**
 	 * @mcast_want_all_ipv4_node: a list node for the mcast.want_all_ipv4
-	 *  list
+	 * list
 	 */
 	struct hlist_node mcast_want_all_ipv4_node;
 	/**
 	 * @mcast_want_all_ipv6_node: a list node for the mcast.want_all_ipv6
-	 *  list
+	 * list
 	 */
 	struct hlist_node mcast_want_all_ipv6_node;
 
 	/**
 	 * @mcast_want_all_rtr4_node: a list node for the mcast.want_all_rtr4
-	 *  list
+	 * list
 	 */
 	struct hlist_node mcast_want_all_rtr4_node;
 	/**
 	 * @mcast_want_all_rtr6_node: a list node for the mcast.want_all_rtr6
-	 *  list
+	 * list
 	 */
 	struct hlist_node mcast_want_all_rtr6_node;
 #endif
@@ -478,7 +478,7 @@ struct batadv_orig_node {
 
 	/**
 	 * @capa_initialized: bitfield to remember whether a capability was
-	 *  initialized
+	 * initialized
 	 */
 	unsigned long capa_initialized;
 
@@ -490,7 +490,7 @@ struct batadv_orig_node {
 
 	/**
 	 * @tt_buff_len: length of the last tt changeset this node received
-	 *  from the orig node
+	 * from the orig node
 	 */
 	u16 tt_buff_len;
 
@@ -499,35 +499,35 @@ struct batadv_orig_node {
 
 	/**
 	 * @tt_lock: avoids concurrent read from and write to the table. Table
-	 *  update is made up of two operations (data structure update and
-	 *  metadata -CRC/TTVN-recalculation) and they have to be executed
-	 *  atomically in order to avoid another thread to read the
-	 *  table/metadata between those.
+	 * update is made up of two operations (data structure update and
+	 * metadata -CRC/TTVN-recalculation) and they have to be executed
+	 * atomically in order to avoid another thread to read the
+	 * table/metadata between those.
 	 */
 	spinlock_t tt_lock;
 
 	/**
 	 * @bcast_bits: bitfield containing the info which payload broadcast
-	 *  originated from this orig node this host already has seen (relative
-	 *  to last_bcast_seqno)
+	 * originated from this orig node this host already has seen (relative
+	 * to last_bcast_seqno)
 	 */
 	DECLARE_BITMAP(bcast_bits, BATADV_TQ_LOCAL_WINDOW_SIZE);
 
 	/**
 	 * @last_bcast_seqno: last broadcast sequence number received by this
-	 *  host
+	 * host
 	 */
 	u32 last_bcast_seqno;
 
 	/**
 	 * @neigh_list: list of potential next hop neighbor towards this orig
-	 *  node
+	 * node
 	 */
 	struct hlist_head neigh_list;
 
 	/**
 	 * @neigh_list_lock: lock protecting neigh_list, ifinfo_list,
-	 *  last_bonding_candidate and router
+	 * last_bonding_candidate and router
 	 */
 	spinlock_t neigh_list_lock;
 
@@ -551,7 +551,7 @@ struct batadv_orig_node {
 
 	/**
 	 * @vlan_list: a list of orig_node_vlan structs, one per VLAN served by
-	 *  the originator represented by this object
+	 * the originator represented by this object
 	 */
 	struct hlist_head vlan_list;
 
@@ -568,7 +568,7 @@ struct batadv_orig_node {
 enum batadv_orig_capabilities {
 	/**
 	 * @BATADV_ORIG_CAPA_HAS_DAT: orig node has distributed arp table
-	 *  enabled
+	 * enabled
 	 */
 	BATADV_ORIG_CAPA_HAS_DAT,
 
@@ -577,7 +577,7 @@ enum batadv_orig_capabilities {
 
 	/**
 	 * @BATADV_ORIG_CAPA_HAS_MCAST: orig node has some multicast capability
-	 *  (= orig node announces a tvlv of type %BATADV_TVLV_MCAST)
+	 * (= orig node announces a tvlv of type %BATADV_TVLV_MCAST)
 	 */
 	BATADV_ORIG_CAPA_HAS_MCAST,
 };
@@ -623,7 +623,7 @@ struct batadv_hardif_neigh_node_bat_v {
 
 	/**
 	 * @last_unicast_tx: when the last unicast packet has been sent to this
-	 *  neighbor
+	 * neighbor
 	 */
 	unsigned long last_unicast_tx;
 };
@@ -711,7 +711,7 @@ struct batadv_neigh_ifinfo_bat_iv {
 
 	/**
 	 * @real_bits: bitfield containing the number of OGMs received from this
-	 *  neigh node (relative to &batadv_orig_ifinfo.last_real_seqno)
+	 * neigh node (relative to &batadv_orig_ifinfo.last_real_seqno)
 	 */
 	DECLARE_BITMAP(real_bits, BATADV_TQ_LOCAL_WINDOW_SIZE);
 
@@ -726,7 +726,7 @@ struct batadv_neigh_ifinfo_bat_iv {
 struct batadv_neigh_ifinfo_bat_v {
 	/**
 	 * @throughput: last throughput metric received from originator via this
-	 *  neigh
+	 * neigh
 	 */
 	u32 throughput;
 
@@ -791,7 +791,7 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_TX_DROPPED: dropped transmission payload traffic packet
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_TX_DROPPED,
 
@@ -811,13 +811,13 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_MGMT_TX: transmitted routing protocol traffic packet
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_MGMT_TX,
 
 	/**
 	 * @BATADV_CNT_MGMT_TX_BYTES: transmitted routing protocol traffic bytes
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_MGMT_TX_BYTES,
 
@@ -828,7 +828,7 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_MGMT_RX_BYTES: received routing protocol traffic bytes
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_MGMT_RX_BYTES,
 
@@ -866,7 +866,7 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_TT_RESPONSE_TX: transmitted tt resp traffic packet
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_TT_RESPONSE_TX,
 
@@ -877,7 +877,7 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_TT_ROAM_ADV_TX: transmitted tt roam traffic packet
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_TT_ROAM_ADV_TX,
 
@@ -889,27 +889,27 @@ enum batadv_counters {
 #ifdef CONFIG_BATMAN_ADV_MCAST
 	/**
 	 * @BATADV_CNT_MCAST_TX: transmitted batman-adv multicast packets
-	 *  counter
+	 * counter
 	 */
 	BATADV_CNT_MCAST_TX,
 
 	/**
 	 * @BATADV_CNT_MCAST_TX_BYTES: transmitted batman-adv multicast packets
-	 *  bytes counter
+	 * bytes counter
 	 */
 	BATADV_CNT_MCAST_TX_BYTES,
 
 	/**
 	 * @BATADV_CNT_MCAST_TX_LOCAL: counter for multicast packets which
-	 *  were locally encapsulated and transmitted as batman-adv multicast
-	 *  packets
+	 * were locally encapsulated and transmitted as batman-adv multicast
+	 * packets
 	 */
 	BATADV_CNT_MCAST_TX_LOCAL,
 
 	/**
 	 * @BATADV_CNT_MCAST_TX_LOCAL_BYTES: bytes counter for multicast packets
-	 *  which were locally encapsulated and transmitted as batman-adv
-	 *  multicast packets
+	 * which were locally encapsulated and transmitted as batman-adv
+	 * multicast packets
 	 */
 	BATADV_CNT_MCAST_TX_LOCAL_BYTES,
 
@@ -920,32 +920,32 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_MCAST_RX_BYTES: received batman-adv multicast packet
-	 *  bytes counter
+	 * bytes counter
 	 */
 	BATADV_CNT_MCAST_RX_BYTES,
 
 	/**
 	 * @BATADV_CNT_MCAST_RX_LOCAL: counter for received batman-adv multicast
-	 *  packets which were forwarded to the local mesh interface
+	 * packets which were forwarded to the local mesh interface
 	 */
 	BATADV_CNT_MCAST_RX_LOCAL,
 
 	/**
 	 * @BATADV_CNT_MCAST_RX_LOCAL_BYTES: bytes counter for received
-	 *  batman-adv multicast packets which were forwarded to the local mesh
-	 *  interface
+	 * batman-adv multicast packets which were forwarded to the local mesh
+	 * interface
 	 */
 	BATADV_CNT_MCAST_RX_LOCAL_BYTES,
 
 	/**
 	 * @BATADV_CNT_MCAST_FWD: counter for received batman-adv multicast
-	 *  packets which were forwarded to other, neighboring nodes
+	 * packets which were forwarded to other, neighboring nodes
 	 */
 	BATADV_CNT_MCAST_FWD,
 
 	/**
 	 * @BATADV_CNT_MCAST_FWD_BYTES: bytes counter for received batman-adv
-	 *  multicast packets which were forwarded to other, neighboring nodes
+	 * multicast packets which were forwarded to other, neighboring nodes
 	 */
 	BATADV_CNT_MCAST_FWD_BYTES,
 #endif
@@ -969,7 +969,7 @@ enum batadv_counters {
 
 	/**
 	 * @BATADV_CNT_DAT_CACHED_REPLY_TX: transmitted dat cache reply traffic
-	 *  packet counter
+	 * packet counter
 	 */
 	BATADV_CNT_DAT_CACHED_REPLY_TX,
 #endif
@@ -1000,7 +1000,7 @@ struct batadv_priv_tt {
 
 	/**
 	 * @ogm_append_cnt: counter of number of OGMs containing the local tt
-	 *  diff
+	 * diff
 	 */
 	atomic_t ogm_append_cnt;
 
@@ -1023,7 +1023,7 @@ struct batadv_priv_tt {
 
 	/**
 	 * @roam_list: list of the last roaming events of each client limiting
-	 *  the number of roaming events to avoid route flapping
+	 * the number of roaming events to avoid route flapping
 	 */
 	struct list_head roam_list;
 
@@ -1041,36 +1041,36 @@ struct batadv_priv_tt {
 
 	/**
 	 * @last_changeset_len: length of last tt changeset this host has
-	 *  generated
+	 * generated
 	 */
 	u16 last_changeset_len;
 
 	/**
 	 * @last_changeset_lock: lock protecting last_changeset &
-	 *  last_changeset_len
+	 * last_changeset_len
 	 */
 	spinlock_t last_changeset_lock;
 
 	/**
 	 * @commit_lock: prevents from executing a local TT commit while reading
-	 *  the local table. The local TT commit is made up of two operations
-	 *  (data structure update and metadata -CRC/TTVN- recalculation) and
-	 *  they have to be executed atomically in order to avoid another thread
-	 *  to read the table/metadata between those.
+	 * the local table. The local TT commit is made up of two operations
+	 * (data structure update and metadata -CRC/TTVN- recalculation) and
+	 * they have to be executed atomically in order to avoid another thread
+	 * to read the table/metadata between those.
 	 */
 	spinlock_t commit_lock;
 
 	/**
 	 * @reserved_entries: number of local TT entries which are currently
-	 *  allocated or about to be allocated. Together with @reserved_vlans it
-	 *  describes the worst case size of a full table response.
+	 * allocated or about to be allocated. Together with @reserved_vlans it
+	 * describes the worst case size of a full table response.
 	 */
 	u16 reserved_entries;
 
 	/**
 	 * @reserved_vlans: number of mesh interface VLANs which are currently
-	 *  allocated or about to be allocated. Together with @reserved_entries
-	 *  it describes the worst case size of a full table response.
+	 * allocated or about to be allocated. Together with @reserved_entries
+	 * it describes the worst case size of a full table response.
 	 */
 	u16 reserved_vlans;
 
@@ -1119,25 +1119,25 @@ struct batadv_priv_bla {
 
 	/**
 	 * @loopdetect_next: how many periods to wait for the next loopdetect
-	 *  process
+	 * process
 	 */
 	atomic_t loopdetect_next;
 
 	/**
 	 * @bcast_duplist: recently received broadcast packets array (for
-	 *  broadcast duplicate suppression)
+	 * broadcast duplicate suppression)
 	 */
 	struct batadv_bcast_duplist_entry bcast_duplist[BATADV_DUPLIST_SIZE];
 
 	/**
 	 * @bcast_duplist_curr: index of last broadcast packet added to
-	 *  bcast_duplist
+	 * bcast_duplist
 	 */
 	int bcast_duplist_curr;
 
 	/**
 	 * @bcast_duplist_lock: lock protecting bcast_duplist &
-	 *  bcast_duplist_curr
+	 * bcast_duplist_curr
 	 */
 	spinlock_t bcast_duplist_lock;
 
@@ -1176,7 +1176,7 @@ struct batadv_priv_gw {
 
 	/**
 	 * @bandwidth_down: advertised uplink download bandwidth (if gw_mode
-	 *  server)
+	 * server)
 	 */
 	u32 bandwidth_down;
 
@@ -1195,7 +1195,7 @@ struct batadv_priv_gw {
 struct batadv_priv_tvlv {
 	/**
 	 * @container_list: list of registered tvlv containers to be sent with
-	 *  each OGM
+	 * each OGM
 	 */
 	struct hlist_head container_list;
 
@@ -1236,7 +1236,7 @@ struct batadv_mcast_querier_state {
 
 	/**
 	 * @shadowing: if a querier exists, whether it is potentially shadowing
-	 *  multicast listeners (i.e. querier is behind our own bridge segment)
+	 * multicast listeners (i.e. querier is behind our own bridge segment)
 	 */
 	unsigned char shadowing:1;
 };
@@ -1267,37 +1267,37 @@ struct batadv_mcast_mla_flags {
 struct batadv_priv_mcast {
 	/**
 	 * @mla_list: list of multicast addresses we are currently announcing
-	 *  via TT
+	 * via TT
 	 */
 	struct hlist_head mla_list;
 
 	/**
 	 * @want_all_unsnoopables_list: a list of orig_nodes wanting all
-	 *  unsnoopable multicast traffic
+	 * unsnoopable multicast traffic
 	 */
 	struct hlist_head want_all_unsnoopables_list;
 
 	/**
 	 * @want_all_ipv4_list: a list of orig_nodes wanting all IPv4 multicast
-	 *  traffic
+	 * traffic
 	 */
 	struct hlist_head want_all_ipv4_list;
 
 	/**
 	 * @want_all_ipv6_list: a list of orig_nodes wanting all IPv6 multicast
-	 *  traffic
+	 * traffic
 	 */
 	struct hlist_head want_all_ipv6_list;
 
 	/**
 	 * @want_all_rtr4_list: a list of orig_nodes wanting all routable IPv4
-	 *  multicast traffic
+	 * multicast traffic
 	 */
 	struct hlist_head want_all_rtr4_list;
 
 	/**
 	 * @want_all_rtr6_list: a list of orig_nodes wanting all routable IPv6
-	 *  multicast traffic
+	 * multicast traffic
 	 */
 	struct hlist_head want_all_rtr6_list;
 
@@ -1313,7 +1313,7 @@ struct batadv_priv_mcast {
 
 	/**
 	 * @num_want_all_unsnoopables: number of nodes wanting unsnoopable IP
-	 *  traffic
+	 * traffic
 	 */
 	atomic_t num_want_all_unsnoopables;
 
@@ -1331,14 +1331,14 @@ struct batadv_priv_mcast {
 
 	/**
 	 * @num_no_mc_ptype_capa: counter for number of nodes without the
-	 *  %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag
+	 * %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag
 	 */
 	atomic_t num_no_mc_ptype_capa;
 
 	/**
 	 * @want_lists_lock: lock for protecting modifications to mcasts
-	 *  want_all_{unsnoopables,ipv4,ipv6,rtr4,rtr6}_list (traversals are
-	 *  rcu-locked)
+	 * want_all_{unsnoopables,ipv4,ipv6,rtr4,rtr6}_list (traversals are
+	 * rcu-locked)
 	 */
 	spinlock_t want_lists_lock;
 
@@ -1371,7 +1371,7 @@ struct batadv_tp_unacked {
 struct batadv_tp_vars_common {
 	/**
 	 * @list: list node for &batadv_priv.tp_sender_list or
-	 *  &batadv_priv.tp_receiver_list
+	 * &batadv_priv.tp_receiver_list
 	 */
 	struct hlist_node list;
 
@@ -1412,7 +1412,7 @@ struct batadv_tp_sender_cc {
 
 	/**
 	 * @ss_threshold: Slow Start threshold. Once cwnd exceeds this value the
-	 *  connection switches to the Congestion Avoidance state
+	 * connection switches to the Congestion Avoidance state
 	 */
 	u32 ss_threshold;
 
@@ -1476,7 +1476,7 @@ struct batadv_tp_sender {
 
 	/**
 	 * @more_bytes: waiting queue anchor when waiting for more ack/retry
-	 *  timeout
+	 * timeout
 	 */
 	wait_queue_head_t more_bytes;
 
@@ -1568,7 +1568,7 @@ struct batadv_priv_bat_v {
 struct batadv_priv {
 	/**
 	 * @mesh_state: current status of the mesh
-	 *  (inactive/active/deactivating)
+	 * (inactive/active/deactivating)
 	 */
 	enum batadv_mesh_state mesh_state;
 
@@ -1576,8 +1576,7 @@ struct batadv_priv {
 	struct net_device *mesh_iface;
 
 	/**
-	 * @mtu_set_by_user: MTU was set once by user
-	 * protected by rtnl_lock
+	 * @mtu_set_by_user: MTU was set once by user. Protected by rtnl_lock
 	 */
 	int mtu_set_by_user;
 
@@ -1594,14 +1593,14 @@ struct batadv_priv {
 
 	/**
 	 * @fragmentation: bool indicating whether traffic fragmentation is
-	 *  enabled
+	 * enabled
 	 */
 	u8 fragmentation;
 
 #ifdef CONFIG_BATMAN_ADV_BLA
 	/**
 	 * @bridge_loop_avoidance: bool indicating whether bridge loop
-	 *  avoidance is enabled
+	 * avoidance is enabled
 	 */
 	u8 bridge_loop_avoidance;
 #endif
@@ -1609,7 +1608,7 @@ struct batadv_priv {
 #ifdef CONFIG_BATMAN_ADV_DAT
 	/**
 	 * @distributed_arp_table: bool indicating whether distributed ARP table
-	 *  is enabled
+	 * is enabled
 	 */
 	u8 distributed_arp_table;
 #endif
@@ -1617,27 +1616,27 @@ struct batadv_priv {
 #ifdef CONFIG_BATMAN_ADV_MCAST
 	/**
 	 * @multicast_mode: Enable or disable multicast optimizations on this
-	 *  node's sender/originating side
+	 * node's sender/originating side
 	 */
 	u8 multicast_mode;
 
 	/**
 	 * @multicast_fanout: Maximum number of packet copies to generate for a
-	 *  multicast-to-unicast conversion
+	 * multicast-to-unicast conversion
 	 */
 	u32 multicast_fanout;
 #endif
 
 	/**
 	 * @packet_size_max: max packet size that can be transmitted via
-	 *  multiple fragmented skbs or a single frame if fragmentation is
-	 *  disabled
+	 * multiple fragmented skbs or a single frame if fragmentation is
+	 * disabled
 	 */
 	int packet_size_max;
 
 	/**
 	 * @frag_seqno: incremental counter to identify chains of egress
-	 *  fragments
+	 * fragments
 	 */
 	atomic_t frag_seqno;
 
@@ -1646,7 +1645,7 @@ struct batadv_priv {
 
 	/**
 	 * @hop_penalty: penalty which will be applied to an OGM's tq-field on
-	 *  every hop
+	 * every hop
 	 */
 	u8 hop_penalty;
 
@@ -1657,13 +1656,13 @@ struct batadv_priv {
 
 	/**
 	 * @isolation_mark: the skb->mark value used to match packets for AP
-	 *  isolation
+	 * isolation
 	 */
 	u32 isolation_mark;
 
 	/**
 	 * @isolation_mark_mask: bitmask identifying the bits in skb->mark to be
-	 *  used for the isolation mark
+	 * used for the isolation mark
 	 */
 	u32 isolation_mark_mask;
 
@@ -1672,7 +1671,7 @@ struct batadv_priv {
 
 	/**
 	 * @bcast_queue_left: number of remaining buffered broadcast packet
-	 *  slots
+	 * slots
 	 */
 	atomic_t bcast_queue_left;
 
@@ -1684,7 +1683,7 @@ struct batadv_priv {
 
 	/**
 	 * @forw_bcast_list: list of broadcast packets that will be
-	 *  rebroadcasted
+	 * rebroadcasted
 	 */
 	struct hlist_head forw_bcast_list;
 
@@ -1717,7 +1716,7 @@ struct batadv_priv {
 
 	/**
 	 * @primary_if: one of the hard-interfaces assigned to this mesh
-	 *  interface becomes the primary interface
+	 * interface becomes the primary interface
 	 */
 	struct batadv_hard_iface __rcu *primary_if;  /* rcu protected pointer */
 
@@ -1726,7 +1725,7 @@ struct batadv_priv {
 
 	/**
 	 * @meshif_vlan_list: a list of meshif_vlan structs, one per VLAN
-	 *  created on top of the mesh interface represented by this object
+	 * created on top of the mesh interface represented by this object
 	 */
 	struct hlist_head meshif_vlan_list;
 
@@ -1797,7 +1796,7 @@ enum batadv_bla_backbone_gw_state {
 struct batadv_bla_backbone_gw_key {
 	/**
 	 * @orig: originator address of backbone node (mac address of primary
-	 *  iface)
+	 * iface)
 	 */
 	u8 orig[ETH_ALEN] __aligned(2);
 
@@ -1823,8 +1822,8 @@ struct batadv_bla_backbone_gw {
 
 	/**
 	 * @wait_periods: grace time for bridge forward delays and bla group
-	 *  forming at bootup phase - no bcast traffic is formwared until it has
-	 *  elapsed. Must only be access with num_requests_lock.
+	 * forming at bootup phase - no bcast traffic is formwared until it has
+	 * elapsed. Must only be access with num_requests_lock.
 	 */
 	u8 wait_periods;
 
@@ -1906,7 +1905,7 @@ struct batadv_tt_common_entry {
 
 	/**
 	 * @hash_entry: hlist node for &batadv_priv_tt.local_hash or for
-	 *  &batadv_priv_tt.global_hash
+	 * &batadv_priv_tt.global_hash
 	 */
 	struct hlist_node hash_entry;
 
@@ -1921,7 +1920,7 @@ struct batadv_tt_common_entry {
 
 	/**
 	 * @flags_lock: protect modifications of @flags and
-	 *  &batadv_tt_global_entry.roam_at
+	 * &batadv_tt_global_entry.roam_at
 	 */
 	spinlock_t flags_lock;
 
@@ -1944,15 +1943,15 @@ struct batadv_tt_local_entry {
 
 	/**
 	 * @del_unqueued: the DEL of this %BATADV_TT_CLIENT_PENDING entry could
-	 *  not be queued and must be queued by the next purge. Protected by
-	 *  common.flags_lock
+	 * not be queued and must be queued by the next purge. Protected by
+	 * common.flags_lock
 	 */
 	bool del_unqueued;
 
 	/**
 	 * @committed_flags: %BATADV_TT_SYNC_MASK flags of the last committed
-	 *  ADD. The other nodes know the client with these flags. Protected by
-	 *  common.flags_lock
+	 * ADD. The other nodes know the client with these flags. Protected by
+	 * common.flags_lock
 	 */
 	u8 committed_flags;
 
@@ -1989,7 +1988,7 @@ struct batadv_tt_orig_list_entry {
 
 	/**
 	 * @ttvn: translation table version number which added the non-mesh
-	 *  client
+	 * client
 	 */
 	u8 ttvn;
 
@@ -2077,7 +2076,7 @@ struct batadv_skb_cb {
 struct batadv_forw_packet {
 	/**
 	 * @list: list node for &batadv_priv.forw_bcast_list and
-	 *  &batadv_priv.forw_bat_list
+	 * &batadv_priv.forw_bat_list
 	 */
 	struct hlist_node list;
 
@@ -2104,10 +2103,10 @@ struct batadv_forw_packet {
 
 	/**
 	 * @num_packets: counter for aggregated OGMv1 packets. Set to
-	 *  %BATADV_MAX_AGGREGATION_PACKETS (independent of the real number of
-	 *  aggregated packets) by the send worker to prevent further
-	 *  aggregation while the packet is emitted. It must therefore not be
-	 *  used to iterate over the aggregated packets
+	 * %BATADV_MAX_AGGREGATION_PACKETS (independent of the real number of
+	 * aggregated packets) by the send worker to prevent further
+	 * aggregation while the packet is emitted. It must therefore not be
+	 * used to iterate over the aggregated packets
 	 */
 	u8 num_packets;
 
@@ -2116,13 +2115,13 @@ struct batadv_forw_packet {
 
 	/**
 	 * @if_incoming: pointer to incoming hard-iface or primary iface if
-	 *  locally generated packet
+	 * locally generated packet
 	 */
 	struct batadv_hard_iface *if_incoming;
 
 	/**
 	 * @if_outgoing: interface where the packet should be sent to, or %NULL
-	 *  if unspecified
+	 * if unspecified
 	 */
 	struct batadv_hard_iface *if_outgoing;
 
@@ -2136,7 +2135,7 @@ struct batadv_forw_packet {
 struct batadv_algo_iface_ops {
 	/**
 	 * @activate: start routing mechanisms when hard-interface is brought up
-	 *  (optional)
+	 * (optional)
 	 */
 	void (*activate)(struct batadv_hard_iface *hard_iface);
 
@@ -2151,7 +2150,7 @@ struct batadv_algo_iface_ops {
 
 	/**
 	 * @update_mac: (re-)init mac addresses of the protocol information
-	 *  belonging to this hard-interface
+	 * belonging to this hard-interface
 	 */
 	void (*update_mac)(struct batadv_hard_iface *hard_iface);
 
@@ -2168,7 +2167,7 @@ struct batadv_algo_neigh_ops {
 
 	/**
 	 * @cmp: compare the metrics of two neighbors for their respective
-	 *  outgoing interfaces
+	 * outgoing interfaces
 	 */
 	int (*cmp)(struct batadv_neigh_node *neigh1,
 		   struct batadv_hard_iface *if_outgoing1,
@@ -2177,8 +2176,8 @@ struct batadv_algo_neigh_ops {
 
 	/**
 	 * @is_similar_or_better: check if @candidate is equally similar or better
-	 *  than @reference for their respective outgoing interface from the metric
-	 *  prospective
+	 * than @reference for their respective outgoing interface from the metric
+	 * prospective
 	 */
 	bool (*is_similar_or_better)(struct batadv_neigh_node *candidate,
 				     struct batadv_hard_iface *if_outgoing_cand,
@@ -2215,14 +2214,14 @@ struct batadv_algo_gw_ops {
 
 	/**
 	 * @get_best_gw_node: select the best GW from the list of available
-	 *  nodes (optional)
+	 * nodes (optional)
 	 */
 	struct batadv_gw_node *(*get_best_gw_node)
 		(struct batadv_priv *bat_priv);
 
 	/**
 	 * @is_eligible: check if a newly discovered GW is a potential candidate
-	 *  for the election as best GW (optional)
+	 * for the election as best GW (optional)
 	 */
 	bool (*is_eligible)(struct batadv_priv *bat_priv,
 			    struct batadv_orig_node *curr_gw_orig,
@@ -2348,7 +2347,7 @@ struct batadv_tvlv_handler {
 
 	/**
 	 * @ogm_handler: handler callback which is given the tvlv payload to
-	 *  process on incoming OGM packets
+	 * process on incoming OGM packets
 	 */
 	void (*ogm_handler)(struct batadv_priv *bat_priv,
 			    struct batadv_orig_node *orig,
@@ -2356,7 +2355,7 @@ struct batadv_tvlv_handler {
 
 	/**
 	 * @unicast_handler: handler callback which is given the tvlv payload to
-	 *  process on incoming unicast tvlv packets
+	 * process on incoming unicast tvlv packets
 	 */
 	int (*unicast_handler)(struct batadv_priv *bat_priv,
 			       u8 *src, u8 *dst,
@@ -2364,7 +2363,7 @@ struct batadv_tvlv_handler {
 
 	/**
 	 * @mcast_handler: handler callback which is given the tvlv payload to
-	 *  process on incoming mcast packet
+	 * process on incoming mcast packet
 	 */
 	int (*mcast_handler)(struct batadv_priv *bat_priv, struct sk_buff *skb);
 
@@ -2390,7 +2389,7 @@ struct batadv_tvlv_handler {
 enum batadv_tvlv_handler_flags {
 	/**
 	 * @BATADV_TVLV_HANDLER_OGM_CIFNOTFND: tvlv ogm processing function
-	 *  will call this handler even if its type was not found (with no data)
+	 * will call this handler even if its type was not found (with no data)
 	 */
 	BATADV_TVLV_HANDLER_OGM_CIFNOTFND = BIT(1),
 };
