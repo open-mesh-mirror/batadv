@@ -105,7 +105,7 @@ batadv_mcast_get_bridge(struct net_device *mesh_iface)
  *
  * Checks the presence of an IPv4 multicast router on this node.
  *
- * Caller needs to hold rcu read lock.
+ * Context: The caller must hold rcu_read_lock().
  *
  * Return: %BATADV_NO_FLAGS if present, %BATADV_MCAST_WANT_NO_RTR4 otherwise.
  */
@@ -127,7 +127,7 @@ static u8 batadv_mcast_mla_rtr_flags_meshif_get_ipv4(struct net_device *dev)
  *
  * Checks the presence of an IPv6 multicast router on this node.
  *
- * Caller needs to hold rcu read lock.
+ * Context: The caller must hold rcu_read_lock().
  *
  * Return: %BATADV_NO_FLAGS if present, %BATADV_MCAST_WANT_NO_RTR6 otherwise.
  */
@@ -685,7 +685,7 @@ static void batadv_mcast_mla_list_free(struct hlist_head *mcast_list)
  *
  * If @mcast_list is %NULL then all are retracted.
  *
- * Caller needs to hold bat_priv->mcast.mla_lock.
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
 					struct hlist_head *mcast_list)
@@ -718,7 +718,7 @@ static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
  * Adds multicast listener announcements from the given @mcast_list to the
  * translation table if they have not been added yet.
  *
- * Caller needs to hold bat_priv->mcast.mla_lock.
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_mla_tt_add(struct batadv_priv *bat_priv,
 				    struct hlist_head *mcast_list)
@@ -767,7 +767,7 @@ static void batadv_mcast_mla_tt_add(struct batadv_priv *bat_priv,
  * This is only interesting for nodes with a bridge on top of their
  * mesh interface.
  *
- * Caller needs to hold bat_priv->mcast.mla_lock.
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_querier_log(struct batadv_priv *bat_priv, char *str_proto,
@@ -816,7 +816,7 @@ batadv_mcast_querier_log(struct batadv_priv *bat_priv, char *str_proto,
  * outputs information about the querier state which is relevant for the
  * multicast flags this node is going to set.
  *
- * Caller needs to hold bat_priv->mcast.mla_lock.
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_bridge_log(struct batadv_priv *bat_priv,
@@ -850,7 +850,7 @@ batadv_mcast_bridge_log(struct batadv_priv *bat_priv,
  * Whenever the multicast TVLV flags this node announces change, this function
  * should be used to notify userspace about the change.
  *
- * Caller needs to hold bat_priv->mcast.mla_lock.
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_flags_log(struct batadv_priv *bat_priv, u8 flags)
 	__must_hold(&bat_priv->mcast.mla_lock)
@@ -886,7 +886,7 @@ static void batadv_mcast_flags_log(struct batadv_priv *bat_priv, u8 flags)
  * Updates the own multicast tvlv with our current multicast related settings,
  * capabilities and inabilities.
  *
- * Caller needs to hold bat_priv->mcast.mla_lock.
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_mla_flags_update(struct batadv_priv *bat_priv,
@@ -1630,7 +1630,7 @@ skip_mc_router:
  * @orig, has toggled then this method updates the counter and the list
  * accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_unsnoop_update(struct batadv_priv *bat_priv,
 					     struct batadv_orig_node *orig,
@@ -1676,7 +1676,7 @@ static void batadv_mcast_want_unsnoop_update(struct batadv_priv *bat_priv,
  * If the %BATADV_MCAST_WANT_ALL_IPV4 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_ipv4_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1722,7 +1722,7 @@ static void batadv_mcast_want_ipv4_update(struct batadv_priv *bat_priv,
  * If the %BATADV_MCAST_WANT_ALL_IPV6 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_ipv6_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1768,7 +1768,7 @@ static void batadv_mcast_want_ipv6_update(struct batadv_priv *bat_priv,
  * If the %BATADV_MCAST_WANT_NO_RTR4 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_rtr4_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1814,7 +1814,7 @@ static void batadv_mcast_want_rtr4_update(struct batadv_priv *bat_priv,
  * If the %BATADV_MCAST_WANT_NO_RTR6 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_rtr6_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1860,7 +1860,7 @@ static void batadv_mcast_want_rtr6_update(struct batadv_priv *bat_priv,
  * If the %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag of this originator, @orig, has
  * toggled then this method updates the counter accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_have_mc_ptype_update(struct batadv_priv *bat_priv,
 					      struct batadv_orig_node *orig,

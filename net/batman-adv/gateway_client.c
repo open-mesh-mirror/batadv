@@ -329,8 +329,7 @@ out:
  * @orig_node: originator announcing gateway capabilities
  * @gateway: announced bandwidth information
  *
- * Has to be called with the appropriate locks being acquired
- * (gw.list_lock).
+ * Context: The caller must hold bat_priv->gw.list_lock.
  */
 static void batadv_gw_node_add(struct batadv_priv *bat_priv,
 			       struct batadv_orig_node *orig_node,

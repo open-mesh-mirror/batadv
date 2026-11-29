@@ -128,8 +128,7 @@ static void batadv_tvlv_container_put(struct batadv_tvlv_container *tvlv)
  * @type: tvlv container type to look for
  * @version: tvlv container version to look for
  *
- * Has to be called with the appropriate locks being acquired
- * (tvlv.container_list_lock).
+ * Context: The caller must hold bat_priv->tvlv.container_list_lock.
  *
  * Return: tvlv container if found or %NULL otherwise.
  * The returned object has an increased refcounter.
@@ -163,8 +162,7 @@ batadv_tvlv_container_get(struct batadv_priv *bat_priv, u8 type, u8 version)
  *  list entries
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Has to be called with the appropriate locks being acquired
- * (tvlv.container_list_lock).
+ * Context: The caller must hold bat_priv->tvlv.container_list_lock.
  *
  * Return: size of all currently registered tvlv containers in bytes.
  */
@@ -190,8 +188,7 @@ static size_t batadv_tvlv_container_list_size(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  * @tvlv: the to be removed tvlv container
  *
- * Has to be called with the appropriate locks being acquired
- * (tvlv.container_list_lock).
+ * Context: The caller must hold bat_priv->tvlv.container_list_lock.
  */
 static void batadv_tvlv_container_remove(struct batadv_priv *bat_priv,
 					 struct batadv_tvlv_container *tvlv)
