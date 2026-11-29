@@ -1095,9 +1095,9 @@ static bool batadv_handle_claim(struct batadv_priv *bat_priv,
  * if it is in the same mesh.
  *
  * Return:
- *	2  - if it is a claim packet and on the same group
- *	1  - if is a claim packet from another group
- *	0  - if it is not a claim packet
+ * * 2 - if it is a claim packet and on the same group
+ * * 1 - if is a claim packet from another group
+ * * 0 - if it is not a claim packet
  */
 static int batadv_check_claim_group(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
@@ -1528,8 +1528,9 @@ void batadv_bla_status_update(struct net_device *net_dev)
  * @work: kernel work struct
  *
  * periodic work to do:
- *  * purge structures when they are too old
- *  * send announcements
+ *
+ * * purge structures when they are too old
+ * * send announcements
  */
 static void batadv_bla_periodic_work(struct work_struct *work)
 {
@@ -2007,8 +2008,9 @@ batadv_bla_loopdetect_check(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @packet_type: the batman packet type this frame came in
  *
  * batadv_bla_rx avoidance checks if:
- *  * we have to race for a claim
- *  * if the frame is allowed on the LAN
+ *
+ * * we have to race for a claim
+ * * if the frame is allowed on the LAN
  *
  * The skb is never consumed by this function.
  *
@@ -2139,8 +2141,9 @@ out:
  * @vid: the VLAN ID of the frame
  *
  * batadv_bla_tx checks if:
- *  * a claim was received which has to be processed
- *  * the frame is allowed on the mesh
+ *
+ * * a claim was received which has to be processed
+ * * the frame is allowed on the mesh
  *
  * The skb is never consumed by this function.
  *
