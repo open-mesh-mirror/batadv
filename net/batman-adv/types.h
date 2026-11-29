@@ -167,7 +167,7 @@ struct batadv_hard_iface_bat_v {
 
 /**
  * enum batadv_hard_iface_wifi_flags - Flags describing the wifi configuration
- *  of a batadv_hard_iface
+ *  of a &struct batadv_hard_iface
  */
 enum batadv_hard_iface_wifi_flags {
 	/** @BATADV_HARDIF_WIFI_WEXT_DIRECT: it is a wext wifi device */
@@ -982,7 +982,7 @@ enum batadv_counters {
  * struct batadv_pcpu_counters - per cpu traffic counters
  */
 struct batadv_pcpu_counters {
-	/** @cnt: traffic counters (see batadv_counters) */
+	/** @cnt: traffic counters (see &enum batadv_counters) */
 	u64_stats_t cnt[BATADV_CNT_NUM];
 
 	/**
@@ -1166,7 +1166,8 @@ struct batadv_priv_gw {
 	unsigned int generation;
 
 	/**
-	 * @mode: gateway operation: off, client or server (see batadv_gw_modes)
+	 * @mode: gateway operation: off, client or server (see
+	 * &enum batadv_gw_modes)
 	 */
 	enum batadv_gw_modes mode;
 
@@ -1438,7 +1439,9 @@ struct batadv_tp_sender_cc {
  * struct batadv_tp_sender - sender tp meter private variables per session
  */
 struct batadv_tp_sender {
-	/** @common: common batadv_tp_vars_common (must be first member) */
+	/**
+	 * @common: common &struct batadv_tp_vars_common (must be first member)
+	 */
 	struct batadv_tp_vars_common common;
 
 	/** @start_time: start time in jiffies */
@@ -1446,7 +1449,7 @@ struct batadv_tp_sender {
 
 	/**
 	 * @send_result: 0 when sending is ongoing and otherwise
-	 * enum batadv_tp_meter_reason
+	 * &enum batadv_tp_meter_reason
 	 */
 	atomic_t send_result;
 
@@ -1488,7 +1491,9 @@ struct batadv_tp_sender {
  * struct batadv_tp_receiver - receiver tp meter private variables per session
  */
 struct batadv_tp_receiver {
-	/** @common: common batadv_tp_vars_common (must be first member) */
+	/**
+	 * @common: common &struct batadv_tp_vars_common (must be first member)
+	 */
 	struct batadv_tp_vars_common common;
 
 	/** @receiving: receiving binary semaphore: 1 if receiving, 0 is not */
@@ -1644,7 +1649,7 @@ struct batadv_priv {
 	u8 hop_penalty;
 
 #ifdef CONFIG_BATMAN_ADV_DEBUG
-	/** @log_level: configured log level (see batadv_dbg_level) */
+	/** @log_level: configured log level (see &enum batadv_dbg_level) */
 	u32 log_level;
 #endif
 
@@ -1904,8 +1909,8 @@ struct batadv_tt_common_entry {
 	struct hlist_node hash_entry;
 
 	/**
-	 * @flags: various state handling flags (see batadv_tt_client_flags),
-	 * protected by @flags_lock
+	 * @flags: various state handling flags (see
+	 * &enum batadv_tt_client_flags), protected by @flags_lock
 	 */
 	u16 flags;
 

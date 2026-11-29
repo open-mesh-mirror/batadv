@@ -220,7 +220,7 @@ struct batadv_bla_claim_dst {
  * @packet_type: batman-adv packet type, part of the general header
  * @version: batman-adv protocol version, part of the general header
  * @ttl: time to live for this packet, part of the general header
- * @flags: contains routing relevant flags - see enum batadv_iv_flags
+ * @flags: contains routing relevant flags - see &enum batadv_iv_flags
  * @seqno: sequence identification
  * @orig: address of the source node
  * @prev_sender: address of the previous sender
@@ -344,7 +344,7 @@ struct batadv_icmp_packet {
  * @dst: address of the destination node
  * @orig: address of the source node
  * @uid: local ICMP socket identifier
- * @subtype: TP packet subtype (see batadv_icmp_tp_subtype)
+ * @subtype: TP packet subtype (see &enum batadv_icmp_tp_subtype)
  * @session: TP session identifier
  * @seqno: the TP sequence number
  * @timestamp: time when the packet has been sent. This value is filled in a
@@ -586,7 +586,7 @@ struct batadv_unicast_tvlv_packet {
 
 /**
  * struct batadv_tvlv_hdr - base tvlv header struct
- * @type: tvlv container type (see batadv_tvlv_type)
+ * @type: tvlv container type (see &enum batadv_tvlv_type)
  * @version: tvlv container version
  * @len: tvlv container length
  */
@@ -622,11 +622,11 @@ struct batadv_tvlv_tt_vlan_data {
 
 /**
  * struct batadv_tvlv_tt_data - tt data propagated through the tt tvlv container
- * @flags: translation table flags (see batadv_tt_data_flags)
+ * @flags: translation table flags (see &enum batadv_tt_data_flags)
  * @ttvn: translation table version number
  * @num_vlan: number of announced VLANs. In the TVLV this struct is followed by
- *  one batadv_tvlv_tt_vlan_data object per announced vlan
- * @vlan_data: array of batadv_tvlv_tt_vlan_data objects
+ *  one &struct batadv_tvlv_tt_vlan_data object per announced vlan
+ * @vlan_data: array of &struct batadv_tvlv_tt_vlan_data objects
  */
 struct batadv_tvlv_tt_data {
 	__u8   flags;
@@ -638,7 +638,7 @@ struct batadv_tvlv_tt_data {
 /**
  * struct batadv_tvlv_tt_change - translation table diff data
  * @flags: status indicators concerning the non-mesh client (see
- *  batadv_tt_client_flags)
+ *  &enum batadv_tt_client_flags)
  * @reserved: reserved for alignment; also see note on reserved space
  * @addr: mac address of non-mesh client that triggered this tt change
  * @vid: VLAN identifier
