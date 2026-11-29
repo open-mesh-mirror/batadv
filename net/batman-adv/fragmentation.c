@@ -34,7 +34,10 @@
  * @head: head of chain with entries.
  * @dropped: whether the chain is cleared because all fragments are dropped
  *
- * Free fragments in the passed hlist. Should be called with appropriate lock.
+ * Free fragments in the passed hlist.
+ *
+ * Context: The caller must hold the lock which protects @head or otherwise
+ * have exclusive access to @head.
  */
 static void batadv_frag_clear_chain(struct hlist_head *head, bool dropped)
 {
@@ -100,7 +103,7 @@ static size_t batadv_frag_size_limit(void)
  * Make @chain ready for a fragment with sequence number @seqno. Delete existing
  * entries if they have an "old" sequence number.
  *
- * Caller must hold chain->lock.
+ * Context: The caller must hold chain->lock.
  *
  * Return: %true if @chain is empty and the caller can just insert the new
  * fragment without searching for the right position.
