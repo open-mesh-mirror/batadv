@@ -280,8 +280,8 @@ void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
  * @additional_packet_len: requested additional packet size on top of minimum
  *  size
  *
- * Return: true if the packet buffer could be changed to the requested size,
- * false otherwise.
+ * Return: %true if the packet buffer could be changed to the requested size,
+ * %false otherwise.
  */
 static bool batadv_tvlv_realloc_packet_buff(struct batadv_ogm_buf *ogm_buff,
 					    size_t additional_packet_len)
@@ -510,8 +510,8 @@ static struct batadv_tvlv_hdr *batadv_tvlv_hdr_next(void **tvlv_value, u16 *tvlv
  * @type: tvlv container type to look for
  * @version: tvlv container version to look for
  *
- * Return: true if a container of the given type and version is present in the
- * tvlv buffer, false otherwise.
+ * Return: %true if a container of the given type and version is present in the
+ * tvlv buffer, %false otherwise.
  */
 static bool batadv_tvlv_containers_contain(void *tvlv_value,
 					   u16 tvlv_value_len, u8 type,
