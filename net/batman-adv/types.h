@@ -2304,9 +2304,10 @@ struct batadv_hw_addr {
 struct batadv_dat_candidate {
 	/**
 	 * @type: the type of the selected candidate. It can one of the
-	 *  following:
-	 *	  - BATADV_DAT_CANDIDATE_NOT_FOUND
-	 *	  - BATADV_DAT_CANDIDATE_ORIG
+	 * following:
+	 *
+	 * * BATADV_DAT_CANDIDATE_NOT_FOUND
+	 * * BATADV_DAT_CANDIDATE_ORIG
 	 */
 	int type;
 
