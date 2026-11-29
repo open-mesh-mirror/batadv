@@ -731,10 +731,6 @@ next:
  * @skb: the received unicast packet
  * @recv_if: interface on which the packet was received
  *
- * Decrement the TTL, look up the originator for the destination address and
- * hand the packet over to batadv_send_skb_to_orig() for transmission. Drop
- * the packet when the TTL is exhausted or no route exists.
- *
  * Return: NET_RX_SUCCESS if the packet was forwarded, NET_RX_DROP otherwise
  */
 static int batadv_route_unicast_packet(struct sk_buff *skb,

@@ -589,8 +589,7 @@ batadv_hardif_is_iface_up(const struct batadv_hard_iface *hard_iface)
  *  addresses
  * @hard_iface: hard interface that was just added or had its MAC changed
  *
- * Iterate over all hard interfaces of the same mesh interface and emit a
- * warning if another in-use interface shares the same MAC address as
+ * Only the hard interfaces of the same mesh interface are checked against
  * @hard_iface.
  */
 static void batadv_check_known_mac_addr(const struct batadv_hard_iface *hard_iface)
