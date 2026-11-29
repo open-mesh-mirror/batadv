@@ -1670,7 +1670,7 @@ container_register:
 
 /**
  * batadv_tt_local_dump_entry() - Dump one TT local entry into a message
- * @msg :Netlink message to dump into
+ * @msg: Netlink message to dump into
  * @portid: Port making netlink request
  * @cb: Control block containing additional options
  * @bat_priv: The bat priv with all the mesh interface information
