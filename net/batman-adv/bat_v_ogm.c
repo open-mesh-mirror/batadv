@@ -694,56 +694,29 @@ out:
 /**
  * batadv_v_ogm_route_update() - update routes based on OGM
  * @bat_priv: the bat priv with all the mesh interface information
- * @ethhdr: the Ethernet header of the OGM2
  * @ogm2: OGM2 structure
  * @orig_node: Originator structure for which the OGM has been received
  * @neigh_node: the neigh_node through which the OGM has been received
  * @if_incoming: the interface where this packet was received
  * @if_outgoing: the interface for which the packet should be considered
- *
- * Return: true if the packet should be forwarded, false otherwise
  */
-static bool batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
-				      const struct ethhdr *ethhdr,
+static void batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
 				      const struct batadv_ogm2_packet *ogm2,
 				      struct batadv_orig_node *orig_node,
 				      struct batadv_neigh_node *neigh_node,
 				      struct batadv_hard_iface *if_incoming,
 				      struct batadv_hard_iface *if_outgoing)
 {
-	struct batadv_neigh_node *orig_neigh_router = NULL;
 	struct batadv_neigh_ifinfo *router_ifinfo = NULL;
 	struct batadv_neigh_ifinfo *neigh_ifinfo = NULL;
-	struct batadv_orig_node *orig_neigh_node;
-	struct batadv_neigh_node *router = NULL;
+	struct batadv_neigh_node *router;
 	u32 router_throughput;
 	u32 router_last_seqno;
 	u32 neigh_throughput;
 	u32 neigh_last_seqno;
-	bool forward = false;
 	s32 neigh_seq_diff;
 
-	orig_neigh_node = batadv_v_ogm_orig_get(bat_priv, ethhdr->h_source);
-	if (!orig_neigh_node)
-		goto out;
-
-	orig_neigh_router = batadv_orig_router_get(orig_neigh_node,
-						   if_outgoing);
-
-	/* drop packet if sender is not a direct neighbor and if we
-	 * don't route towards it
-	 */
 	router = batadv_orig_router_get(orig_node, if_outgoing);
-	if (router && ACCESS_PRIVATE(router, orig_node_id) != orig_node && !orig_neigh_router) {
-		batadv_dbg(BATADV_DBG_BATMAN, bat_priv,
-			   "Drop packet: OGM via unknown neighbor!\n");
-		goto out;
-	}
-
-	/* Mark the OGM to be considered for forwarding, and update routes
-	 * if needed.
-	 */
-	forward = true;
 
 	batadv_dbg(BATADV_DBG_BATMAN, bat_priv,
 		   "Searching and updating originator entry of received packet\n");
@@ -780,18 +753,13 @@ static bool batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
 	batadv_update_route(bat_priv, orig_node, if_outgoing, neigh_node);
 out:
 	batadv_neigh_node_put(router);
-	batadv_neigh_node_put(orig_neigh_router);
-	batadv_orig_node_put(orig_neigh_node);
 	batadv_neigh_ifinfo_put(router_ifinfo);
 	batadv_neigh_ifinfo_put(neigh_ifinfo);
-
-	return forward;
 }
 
 /**
  * batadv_v_ogm_process_per_outif() - process a batman v OGM for an outgoing if
  * @bat_priv: the bat priv with all the mesh interface information
- * @ethhdr: the Ethernet header of the OGM2
  * @ogm2: OGM2 structure
  * @orig_node: Originator structure for which the OGM has been received
  * @neigh_node: the neigh_node through which the OGM has been received
@@ -800,7 +768,6 @@ out:
  */
 static void
 batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
-			       const struct ethhdr *ethhdr,
 			       const struct batadv_ogm2_packet *ogm2,
 			       struct batadv_orig_node *orig_node,
 			       struct batadv_neigh_node *neigh_node,
@@ -808,7 +775,6 @@ batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
 			       struct batadv_hard_iface *if_outgoing)
 {
 	int seqno_age;
-	bool forward;
 
 	/* first, update the metric with according sanity checks */
 	seqno_age = batadv_v_ogm_metric_update(bat_priv, ogm2, orig_node,
@@ -827,14 +793,11 @@ batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
 					       ntohs(ogm2->tvlv_len));
 
 	/* if the metric update went through, update routes if needed */
-	forward = batadv_v_ogm_route_update(bat_priv, ethhdr, ogm2, orig_node,
-					    neigh_node, if_incoming,
-					    if_outgoing);
+	batadv_v_ogm_route_update(bat_priv, ogm2, orig_node, neigh_node,
+				  if_incoming, if_outgoing);
 
-	/* if the routes have been processed correctly, check and forward */
-	if (forward)
-		batadv_v_ogm_forward(bat_priv, ogm2, orig_node, neigh_node,
-				     if_incoming, if_outgoing);
+	batadv_v_ogm_forward(bat_priv, ogm2, orig_node, neigh_node,
+			     if_incoming, if_outgoing);
 }
 
 /**
@@ -948,7 +911,7 @@ static void batadv_v_ogm_process(const struct sk_buff *skb, int ogm_offset,
 	path_throughput = min_t(u32, link_throughput, ogm_throughput);
 	ogm_packet->throughput = htonl(path_throughput);
 
-	batadv_v_ogm_process_per_outif(bat_priv, ethhdr, ogm_packet, orig_node,
+	batadv_v_ogm_process_per_outif(bat_priv, ogm_packet, orig_node,
 				       neigh_node, if_incoming,
 				       BATADV_IF_DEFAULT);
 
@@ -989,9 +952,9 @@ static void batadv_v_ogm_process(const struct sk_buff *skb, int ogm_offset,
 			continue;
 		}
 
-		batadv_v_ogm_process_per_outif(bat_priv, ethhdr, ogm_packet,
-					       orig_node, neigh_node,
-					       if_incoming, hard_iface);
+		batadv_v_ogm_process_per_outif(bat_priv, ogm_packet, orig_node,
+					       neigh_node, if_incoming,
+					       hard_iface);
 
 		batadv_hardif_put(hard_iface);
 	}
