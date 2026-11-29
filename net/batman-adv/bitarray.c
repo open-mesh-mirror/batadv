@@ -34,7 +34,7 @@ static void batadv_bitmap_shift_left(unsigned long *seq_bits, s32 n)
  * @seq_bits: pointer to the sequence number bitmap of received packets
  * @seq_num_diff: difference between the current/received sequence number and
  *  the last sequence number
- * @set_mark: whether this packet should be marked in seq_bits
+ * @set_mark: whether this packet should be marked in @seq_bits
  *
  * Return: %true if the window was moved (either new or very old),
  *  %false if the window was not moved/shifted.

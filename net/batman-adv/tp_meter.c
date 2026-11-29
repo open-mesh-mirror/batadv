@@ -115,7 +115,7 @@ static u32 batadv_tp_session_cookie(const u8 session[2], u8 icmp_uid)
 /**
  * batadv_tp_cwnd() - compute the new cwnd size
  * @base: base cwnd size value
- * @increment: the value to add to base to get the new size
+ * @increment: the value to add to @base to get the new size
  * @min: minimum cwnd value (usually MSS)
  *
  * Return the new cwnd size and ensure it does not exceed the Advertised
@@ -390,7 +390,7 @@ static void batadv_tp_sender_put(struct batadv_tp_sender *tp_vars)
  * batadv_tp_list_detach() - remove tp session from mesh session list once
  * @tp_vars: the private data of the current TP meter session
  *
- * Return: whether tp_vars was detached from list and reference must be freed
+ * Return: whether @tp_vars was detached from list and reference must be freed
  */
 static bool batadv_tp_list_detach(struct batadv_tp_vars_common *tp_vars)
 {

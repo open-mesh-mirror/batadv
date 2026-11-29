@@ -45,7 +45,7 @@
  * @len: stores the total amount of bytes pushed
  *
  * Performs an skb_push() onto the given skb and adds the amount of pushed bytes
- * to the given len pointer.
+ * to the given @len pointer.
  *
  * Return: the return value of the skb_push() call.
  */
@@ -140,12 +140,12 @@ batadv_mcast_forw_orig_entry(struct hlist_node *node,
  * @num_dests: a pointer to store the number of pushed addresses in
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
- * If the orig_node is a BLA backbone gateway, if there is not enough skb
- * headroom available or if num_dests is already at its maximum (65535) then
- * neither the skb nor num_dests is changed. Otherwise the originator's MAC
- * address is pushed onto the given skb and num_dests incremented by one.
+ * If the @orig_node is a BLA backbone gateway, if there is not enough skb
+ * headroom available or if @num_dests is already at its maximum (65535) then
+ * neither the skb nor @num_dests is changed. Otherwise the originator's MAC
+ * address is pushed onto the given skb and @num_dests incremented by one.
  *
- * Return: %true if the orig_node is a backbone gateway or if an orig address
+ * Return: %true if the @orig_node is a backbone gateway or if an orig address
  *  was pushed successfully, %false otherwise.
  */
 static bool batadv_mcast_forw_push_dest(struct batadv_priv *bat_priv,
@@ -357,7 +357,7 @@ static bool batadv_mcast_forw_push_want_rtr(struct batadv_priv *bat_priv,
  * @offset: the offset from the skb data from which to scrape
  * @len: the amount of bytes to scrape starting from the offset
  *
- * Scrapes/removes len bytes from the given skb at the given offset from the
+ * Scrapes/removes @len bytes from the given skb at the given @offset from the
  * skb data.
  *
  * Caller needs to ensure that the region from the skb data's start up
@@ -531,7 +531,7 @@ err:
  * Pushes a multicast tracker TVLV header onto the given skb, including the
  * generic TVLV header but excluding the destination MAC addresses.
  *
- * The provided num_dests value is taken into consideration to set the
+ * The provided @num_dests value is taken into consideration to set the
  * num_dests field in the tracker header and to set the appropriate TVLV length
  * value fields.
  *
@@ -642,17 +642,17 @@ batadv_mcast_forw_push_hdr(struct sk_buff *skb, unsigned short tvlv_len)
  * @num_dests: number of remaining destination MAC entries to iterate over
  *
  * This sorts destination entries into either the original batman-adv
- * multicast packet or the skb (copy) that is going to be sent to comp_neigh
+ * multicast packet or the skb (copy) that is going to be sent to @comp_neigh
  * next.
  *
  * In preparation for the next, to be (unicast) transmitted batman-adv multicast
  * packet skb to be sent to the given neighbor node, tries to collect all
  * originator MAC addresses that have the given neighbor node as their next hop
- * in the to be transmitted skb (copy), which next_dest points into. That is we
- * zero all destination entries in next_dest which do not have comp_neigh as
+ * in the to be transmitted skb (copy), which @next_dest points into. That is we
+ * zero all destination entries in @next_dest which do not have @comp_neigh as
  * their next hop. And zero all destination entries in the original skb that
- * would have comp_neigh as their next hop (to avoid redundant transmissions and
- * duplicated payload later).
+ * would have @comp_neigh as their next hop (to avoid redundant transmissions
+ * and duplicated payload later).
  */
 static void
 batadv_mcast_forw_scrub_dests(struct batadv_priv *bat_priv,
@@ -701,13 +701,13 @@ batadv_mcast_forw_scrub_dests(struct batadv_priv *bat_priv,
 /**
  * batadv_mcast_forw_shrink_fill() - swap slot with next non-zero destination
  * @slot: the to be filled zero-MAC destination entry in a tracker TVLV
- * @num_dests_slot: remaining entries in tracker TVLV from/including slot
+ * @num_dests_slot: remaining entries in tracker TVLV from/including @slot
  *
  * Searches for the next non-zero-MAC destination entry in a tracker TVLV after
- * the given slot pointer. And if found, swaps it with the zero-MAC destination
- * entry which the slot points to.
+ * the given @slot pointer. And if found, swaps it with the zero-MAC destination
+ * entry which the @slot points to.
  *
- * Return: %true if slot was swapped/filled successfully, %false otherwise.
+ * Return: %true if @slot was swapped/filled successfully, %false otherwise.
  */
 static bool batadv_mcast_forw_shrink_fill(u8 *slot, u16 num_dests_slot)
 {
@@ -859,12 +859,12 @@ batadv_mcast_forw_shrink_update_headers(struct sk_buff *skb,
 }
 
 /**
- * batadv_mcast_forw_shrink_move_headers() - move multicast headers by offset
+ * batadv_mcast_forw_shrink_move_headers() - move multicast headers by @offset
  * @skb: the batman-adv multicast packet to move headers for
  * @offset: a non-negative offset to move headers by, towards the skb tail
  *
  * Moves the batman-adv multicast packet header, its multicast tracker TVLV and
- * any TVLVs in between by the given offset in direction towards the tail.
+ * any TVLVs in between by the given @offset in direction towards the tail.
  */
 static void
 batadv_mcast_forw_shrink_move_headers(struct sk_buff *skb, unsigned int offset)

@@ -472,7 +472,7 @@ out:
 }
 
 /**
- * batadv_gw_node_delete() - Remove orig_node from gateway list
+ * batadv_gw_node_delete() - Remove @orig_node from gateway list
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is currently in process of being removed
  */

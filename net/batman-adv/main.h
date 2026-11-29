@@ -259,12 +259,12 @@ static inline bool batadv_compare_eth(const void *data1, const void *data2)
 }
 
 /**
- * batadv_has_timed_out() - compares current time (jiffies) and timestamp +
- *  timeout
+ * batadv_has_timed_out() - compares current time (jiffies) and @timestamp +
+ *  @timeout
  * @timestamp:		base value to compare with (in jiffies)
  * @timeout:		added to base value before comparing (in milliseconds)
  *
- * Return: %true if current time is after timestamp + timeout
+ * Return: %true if current time is after @timestamp + @timeout
  */
 static inline bool batadv_has_timed_out(unsigned long timestamp,
 					unsigned int timeout)
@@ -276,13 +276,13 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
  * batadv_atomic_dec_not_zero() - Decrease unless the number is %0
  * @v: pointer of type atomic_t
  *
- * Return: non-zero if v was not %0, and zero otherwise.
+ * Return: non-zero if @v was not %0, and zero otherwise.
  */
 #define batadv_atomic_dec_not_zero(v)	atomic_add_unless((v), -1, 0)
 
 /**
  * batadv_smallest_signed_int() - Returns the smallest signed integer in two's
- *  complement with the sizeof x
+ *  complement with the sizeof @x
  * @x: type of integer
  *
  * Return: smallest signed integer of type
@@ -290,7 +290,7 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
 #define batadv_smallest_signed_int(x) (1u << (7u + 8u * (sizeof(x) - 1u)))
 
 /**
- * batadv_seq_before() - Checks if a sequence number x is a predecessor of y
+ * batadv_seq_before() - Checks if a sequence number @x is a predecessor of @y
  * @x: potential predecessor of @y
  * @y: value to compare @x against
  *
@@ -305,7 +305,7 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
  * * when adding 128 - it is neither a predecessor nor a successor,
  * * after adding more than 127 to the starting value - it is a successor
  *
- * Return: %true when x is a predecessor of y, %false otherwise
+ * Return: %true when @x is a predecessor of @y, %false otherwise
  */
 #define batadv_seq_before(x, y) ({ \
 	typeof(x)_d1 = (x); \
@@ -316,7 +316,7 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
 })
 
 /**
- * batadv_seq_after() - Checks if a sequence number x is a successor of y
+ * batadv_seq_after() - Checks if a sequence number @x is a successor of @y
  * @x: potential successor of @y
  * @y: value to compare @x against
  *
@@ -331,7 +331,7 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
  * * when adding 128 - it is neither a predecessor nor a successor,
  * * after adding more than 127 to the starting value - it is a successor
  *
- * Return: %true when x is a successor of y, %false otherwise
+ * Return: %true when @x is a successor of @y, %false otherwise
  */
 #define batadv_seq_after(x, y) batadv_seq_before(y, x)
 
