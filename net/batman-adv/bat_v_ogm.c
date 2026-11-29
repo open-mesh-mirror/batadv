@@ -481,13 +481,12 @@ unlock:
  *
  * Initially the per hardif hop penalty is applied to the throughput. After
  * that the return value is then computed as follows:
- * - throughput * 50%          if the incoming and outgoing interface are the
- *                             same WiFi interface and the throughput is above
- *                             1MBit/s
- * - throughput                if the outgoing interface is the default
- *                             interface (i.e. this OGM is processed for the
- *                             internal table and not forwarded)
- * - throughput * node hop penalty  otherwise
+ *
+ * * throughput * 50% - if the incoming and outgoing interface are the same
+ *   WiFi interface and the throughput is above 1MBit/s
+ * * throughput - if the outgoing interface is the default interface (i.e. this
+ *   OGM is processed for the internal table and not forwarded)
+ * * throughput * node hop penalty - otherwise
  *
  * Return: the penalised throughput metric.
  */
@@ -619,9 +618,9 @@ out:
  * @if_outgoing: the interface for which the packet should be considered
  *
  * Return:
- *  1  if the OGM is new,
- *  0  if it is not new but valid,
- *  <0 on error (e.g. old OGM)
+ * * 1 - if the OGM is new
+ * * 0 - if it is not new but valid
+ * * <0 - on error (e.g. old OGM)
  */
 static int batadv_v_ogm_metric_update(struct batadv_priv *bat_priv,
 				      const struct batadv_ogm2_packet *ogm2,

@@ -143,8 +143,8 @@ out:
  *   doesn't change otherwise.
  *
  * Return:
- *  false if the packet is to be accepted.
- *  true if the packet is to be ignored.
+ * * false - if the packet is to be accepted.
+ * * true - if the packet is to be ignored.
  */
 bool batadv_window_protected(struct batadv_priv *bat_priv, s32 seq_num_diff,
 			     s32 seq_old_max_diff, unsigned long *last_reset,
