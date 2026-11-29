@@ -61,14 +61,14 @@ enum batadv_dhcp_recipient {
 };
 
 /**
- * BATADV_TT_REMOTE_MASK - bitmask selecting the flags that are sent over the
- *  wire only
+ * define BATADV_TT_REMOTE_MASK - bitmask selecting the flags that are sent over
+ *  the wire only
  */
 #define BATADV_TT_REMOTE_MASK	0x00FF
 
 /**
- * BATADV_TT_SYNC_MASK - bitmask of the flags that need to be kept in sync
- *  among the nodes. These flags are used to compute the global/local CRC
+ * define BATADV_TT_SYNC_MASK - bitmask of the flags that need to be kept in
+ *  sync among the nodes. These flags are used to compute the global/local CRC
  */
 #define BATADV_TT_SYNC_MASK	0x00F0
 

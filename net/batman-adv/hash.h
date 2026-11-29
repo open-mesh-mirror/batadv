@@ -76,16 +76,16 @@ void batadv_hash_set_lock_class(struct batadv_hashtable *hash,
 void batadv_hash_destroy(struct batadv_hashtable *hash);
 
 /**
- *	batadv_hash_add() - adds data to the hashtable
- *	@hash: storage hash table
- *	@compare: callback to determine if 2 hash elements are identical
- *	@choose: callback calculating the hash index
- *	@data: key of the element to add (the key embedded in the element),
- *	 passed to the aforementioned callbacks as argument
- *	@data_node: to be added element
+ * batadv_hash_add() - adds data to the hashtable
+ * @hash: storage hash table
+ * @compare: callback to determine if 2 hash elements are identical
+ * @choose: callback calculating the hash index
+ * @data: key of the element to add (the key embedded in the element),
+ *  passed to the aforementioned callbacks as argument
+ * @data_node: to be added element
  *
- *	Return: %0 on success, %1 if the element already is in the hash
- *	and %-1 on error.
+ * Return: %0 on success, %1 if the element already is in the hash
+ * and %-1 on error.
  */
 static inline int batadv_hash_add(struct batadv_hashtable *hash,
 				  batadv_hashdata_compare_cb compare,

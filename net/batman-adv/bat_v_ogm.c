@@ -175,7 +175,7 @@ static bool batadv_v_ogm_queue_left(struct sk_buff *skb,
 }
 
 /**
- * batadv_v_ogm_aggr_list_free - free all elements in an aggregation queue
+ * batadv_v_ogm_aggr_list_free() - free all elements in an aggregation queue
  * @hard_iface: the interface holding the aggregation queue
  *
  * Empties the OGMv2 aggregation queue and frees all the skbs it contains.
