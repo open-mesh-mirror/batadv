@@ -1398,7 +1398,7 @@ struct batadv_tp_vars_common {
  * struct batadv_tp_sender_cc - congestion control variables
  */
 struct batadv_tp_sender_cc {
-	/** @fast_recovery: true if in Fast Recovery mode */
+	/** @fast_recovery: %true if in Fast Recovery mode */
 	bool fast_recovery:1;
 
 	/** @dup_acks: duplicate ACKs counter */

@@ -370,7 +370,7 @@ static u8 batadv_hop_penalty(u8 tq, const struct batadv_priv *bat_priv)
  * @packet_len: total length of the skb
  * @ogm_packet: potential OGM in buffer
  *
- * Return: true if there is enough space for another OGM, false otherwise.
+ * Return: %true if there is enough space for another OGM, %false otherwise.
  */
 static bool
 batadv_iv_ogm_aggr_packet(int buff_pos, int packet_len,
@@ -500,12 +500,12 @@ static void batadv_iv_ogm_emit(struct batadv_forw_packet *forw_packet)
  * @bat_priv: the bat priv with all the mesh interface information
  * @packet_len: (total) length of the OGM
  * @send_time: timestamp (jiffies) when the packet is to be sent
- * @directlink: true if this is a direct link packet
+ * @directlink: %true if this is a direct link packet
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  * @forw_packet: the forwarded packet which should be checked
  *
- * Return: true if @new_bat_ogm_packet can be aggregated with @forw_packet
+ * Return: %true if @new_bat_ogm_packet can be aggregated with @forw_packet
  */
 static bool
 batadv_iv_ogm_can_aggregate(const struct batadv_ogm_packet *new_bat_ogm_packet,
@@ -616,7 +616,7 @@ out:
  * @direct_link: whether this OGM has direct link status
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
- * @own_packet: true if it is a self-generated ogm
+ * @own_packet: %true if it is a self-generated ogm
  *
  * Return: whether forward packet was scheduled
  */
@@ -682,7 +682,7 @@ static bool batadv_iv_ogm_aggregate_new(const unsigned char *packet_buff,
  * @forw_packet_aggr: aggregated forward packet to extend
  * @packet_buff: pointer to the OGM to append
  * @packet_len: length of the OGM to append
- * @direct_link: true if @packet_buff was received as a direct link OGM
+ * @direct_link: %true if @packet_buff was received as a direct link OGM
  */
 static void batadv_iv_ogm_aggregate(struct batadv_forw_packet *forw_packet_aggr,
 				    const unsigned char *packet_buff,
@@ -706,7 +706,7 @@ static void batadv_iv_ogm_aggregate(struct batadv_forw_packet *forw_packet_aggr,
  * @packet_len: (total) length of the OGM
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
- * @own_packet: true if it is a self-generated ogm
+ * @own_packet: %true if it is a self-generated ogm
  * @send_time: timestamp (jiffies) when the packet is to be sent
  *
  * Return: whether forward packet was scheduled
@@ -784,8 +784,8 @@ static bool batadv_iv_ogm_queue_add(struct batadv_priv *bat_priv,
  * @orig_node: originator that sent the OGM
  * @ethhdr: ethernet header of the OGM packet
  * @batadv_ogm_packet: OGM packet to be forwarded
- * @is_single_hop_neigh: true if the OGM was received via a one-hop neighbour
- * @is_from_best_next_hop: true if the sender is the currently selected best
+ * @is_single_hop_neigh: %true if the OGM was received via a one-hop neighbour
+ * @is_from_best_next_hop: %true if the sender is the currently selected best
  *  next hop towards @orig_node
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
@@ -1241,7 +1241,7 @@ out:
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  *
- * Return: true if the link can be considered bidirectional, false otherwise
+ * Return: %true if the link can be considered bidirectional, %false otherwise
  */
 static bool batadv_iv_ogm_calc_tq(struct batadv_orig_node *orig_node,
 				  struct batadv_orig_node *orig_neigh_node,
@@ -2009,7 +2009,7 @@ free_skb:
  * @if_outgoing: Outgoing interface of interest
  * @tq_avg: Pointer of where to store the TQ average
  *
- * Return: False if no average TQ available, otherwise true.
+ * Return: %false if no average TQ available, otherwise %true.
  */
 static bool
 batadv_iv_ogm_neigh_get_tq_avg(struct batadv_neigh_node *neigh_node,
@@ -2243,11 +2243,11 @@ batadv_iv_ogm_orig_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @if_outgoing2: outgoing interface for the second neighbor
  * @diff: pointer to integer receiving the calculated difference
  *
- * The content of *@diff is only valid when this function returns true.
+ * The content of *@diff is only valid when this function returns %true.
  * It is less, equal to or greater than %0 if the metric via neigh1 is lower,
  * the same as or higher than the metric via neigh2
  *
- * Return: true when the difference could be calculated, false otherwise
+ * Return: %true when the difference could be calculated, %false otherwise
  */
 static bool batadv_iv_ogm_neigh_diff(struct batadv_neigh_node *neigh1,
 				     struct batadv_hard_iface *if_outgoing1,
@@ -2446,8 +2446,8 @@ static int batadv_iv_ogm_neigh_cmp(struct batadv_neigh_node *neigh1,
  * @reference: the second neighbor object of the comparison
  * @if_outgoing_ref: outgoing interface for the @reference neighbor
  *
- * Return: true if the metric via @candidate is similarly good or better than
- * the metric via @reference, false otherwise.
+ * Return: %true if the metric via @candidate is similarly good or better than
+ * the metric via @reference, %false otherwise.
  */
 static bool
 batadv_iv_ogm_neigh_is_sob(struct batadv_neigh_node *candidate,
@@ -2589,7 +2589,7 @@ next:
  * Compare the TQ values of @curr_gw_orig and @orig_node, taking the configured
  * gateway selection class into account.
  *
- * Return: true if @orig_node should take over as the active gateway, false
+ * Return: %true if @orig_node should take over as the active gateway, %false
  *  otherwise
  */
 static bool batadv_iv_gw_is_eligible(struct batadv_priv *bat_priv,

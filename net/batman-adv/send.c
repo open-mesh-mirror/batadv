@@ -217,7 +217,7 @@ free_skb:
  * @hdr_size: amount of bytes to push at the beginning of the skb
  * @orig_node: the destination node
  *
- * Return: false if the buffer extension was not possible or true otherwise.
+ * Return: %false if the buffer extension was not possible or %true otherwise.
  */
 static bool
 batadv_send_skb_push_fill_unicast(struct sk_buff *skb, int hdr_size,
@@ -248,7 +248,7 @@ batadv_send_skb_push_fill_unicast(struct sk_buff *skb, int hdr_size,
  * @skb: the skb containing the payload to encapsulate
  * @orig_node: the destination node
  *
- * Return: false if the payload could not be encapsulated or true otherwise.
+ * Return: %false if the payload could not be encapsulated or %true otherwise.
  */
 static bool batadv_send_skb_prepare_unicast(struct sk_buff *skb,
 					    struct batadv_orig_node *orig_node)
@@ -266,7 +266,7 @@ static bool batadv_send_skb_prepare_unicast(struct sk_buff *skb,
  * @orig: the destination node
  * @packet_subtype: the unicast 4addr packet subtype to use
  *
- * Return: false if the payload could not be encapsulated or true otherwise.
+ * Return: %false if the payload could not be encapsulated or %true otherwise.
  */
 bool batadv_send_skb_prepare_unicast_4addr(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb,
@@ -555,7 +555,7 @@ err:
  * This function checks whether the given forwarding packet was claimed by
  * someone else for free().
  *
- * Return: True if someone stole it, false otherwise.
+ * Return: %true if someone stole it, %false otherwise.
  */
 static bool
 batadv_forw_packet_was_stolen(struct batadv_forw_packet *forw_packet)
@@ -572,7 +572,7 @@ batadv_forw_packet_was_stolen(struct batadv_forw_packet *forw_packet)
  * visibility for the purpose of getting it for free(). That means
  * the caller is *not* allowed to requeue it afterwards.
  *
- * Return: True if stealing was successful. False if someone else stole it
+ * Return: %true if stealing was successful. %false if someone else stole it
  * before us.
  */
 bool batadv_forw_packet_steal(struct batadv_forw_packet *forw_packet,
@@ -740,7 +740,7 @@ void batadv_forw_packet_ogmv1_queue(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  * @if_in: the interface where the packet was received on
  * @if_out: the outgoing interface to queue on
  *
@@ -790,7 +790,7 @@ static int batadv_forw_bcast_packet_to_list(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  * @if_in: the interface where the packet was received on
  * @if_out: the outgoing interface to forward to
  *
@@ -840,11 +840,11 @@ static int batadv_forw_bcast_packet_if(struct batadv_priv *bat_priv,
  * batadv_send_no_broadcast() - check whether (re)broadcast is necessary
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to check
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  * @if_out: the outgoing interface checked and considered for (re)broadcast
  *
- * Return: False if a packet needs to be (re)broadcasted on the given interface,
- * true otherwise.
+ * Return: %false if a packet needs to be (re)broadcasted on the given
+ * interface, %true otherwise.
  */
 static bool batadv_send_no_broadcast(struct batadv_priv *bat_priv,
 				     struct sk_buff *skb, bool own_packet,
@@ -903,7 +903,7 @@ static bool batadv_send_no_broadcast(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  *
  * Transmits a broadcast packet either immediately or if a delay is given
  * after that. Furthermore, queues additional retransmissions on wireless
@@ -959,7 +959,7 @@ static int __batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  *
  * Transmits a broadcast packet either immediately or if a delay is given
  * after that. Furthermore, queues additional retransmissions on wireless
@@ -982,7 +982,7 @@ int batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  *
  * Transmits a broadcast packet either immediately or if a delay is given
  * after that. Furthermore, queues additional retransmissions on wireless
@@ -1003,7 +1003,7 @@ void batadv_send_bcast_packet(struct batadv_priv *bat_priv,
  * batadv_forw_packet_bcasts_left() - check if a retransmission is necessary
  * @forw_packet: the forwarding packet to check
  *
- * Return: True if (re)transmissions are left, false otherwise.
+ * Return: %true if (re)transmissions are left, %false otherwise.
  */
 static bool
 batadv_forw_packet_bcasts_left(struct batadv_forw_packet *forw_packet)
@@ -1026,7 +1026,7 @@ batadv_forw_packet_bcasts_dec(struct batadv_forw_packet *forw_packet)
  * batadv_forw_packet_is_rebroadcast() - check packet for previous transmissions
  * @forw_packet: the packet to check
  *
- * Return: True if this packet was transmitted before, false otherwise.
+ * Return: %true if this packet was transmitted before, %false otherwise.
  */
 bool batadv_forw_packet_is_rebroadcast(struct batadv_forw_packet *forw_packet)
 {

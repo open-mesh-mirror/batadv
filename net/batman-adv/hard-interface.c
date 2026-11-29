@@ -125,7 +125,7 @@ static struct net *batadv_getlink_net(const struct net_device *netdev,
  *
  * veth devices come in pairs and each is the parent of the other!
  *
- * Return: true if the devices are each others parent, otherwise false
+ * Return: %true if the devices are each others parent, otherwise %false
  */
 static bool batadv_mutual_parents(const struct net_device *dev1,
 				  struct net *net1,
@@ -159,8 +159,8 @@ static bool batadv_mutual_parents(const struct net_device *dev1,
  * configuration). This function recursively checks all the fathers of the
  * device passed as argument looking for a batman-adv mesh interface.
  *
- * Return: true if the device is descendant of a batman-adv mesh interface (or
- * if it is a batman-adv interface itself), false otherwise
+ * Return: %true if the device is descendant of a batman-adv mesh interface (or
+ * if it is a batman-adv interface itself), %false otherwise
  */
 static bool batadv_is_on_batman_iface(const struct net_device *net_dev)
 {
@@ -209,7 +209,7 @@ static bool batadv_is_on_batman_iface(const struct net_device *net_dev)
  * address length and any device that is already part of a batman-adv mesh
  * interface stack.
  *
- * Return: true if @net_dev can be used as a hard interface, false otherwise
+ * Return: %true if @net_dev can be used as a hard interface, %false otherwise
  */
 static bool batadv_is_valid_iface(const struct net_device *net_dev)
 {
@@ -306,7 +306,7 @@ struct net_device *batadv_get_real_netdev(struct net_device *net_device)
  *  wext wifi interface
  * @net_device: the device to check
  *
- * Return: true if the net device is a wext wireless device, false
+ * Return: %true if the net device is a wext wireless device, %false
  *  otherwise.
  */
 static bool batadv_is_wext_netdev(struct net_device *net_device)
@@ -330,7 +330,7 @@ static bool batadv_is_wext_netdev(struct net_device *net_device)
  *  cfg80211 wifi interface
  * @net_device: the device to check
  *
- * Return: true if the net device is a cfg80211 wireless device, false
+ * Return: %true if the net device is a cfg80211 wireless device, %false
  *  otherwise.
  */
 static bool batadv_is_cfg80211_netdev(struct net_device *net_device)
@@ -422,7 +422,8 @@ u32 batadv_hardif_get_wifi_flags(struct batadv_hard_iface *hard_iface)
  * batadv_is_wifi_hardif() - check if the given hardif is a wifi interface
  * @hard_iface: the device to check
  *
- * Return: true if the net device is a 802.11 wireless device, false otherwise.
+ * Return: %true if the net device is a 802.11 wireless device, %false
+ * otherwise.
  */
 bool batadv_is_wifi_hardif(struct batadv_hard_iface *hard_iface)
 {
@@ -573,7 +574,7 @@ out:
  *  hard interface is up
  * @hard_iface: the hard interface to check
  *
- * Return: true if the underlying net_device has the %IFF_UP flag set
+ * Return: %true if the underlying net_device has the %IFF_UP flag set
  */
 static bool
 batadv_hardif_is_iface_up(const struct batadv_hard_iface *hard_iface)

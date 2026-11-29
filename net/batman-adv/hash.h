@@ -25,7 +25,7 @@
  *
  * Compare hash element by its keys.
  *
- * Return: true if both elements are considered equal, false otherwise.
+ * Return: %true if both elements are considered equal, %false otherwise.
  */
 typedef bool (*batadv_hashdata_compare_cb)(const struct hlist_node *node,
 					   const void *key);

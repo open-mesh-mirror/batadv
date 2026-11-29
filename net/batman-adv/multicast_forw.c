@@ -91,7 +91,7 @@ batadv_mcast_forw_push_padding(struct sk_buff *skb, unsigned short *tvlv_len)
  * If the number of destination entries is even then this adds two
  * padding bytes to the end of the tracker TVLV.
  *
- * Return: true on success or if no padding is needed, false otherwise.
+ * Return: %true on success or if no padding is needed, %false otherwise.
  */
 static bool
 batadv_mcast_forw_push_est_padding(struct sk_buff *skb, int count,
@@ -145,8 +145,8 @@ batadv_mcast_forw_orig_entry(struct hlist_node *node,
  * neither the skb nor num_dests is changed. Otherwise the originator's MAC
  * address is pushed onto the given skb and num_dests incremented by one.
  *
- * Return: true if the orig_node is a backbone gateway or if an orig address
- *  was pushed successfully, false otherwise.
+ * Return: %true if the orig_node is a backbone gateway or if an orig address
+ *  was pushed successfully, %false otherwise.
  */
 static bool batadv_mcast_forw_push_dest(struct batadv_priv *bat_priv,
 					struct sk_buff *skb, unsigned short vid,
@@ -187,7 +187,7 @@ static bool batadv_mcast_forw_push_dest(struct batadv_priv *bat_priv,
  * Push the MAC addresses of all originators in the given list onto the given
  * skb.
  *
- * Return: true on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 static bool batadv_mcast_forw_push_dests_list(struct batadv_priv *bat_priv,
 					      struct sk_buff *skb,
@@ -226,7 +226,7 @@ static bool batadv_mcast_forw_push_dests_list(struct batadv_priv *bat_priv,
  * Push the MAC addresses of all originators which have indicated interest in
  * this multicast packet through the translation table onto the given skb.
  *
- * Return: true on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 static bool
 batadv_mcast_forw_push_tt(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -270,7 +270,7 @@ out:
  * Push the MAC addresses of all originators which have indicated interest in
  * this multicast packet through the want-all flag onto the given skb.
  *
- * Return: true on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 static bool batadv_mcast_forw_push_want_all(struct batadv_priv *bat_priv,
 					    struct sk_buff *skb,
@@ -316,7 +316,7 @@ static bool batadv_mcast_forw_push_want_all(struct batadv_priv *bat_priv,
  * Push the MAC addresses of all originators which have indicated interest in
  * this multicast packet through the want-all-rtr flag onto the given skb.
  *
- * Return: true on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 static bool batadv_mcast_forw_push_want_rtr(struct batadv_priv *bat_priv,
 					    struct sk_buff *skb,
@@ -405,7 +405,7 @@ static void batadv_mcast_forw_push_scrape_padding(struct sk_buff *skb,
  * Inserts two padding bytes at the end of the multicast tracker TVLV,
  * before the payload data in the given skb.
  *
- * Return: true on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 static bool batadv_mcast_forw_push_insert_padding(struct sk_buff *skb,
 						  unsigned short *tvlv_len)
@@ -443,8 +443,8 @@ static bool batadv_mcast_forw_push_insert_padding(struct sk_buff *skb,
  * If the initially estimated number was odd, so no padding was initially added,
  * but it turned out to be even then padding is added.
  *
- * Return: true if no padding adjustment is needed or the adjustment was
- * successful, false otherwise.
+ * Return: %true if no padding adjustment is needed or the adjustment was
+ * successful, %false otherwise.
  */
 static bool
 batadv_mcast_forw_push_adjust_padding(struct sk_buff *skb, int *count,
@@ -707,7 +707,7 @@ batadv_mcast_forw_scrub_dests(struct batadv_priv *bat_priv,
  * the given slot pointer. And if found, swaps it with the zero-MAC destination
  * entry which the slot points to.
  *
- * Return: true if slot was swapped/filled successfully, false otherwise.
+ * Return: %true if slot was swapped/filled successfully, %false otherwise.
  */
 static bool batadv_mcast_forw_shrink_fill(u8 *slot, u16 num_dests_slot)
 {
@@ -1139,7 +1139,7 @@ static int batadv_mcast_forw_expand_head(struct batadv_priv *bat_priv,
  * obtained from skb->data or eth_hdr()) before this call must be
  * considered invalid afterwards and has to be reacquired.
  *
- * Return: true on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 bool batadv_mcast_forw_push(struct batadv_priv *bat_priv, struct sk_buff *skb,
 			    unsigned short vid, int is_routable, int count)

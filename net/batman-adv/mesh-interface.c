@@ -1195,7 +1195,7 @@ static void batadv_meshif_destroy_netlink(struct net_device *mesh_iface,
  * batadv_meshif_is_valid() - Check whether device is a batadv mesh interface
  * @net_dev: device which should be checked
  *
- * Return: true when net_dev is a batman-adv interface, false otherwise
+ * Return: %true when net_dev is a batman-adv interface, %false otherwise
  */
 bool batadv_meshif_is_valid(const struct net_device *net_dev)
 {

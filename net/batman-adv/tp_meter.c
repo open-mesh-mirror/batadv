@@ -299,7 +299,7 @@ batadv_tp_list_find_sender(struct batadv_priv *bat_priv, const u8 *dst)
  *
  * Caller must hold bat_priv->tp_list_lock.
  *
- * Return: true if a matching session with @dst was found, false otherwise
+ * Return: %true if a matching session with @dst was found, %false otherwise
  */
 static bool batadv_tp_list_active(struct batadv_priv *bat_priv, const u8 *dst)
 	__must_hold(&bat_priv->tp_list_lock)
@@ -864,7 +864,7 @@ out:
  * @tp_vars: the private data of the current TP meter session
  * @payload_len: size of the payload of a single message
  *
- * Return: true when congestion window is not full, false otherwise
+ * Return: %true when congestion window is not full, %false otherwise
  */
 static bool batadv_tp_avail(struct batadv_tp_sender *tp_vars,
 			    size_t payload_len)
@@ -892,9 +892,9 @@ static bool batadv_tp_avail(struct batadv_tp_sender *tp_vars,
  * @tp_vars: the private data of the current TP meter session
  * @plen: size of the payload of a single message
  *
- * Return: %0 if the condition evaluated to false after the timeout elapsed,
- *  %1 if the condition evaluated to true after the timeout elapsed, the
- *  remaining jiffies (at least 1) if the condition evaluated to true before
+ * Return: %0 if the condition evaluated to %false after the timeout elapsed,
+ *  %1 if the condition evaluated to %true after the timeout elapsed, the
+ *  remaining jiffies (at least 1) if the condition evaluated to %true before
  *  the timeout elapsed, or %-ERESTARTSYS if it was interrupted by a signal.
  */
 static int batadv_tp_wait_available(struct batadv_tp_sender *tp_vars, size_t plen)
@@ -1421,7 +1421,7 @@ out:
  *
  * Caller must hold tp_vars->ack_seqno_lock.
  *
- * Return: true if the packet has been successfully processed, false otherwise
+ * Return: %true if the packet has been successfully processed, %false otherwise
  */
 static bool batadv_tp_handle_out_of_order(struct batadv_tp_receiver *tp_vars,
 					  u32 seqno, u32 payload_len)
