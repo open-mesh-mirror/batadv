@@ -403,9 +403,8 @@ batadv_iv_ogm_aggr_packet(int buff_pos, int packet_len,
  * @forw_packet: forward packet containing the OGM(s) to be transmitted
  * @hard_iface: interface to send the OGM out on
  *
- * Update the direct link flags of each aggregated OGM for the outgoing
- * interface, log the transmission and finally hand a clone of the skb to the
- * lower layer for broadcast.
+ * The direct link flag of each aggregated OGM is updated for @hard_iface. The
+ * skb of @forw_packet is not consumed, only a clone of it is sent.
  */
 static void batadv_iv_ogm_send_to_if(struct batadv_forw_packet *forw_packet,
 				     struct batadv_hard_iface *hard_iface)
@@ -1007,8 +1006,6 @@ out:
  * batadv_iv_ogm_schedule() - schedule the next OGM transmission on an
  *  interface
  * @hard_iface: interface for which the next OGM should be scheduled
- *
- * Take the OGM buffer mutex and prepare the next OGM for transmission.
  */
 static void batadv_iv_ogm_schedule(struct batadv_hard_iface *hard_iface)
 {
@@ -1951,9 +1948,7 @@ out:
  * @skb: skb containing the OGM packet
  * @if_incoming: interface where the packet was received
  *
- * Validate the packet, then split the aggregated OGM packet into individual
- * OGMs and hand each of them to batadv_iv_ogm_process(). Ownership of @skb is
- * always taken over by this function.
+ * @skb is always consumed by this function.
  *
  * Return: NET_RX_SUCCESS or NET_RX_DROP
  */
