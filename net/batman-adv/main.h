@@ -118,7 +118,8 @@
 #define BATADV_EXPECTED_SEQNO_RANGE	65536
 
 /**
- * BATADV_TP_MAX_NUM - maximum number of simultaneously active tp sessions
+ * define BATADV_TP_MAX_NUM - maximum number of simultaneously active tp
+ *  sessions
  */
 #define BATADV_TP_MAX_NUM 5
 
