@@ -1095,7 +1095,7 @@ static u8 batadv_iv_ogm_neigh_ifinfo_sum(struct batadv_priv *bat_priv,
  *  originator
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: the orig node who originally emitted the ogm packet
- * @orig_ifinfo: ifinfo for the outgoing interface of the orig_node
+ * @orig_ifinfo: ifinfo for the outgoing interface of the @orig_node
  * @ethhdr: Ethernet header of the OGM
  * @batadv_ogm_packet: the ogm packet
  * @if_incoming: interface where the packet was received
@@ -2244,8 +2244,8 @@ batadv_iv_ogm_orig_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @diff: pointer to integer receiving the calculated difference
  *
  * The content of *@diff is only valid when this function returns %true.
- * It is less, equal to or greater than %0 if the metric via neigh1 is lower,
- * the same as or higher than the metric via neigh2
+ * It is less, equal to or greater than %0 if the metric via @neigh1 is lower,
+ * the same as or higher than the metric via @neigh2
  *
  * Return: %true when the difference could be calculated, %false otherwise
  */
@@ -2419,8 +2419,8 @@ batadv_iv_ogm_neigh_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @neigh2: the second neighbor object of the comparison
  * @if_outgoing2: outgoing interface for the second neighbor
  *
- * Return: a value less, equal to or greater than %0 if the metric via neigh1 is
- * lower, the same as or higher than the metric via neigh2
+ * Return: a value less, equal to or greater than %0 if the metric via @neigh1
+ * is lower, the same as or higher than the metric via @neigh2
  */
 static int batadv_iv_ogm_neigh_cmp(struct batadv_neigh_node *neigh1,
 				   struct batadv_hard_iface *if_outgoing1,

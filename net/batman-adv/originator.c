@@ -112,8 +112,8 @@ bool batadv_compare_orig(const struct hlist_node *node, const void *data2)
  * @orig_node: the originator serving the VLAN
  * @vid: the VLAN identifier
  *
- * Return: the vlan object identified by vid and belonging to orig_node or %NULL
- * if it does not exist.
+ * Return: the vlan object identified by @vid and belonging to @orig_node or
+ * %NULL if it does not exist.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node_vlan *
@@ -169,9 +169,9 @@ static bool batadv_vlan_id_valid(unsigned short vid)
  * @orig_node: the originator serving the VLAN
  * @vid: the VLAN identifier
  *
- * Return: %NULL in case of failure or the vlan object identified by vid and
- * belonging to orig_node otherwise. The object is created and added to the list
- * if it does not exist.
+ * Return: %NULL in case of failure or the vlan object identified by @vid and
+ * belonging to @orig_node otherwise. The object is created and added to the
+ * list if it does not exist.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node_vlan *
@@ -318,7 +318,7 @@ void batadv_neigh_node_release(struct kref *ref)
  * @if_outgoing: the interface where the payload packet has been received or
  *  the OGM should be sent to
  *
- * Return: the neighbor which should be the router for this orig_node/iface.
+ * Return: the neighbor which should be the router for this @orig_node/iface.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -410,7 +410,7 @@ batadv_orig_ifinfo_get(struct batadv_orig_node *orig_node,
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
  * Return: %NULL in case of failure or the orig_ifinfo object for the
- * if_outgoing interface otherwise. The object is created and added to the list
+ * @if_outgoing interface otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
  */
@@ -487,7 +487,7 @@ batadv_neigh_ifinfo_get(struct batadv_neigh_node *neigh,
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
  * Return: %NULL in case of failure or the neigh_ifinfo object for the
- * if_outgoing interface otherwise. The object is created and added to the list
+ * @if_outgoing interface otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
  */
@@ -1213,12 +1213,12 @@ batadv_find_best_neighbor(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
  * @work: work counter of the hash walk, the budget is used up when the routes
- *  of the orig_node have to be updated
+ *  of the @orig_node have to be updated
  *
- * This function checks if the orig_node or substructures of it have become
+ * This function checks if the @orig_node or substructures of it have become
  * obsolete, and purges this information if that's the case.
  *
- * Return: %true if the orig_node is to be removed, %false otherwise.
+ * Return: %true if the @orig_node is to be removed, %false otherwise.
  */
 static bool batadv_purge_orig_node(struct batadv_priv *bat_priv,
 				   struct batadv_orig_node *orig_node,

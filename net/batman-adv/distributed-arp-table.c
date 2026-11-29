@@ -221,7 +221,7 @@ static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
  *	      %false otherwise. %NULL deletes all entries
  *
  * Loops over each entry in the DAT local storage and deletes it if and only if
- * the to_purge function passed as argument returns %true.
+ * the @to_purge function passed as argument returns %true.
  */
 static void __batadv_dat_purge(struct batadv_priv *bat_priv,
 			       bool (*to_purge)(struct batadv_dat_entry *))
@@ -359,7 +359,7 @@ static __be32 batadv_arp_ip_dst(struct sk_buff *skb, int hdr_size)
  * @data: &struct batadv_dat_entry_key to hash
  * @size: size of the hash table
  *
- * Return: the selected index in the hash table for the given data.
+ * Return: the selected index in the hash table for the given @data.
  */
 static u32 batadv_hash_dat(const void *data, u32 size)
 {
@@ -705,7 +705,7 @@ static void batadv_choose_next_candidate(struct batadv_priv *bat_priv,
  *
  * An originator O is selected if and only if its DHT_ID value is one of three
  * closest values (from the LEFT, with wrap around if needed) then the hash
- * value of the key. ip_dst is the key.
+ * value of the key. @ip_dst is the key.
  *
  * Return: the candidate array of size %BATADV_DAT_CANDIDATES_NUM or %NULL on
  * error. The selected orig_nodes have an increased refcounter.
@@ -1774,7 +1774,7 @@ static bool batadv_dat_get_dhcp_chaddr(struct sk_buff *skb, u8 *buf)
  * into the DHT.
  *
  * For the DHT propagation, client MAC + IP will appear as the ARP Reply
- * transmitter (and hw_dst/ip_dst as the target).
+ * transmitter (and @hw_dst/@ip_dst as the target).
  */
 static void batadv_dat_put_dhcp(struct batadv_priv *bat_priv, const u8 *chaddr,
 				__be32 yiaddr, const u8 *hw_dst, __be32 ip_dst,
@@ -1816,8 +1816,8 @@ static void batadv_dat_put_dhcp(struct batadv_priv *bat_priv, const u8 *chaddr,
  * @yiaddr: a buffer to store the DHCP Your IP Address in
  *
  * Checks whether the given skb is a valid DHCPACK. And if so, stores the
- * IPv4 server source address (ip_src), client MAC address (chaddr) and client
- * IPv4 address (yiaddr) in the provided buffers.
+ * IPv4 server source address (@ip_src), client MAC address (@chaddr) and client
+ * IPv4 address (@yiaddr) in the provided buffers.
  *
  * Caller needs to ensure that the skb network header is set correctly.
  *

@@ -360,12 +360,12 @@ static bool batadv_mcast_mla_is_duplicate(const u8 *mcast_addr,
  * @flags: flags indicating the new multicast state
  *
  * Collects multicast addresses of IPv4 multicast listeners residing
- * on this kernel on the given mesh interface, dev, in
- * the given mcast_list. In general, multicast listeners provided by
+ * on this kernel on the given mesh interface, @dev, in
+ * the given @mcast_list. In general, multicast listeners provided by
  * your multicast receiving applications run directly on this node.
  *
  * Return: %-ENOMEM on memory allocation error or the number of
- * items added to the mcast_list otherwise.
+ * items added to the @mcast_list otherwise.
  */
 static int
 batadv_mcast_mla_meshif_get_ipv4(struct net_device *dev,
@@ -426,12 +426,12 @@ batadv_mcast_mla_meshif_get_ipv4(struct net_device *dev,
  * @flags: flags indicating the new multicast state
  *
  * Collects multicast addresses of IPv6 multicast listeners residing
- * on this kernel on the given mesh interface, dev, in
- * the given mcast_list. In general, multicast listeners provided by
+ * on this kernel on the given mesh interface, @dev, in
+ * the given @mcast_list. In general, multicast listeners provided by
  * your multicast receiving applications run directly on this node.
  *
  * Return: %-ENOMEM on memory allocation error or the number of
- * items added to the mcast_list otherwise.
+ * items added to the @mcast_list otherwise.
  */
 #if IS_ENABLED(CONFIG_IPV6)
 static int
@@ -508,17 +508,17 @@ batadv_mcast_mla_meshif_get_ipv6(struct net_device *dev,
  * @flags: flags indicating the new multicast state
  *
  * Collects multicast addresses of multicast listeners residing
- * on this kernel on the given mesh interface, dev, in
- * the given mcast_list. In general, multicast listeners provided by
+ * on this kernel on the given mesh interface, @dev, in
+ * the given @mcast_list. In general, multicast listeners provided by
  * your multicast receiving applications run directly on this node.
  *
- * If there is a bridge interface on top of dev, collect from that one
+ * If there is a bridge interface on top of @dev, collect from that one
  * instead. Just like with IP addresses and routes, multicast listeners
  * will(/should) register to the bridge interface instead of an
  * enslaved bat0.
  *
  * Return: %-ENOMEM on memory allocation error or the number of
- * items added to the mcast_list otherwise.
+ * items added to the @mcast_list otherwise.
  */
 static int
 batadv_mcast_mla_meshif_get(struct net_device *dev,
@@ -580,8 +580,8 @@ static void batadv_mcast_mla_br_addr_cpy(char *dst, const struct br_ip *src)
  *
  * Collects multicast addresses of multicast listeners residing
  * on foreign, non-mesh devices which we gave access to our mesh via
- * a bridge on top of the given mesh interface, dev, in the given
- * mcast_list.
+ * a bridge on top of the given mesh interface, @dev, in the given
+ * @mcast_list.
  *
  * Return: %-ENOMEM on memory allocation error or the number of
  * items reported by the bridge otherwise.
@@ -662,7 +662,7 @@ out:
  * batadv_mcast_mla_list_free() - free a list of multicast addresses
  * @mcast_list: the list to free
  *
- * Removes and frees all items in the given mcast_list.
+ * Removes and frees all items in the given @mcast_list.
  */
 static void batadv_mcast_mla_list_free(struct hlist_head *mcast_list)
 {
@@ -681,9 +681,9 @@ static void batadv_mcast_mla_list_free(struct hlist_head *mcast_list)
  * @mcast_list: a list of addresses which should _not_ be removed
  *
  * Retracts the announcement of any multicast listener from the
- * translation table except the ones listed in the given mcast_list.
+ * translation table except the ones listed in the given @mcast_list.
  *
- * If mcast_list is %NULL then all are retracted.
+ * If @mcast_list is %NULL then all are retracted.
  *
  * Caller needs to hold bat_priv->mcast.mla_lock.
  */
@@ -715,7 +715,7 @@ static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @mcast_list: a list of addresses which are going to get added
  *
- * Adds multicast listener announcements from the given mcast_list to the
+ * Adds multicast listener announcements from the given @mcast_list to the
  * translation table if they have not been added yet.
  *
  * Caller needs to hold bat_priv->mcast.mla_lock.
@@ -1155,7 +1155,7 @@ static int batadv_mcast_forw_mode_check(struct batadv_priv *bat_priv,
  * @ethhdr: ethernet header of a packet
  *
  * Return: the number of nodes which want all IPv4 multicast traffic if the
- * given ethhdr is from an IPv4 packet or the number of nodes which want all
+ * given @ethhdr is from an IPv4 packet or the number of nodes which want all
  * IPv6 traffic if it matches an IPv6 packet.
  */
 static int batadv_mcast_forw_want_all_ip_count(struct batadv_priv *bat_priv,
@@ -1627,7 +1627,7 @@ skip_mc_router:
  * @mcast_flags: flags indicating the new multicast state
  *
  * If the %BATADV_MCAST_WANT_ALL_UNSNOOPABLES flag of this originator,
- * orig, has toggled then this method updates the counter and the list
+ * @orig, has toggled then this method updates the counter and the list
  * accordingly.
  *
  * Caller needs to hold orig->mcast_handler_lock.
@@ -1673,7 +1673,7 @@ static void batadv_mcast_want_unsnoop_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the %BATADV_MCAST_WANT_ALL_IPV4 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_ALL_IPV4 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
  * Caller needs to hold orig->mcast_handler_lock.
@@ -1719,7 +1719,7 @@ static void batadv_mcast_want_ipv4_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the %BATADV_MCAST_WANT_ALL_IPV6 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_ALL_IPV6 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
  * Caller needs to hold orig->mcast_handler_lock.
@@ -1765,7 +1765,7 @@ static void batadv_mcast_want_ipv6_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the %BATADV_MCAST_WANT_NO_RTR4 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_NO_RTR4 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
  * Caller needs to hold orig->mcast_handler_lock.
@@ -1811,7 +1811,7 @@ static void batadv_mcast_want_rtr4_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the %BATADV_MCAST_WANT_NO_RTR6 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_NO_RTR6 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
  * Caller needs to hold orig->mcast_handler_lock.
@@ -1857,7 +1857,7 @@ static void batadv_mcast_want_rtr6_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag of this originator, orig, has
+ * If the %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag of this originator, @orig, has
  * toggled then this method updates the counter accordingly.
  *
  * Caller needs to hold orig->mcast_handler_lock.
