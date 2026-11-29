@@ -75,7 +75,7 @@ void batadv_hardif_release(struct kref *ref)
  *
  * Caller must hold the rtnl lock.
  *
- * Return: &struct batadv_hard_iface of net_dev, NULL on errors.
+ * Return: &struct batadv_hard_iface of net_dev, %NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_hard_iface *
@@ -237,7 +237,7 @@ static bool batadv_is_valid_iface(const struct net_device *net_dev)
  * Callers must hold the rtnl semaphore. You may want batadv_get_real_netdev()
  * instead of this.
  *
- * Return: the 'real' net device or the original net device and NULL in case
+ * Return: the 'real' net device or the original net device and %NULL in case
  *  of an error.
  * The returned object has an increased refcounter.
  */
@@ -286,7 +286,7 @@ out:
  *  interface on top of another 'real' interface
  * @net_device: the device to check
  *
- * Return: the 'real' net device or the original net device and NULL in case
+ * Return: the 'real' net device or the original net device and %NULL in case
  *  of an error.
  * The returned object has an increased refcounter.
  */
@@ -436,15 +436,15 @@ bool batadv_is_wifi_hardif(struct batadv_hard_iface *hard_iface)
  * @if_outgoing: the outgoing interface checked and considered for (re)broadcast
  * @orig_addr: the originator of this packet
  * @orig_neigh: originator address of the forwarder we just got the packet from
- *  (NULL if we originated)
+ *  (%NULL if we originated)
  *
  * Checks whether a packet needs to be (re)broadcasted on the given interface.
  *
  * Return:
- * * BATADV_HARDIF_BCAST_NORECIPIENT - No neighbor on interface
- * * BATADV_HARDIF_BCAST_DUPFWD - Just one neighbor, but it is the forwarder
- * * BATADV_HARDIF_BCAST_DUPORIG - Just one neighbor, but it is the originator
- * * BATADV_HARDIF_BCAST_OK - Several neighbors, must broadcast
+ * * %BATADV_HARDIF_BCAST_NORECIPIENT - No neighbor on interface
+ * * %BATADV_HARDIF_BCAST_DUPFWD - Just one neighbor, but it is the forwarder
+ * * %BATADV_HARDIF_BCAST_DUPORIG - Just one neighbor, but it is the originator
+ * * %BATADV_HARDIF_BCAST_OK - Several neighbors, must broadcast
  */
 int batadv_hardif_no_broadcast(struct batadv_hard_iface *if_outgoing,
 			       const u8 *orig_addr, const u8 *orig_neigh)
@@ -488,8 +488,8 @@ out:
  *  interface
  * @mesh_iface: mesh interface to search
  *
- * Return: first hard interface in BATADV_IF_ACTIVE state attached to
- *  @mesh_iface, or NULL if none is active.
+ * Return: first hard interface in %BATADV_IF_ACTIVE state attached to
+ *  @mesh_iface, or %NULL if none is active.
  * The returned object has an increased refcounter.
  */
 static struct batadv_hard_iface * __must_check
@@ -516,7 +516,7 @@ out:
  * batadv_primary_if_update_addr() - propagate the new primary interface MAC
  *  address to all dependent components
  * @bat_priv: the bat priv with all the mesh interface information
- * @oldif: previously used primary interface, or NULL if none
+ * @oldif: previously used primary interface, or %NULL if none
  *
  * Inform DAT and BLA that the originator address has changed so they can
  * adjust their state accordingly.
@@ -539,7 +539,7 @@ out:
 /**
  * batadv_primary_if_select() - select the new primary interface
  * @bat_priv: the bat priv with all the mesh interface information
- * @new_hard_iface: new primary interface, may be NULL
+ * @new_hard_iface: new primary interface, may be %NULL
  *
  * Replace the currently selected primary interface with @new_hard_iface,
  * invoke the algorithm-specific primary_set hook and update the originator
@@ -573,7 +573,7 @@ out:
  *  hard interface is up
  * @hard_iface: the hard interface to check
  *
- * Return: true if the underlying net_device has the IFF_UP flag set
+ * Return: true if the underlying net_device has the %IFF_UP flag set
  */
 static bool
 batadv_hardif_is_iface_up(const struct batadv_hard_iface *hard_iface)
@@ -728,10 +728,10 @@ void batadv_update_min_mtu(struct net_device *mesh_iface)
  * batadv_hardif_activate_interface() - start activation of a hard interface
  * @hard_iface: the interface that has come up
  *
- * Move an inactive interface to BATADV_IF_TO_BE_ACTIVATED, select it as the
+ * Move an inactive interface to %BATADV_IF_TO_BE_ACTIVATED, select it as the
  * primary interface if no primary is currently active and invoke the
  * algorithm-specific activate hook. The routing algorithm then moves it to
- * BATADV_IF_ACTIVE.
+ * %BATADV_IF_ACTIVE.
  */
 static void
 batadv_hardif_activate_interface(struct batadv_hard_iface *hard_iface)
@@ -771,7 +771,7 @@ out:
  *  inactive state
  * @hard_iface: the interface that went down
  *
- * Demote @hard_iface to BATADV_IF_INACTIVE and recalculate the mesh minimum
+ * Demote @hard_iface to %BATADV_IF_INACTIVE and recalculate the mesh minimum
  * MTU based on the remaining active interfaces.
  */
 static void
@@ -796,7 +796,7 @@ batadv_hardif_deactivate_interface(struct batadv_hard_iface *hard_iface)
  *
  * Caller must hold the rtnl lock.
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int batadv_hardif_enable_interface(struct net_device *net_dev,
 				   struct net_device *mesh_iface)
@@ -980,7 +980,7 @@ static int batadv_hard_if_event_meshif(unsigned long event,
  * @net_dev: net_device to add to batadv_wifi_net_devices
  * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
- * Return: 0 on success, negative value on error
+ * Return: %0 on success, negative value on error
  */
 static int
 batadv_wifi_net_device_insert(struct net_device *net_dev, u32 wifi_flags)
@@ -1109,7 +1109,7 @@ static void batadv_wifi_net_device_event(unsigned long event,
  * interfaces. Mesh interfaces are handled separately by
  * batadv_hard_if_event_meshif().
  *
- * Return: NOTIFY_DONE
+ * Return: %NOTIFY_DONE
  */
 static int batadv_hard_if_event(struct notifier_block *this,
 				unsigned long event, void *ptr)
@@ -1180,7 +1180,7 @@ struct notifier_block batadv_hard_if_notifier = {
 /**
  * batadv_wifi_net_devices_init() - Initialize wifi devices cache
  *
- * Return: 0 on success, negative error code on failure
+ * Return: %0 on success, negative error code on failure
  */
 int __init batadv_wifi_net_devices_init(void)
 {

@@ -67,7 +67,7 @@ static void batadv_tvlv_handler_put(struct batadv_tvlv_handler *tvlv_handler)
  * @type: tvlv handler type to look for
  * @version: tvlv handler version to look for
  *
- * Return: tvlv handler if found or NULL otherwise.
+ * Return: tvlv handler if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tvlv_handler * __must_check
@@ -131,7 +131,7 @@ static void batadv_tvlv_container_put(struct batadv_tvlv_container *tvlv)
  * Has to be called with the appropriate locks being acquired
  * (tvlv.container_list_lock).
  *
- * Return: tvlv container if found or NULL otherwise.
+ * Return: tvlv container if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tvlv_container * __must_check
@@ -331,7 +331,7 @@ static bool batadv_tvlv_realloc_packet_buff(struct batadv_ogm_buf *ogm_buff,
  * The ogm packet might be enlarged or shrunk depending on the current size
  * and the size of the to-be-appended tvlv containers.
  *
- * Return: size of all appended tvlv containers in bytes (max U16_MAX), negative
+ * Return: size of all appended tvlv containers in bytes (max %U16_MAX), negative
  *  if operation failed
  */
 int batadv_tvlv_container_ogm_append(struct batadv_priv *bat_priv,
@@ -391,8 +391,8 @@ end:
  * @tvlv_value: tvlv content
  * @tvlv_value_len: tvlv content length
  *
- * Return: NET_RX_SUCCESS if the handler was not found or the return value of
- * the handler callback. The latter is NET_RX_SUCCESS or NET_RX_DROP for the
+ * Return: %NET_RX_SUCCESS if the handler was not found or the return value of
+ * the handler callback. The latter is %NET_RX_SUCCESS or %NET_RX_DROP for the
  * unicast handler and additionally a negative errno code for the mcast handler.
  */
 static int batadv_tvlv_call_handler(struct batadv_priv *bat_priv,
@@ -467,7 +467,7 @@ static int batadv_tvlv_call_handler(struct batadv_priv *bat_priv,
  * past it. The returned header stays valid; its content is located at
  * (returned header + 1) and is ntohs(hdr->len) bytes long.
  *
- * Return: pointer to the next tvlv container header, or NULL if no further
+ * Return: pointer to the next tvlv container header, or %NULL if no further
  * complete container is present in the buffer or its content length is odd.
  */
 static struct batadv_tvlv_hdr *batadv_tvlv_hdr_next(void **tvlv_value, u16 *tvlv_value_len)
@@ -537,9 +537,9 @@ static bool batadv_tvlv_containers_contain(void *tvlv_value,
  * @tvlv_value: tvlv content
  * @tvlv_value_len: tvlv content length
  *
- * Return: NET_RX_SUCCESS when processing an OGM or the combined return value of
- * all called handler callbacks. The latter is NET_RX_SUCCESS, NET_RX_DROP or,
- * for BATADV_MCAST packets, a negative errno code.
+ * Return: %NET_RX_SUCCESS when processing an OGM or the combined return value
+ * of all called handler callbacks. The latter is %NET_RX_SUCCESS, %NET_RX_DROP
+ * or, for %BATADV_MCAST packets, a negative errno code.
  */
 int batadv_tvlv_containers_process(struct batadv_priv *bat_priv,
 				   u8 packet_type,

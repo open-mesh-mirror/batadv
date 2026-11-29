@@ -84,8 +84,8 @@ void batadv_hash_destroy(struct batadv_hashtable *hash);
  *	 passed to the aforementioned callbacks as argument
  *	@data_node: to be added element
  *
- *	Return: 0 on success, 1 if the element already is in the hash
- *	and -1 on error.
+ *	Return: %0 on success, %1 if the element already is in the hash
+ *	and %-1 on error.
  */
 static inline int batadv_hash_add(struct batadv_hashtable *hash,
 				  batadv_hashdata_compare_cb compare,
@@ -137,7 +137,7 @@ out:
  *  as argument
  *
  * Return: returns pointer to hlist_node on success, so you can remove the used
- * structure yourself, or NULL if not found
+ * structure yourself, or %NULL if not found
  */
 static inline void *batadv_hash_remove(struct batadv_hashtable *hash,
 				       batadv_hashdata_compare_cb compare,

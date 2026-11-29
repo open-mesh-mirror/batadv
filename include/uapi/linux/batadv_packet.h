@@ -24,7 +24,7 @@
  * batadv_tp_is_error() - Check throughput meter return code for error
  * @n: throughput meter return code
  *
- * Return: 0 when not error was detected, != 0 otherwise
+ * Return: %0 when not error was detected, != %0 otherwise
  */
 #define batadv_tp_is_error(n) ((__u8)(n) > 127 ? 1 : 0)
 
@@ -97,10 +97,11 @@ enum batadv_iv_flags {
 
 /**
  * enum batadv_icmp_packettype - ICMP message types
- * @BATADV_ECHO_REPLY: success reply to BATADV_ECHO_REQUEST
+ * @BATADV_ECHO_REPLY: success reply to @BATADV_ECHO_REQUEST
  * @BATADV_DESTINATION_UNREACHABLE: failure when route to destination not found
- * @BATADV_ECHO_REQUEST: request BATADV_ECHO_REPLY from destination
- * @BATADV_TTL_EXCEEDED: error after BATADV_ECHO_REQUEST traversed too many hops
+ * @BATADV_ECHO_REQUEST: request @BATADV_ECHO_REPLY from destination
+ * @BATADV_TTL_EXCEEDED: error after @BATADV_ECHO_REQUEST traversed too many
+ *  hops
  * @BATADV_PARAMETER_PROBLEM: return code for malformed messages
  * @BATADV_TP: throughput meter packet
  */
@@ -248,7 +249,7 @@ struct batadv_ogm_packet {
  * @packet_type: batman-adv packet type, part of the general header
  * @version: batman-adv protocol version, part of the general header
  * @ttl: time to live for this packet, part of the general header
- * @flags: reserved for routing relevant flags - currently always 0
+ * @flags: reserved for routing relevant flags - currently always %0
  * @seqno: sequence number
  * @orig: originator mac address
  * @tvlv_len: length of the appended tvlv buffer (in bytes)

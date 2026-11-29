@@ -70,21 +70,21 @@ enum batadv_netlink_multicast_groups {
 enum batadv_genl_ops_flags {
 	/**
 	 * @BATADV_FLAG_NEED_MESH: request requires valid mesh interface in
-	 *  attribute BATADV_ATTR_MESH_IFINDEX and expects a pointer to it to be
-	 *  saved in info->user_ptr[0]
+	 *  attribute %BATADV_ATTR_MESH_IFINDEX and expects a pointer to it to
+	 *  be saved in info->user_ptr[0]
 	 */
 	BATADV_FLAG_NEED_MESH = BIT(0),
 
 	/**
 	 * @BATADV_FLAG_NEED_HARDIF: request requires valid hard interface in
-	 *  attribute BATADV_ATTR_HARD_IFINDEX and expects a pointer to it to be
-	 *  saved in info->user_ptr[1]
+	 *  attribute %BATADV_ATTR_HARD_IFINDEX and expects a pointer to it to
+	 *  be saved in info->user_ptr[1]
 	 */
 	BATADV_FLAG_NEED_HARDIF = BIT(1),
 
 	/**
 	 * @BATADV_FLAG_NEED_VLAN: request requires valid vlan in
-	 *  attribute BATADV_ATTR_VLANID and expects a pointer to it to be
+	 *  attribute %BATADV_ATTR_VLANID and expects a pointer to it to be
 	 *  saved in info->user_ptr[1]
 	 */
 	BATADV_FLAG_NEED_VLAN = BIT(2),
@@ -161,7 +161,7 @@ static const struct nla_policy batadv_netlink_policy[NUM_BATADV_ATTR] = {
  * @nlh: Message header
  * @attrtype: Attribute which holds an interface index
  *
- * Return: interface index, or 0.
+ * Return: interface index, or %0.
  */
 static int batadv_netlink_get_ifindex(const struct nlmsghdr *nlh, int attrtype)
 {
@@ -175,7 +175,7 @@ static int batadv_netlink_get_ifindex(const struct nlmsghdr *nlh, int attrtype)
  * @msg: Netlink message to dump into
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_mesh_fill_ap_isolation(struct sk_buff *msg,
 						 struct batadv_priv *bat_priv)
@@ -196,10 +196,10 @@ static int batadv_netlink_mesh_fill_ap_isolation(struct sk_buff *msg,
 
 /**
  * batadv_netlink_set_mesh_ap_isolation() - Set ap_isolation from genl msg
- * @attr: parsed BATADV_ATTR_AP_ISOLATION_ENABLED attribute
+ * @attr: parsed %BATADV_ATTR_AP_ISOLATION_ENABLED attribute
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_set_mesh_ap_isolation(struct nlattr *attr,
 						struct batadv_priv *bat_priv)
@@ -225,7 +225,7 @@ static int batadv_netlink_set_mesh_ap_isolation(struct nlattr *attr,
  * @seq: sequence number for message
  * @flags: Additional flags for message
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_mesh_fill(struct sk_buff *msg,
 				    struct batadv_priv *bat_priv,
@@ -371,7 +371,7 @@ nla_put_failure:
  * batadv_netlink_notify_mesh() - send meshif attributes to listener
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success, < 0 on error
+ * Return: %0 on success, < %0 on error
  */
 static int batadv_netlink_notify_mesh(struct batadv_priv *bat_priv)
 {
@@ -401,7 +401,7 @@ static int batadv_netlink_notify_mesh(struct batadv_priv *bat_priv)
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_get_mesh(struct sk_buff *skb, struct genl_info *info)
 {
@@ -430,7 +430,7 @@ static int batadv_netlink_get_mesh(struct sk_buff *skb, struct genl_info *info)
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_set_mesh(struct sk_buff *skb, struct genl_info *info)
 {
@@ -610,7 +610,7 @@ static int batadv_netlink_set_mesh(struct sk_buff *skb, struct genl_info *info)
  * @msg: netlink message to be sent back
  * @cookie: tp meter session cookie
  *
- *  Return: 0 on success, < 0 on error
+ *  Return: %0 on success, < %0 on error
  */
 static int
 batadv_netlink_tp_meter_put(struct sk_buff *msg, u32 cookie)
@@ -630,7 +630,7 @@ batadv_netlink_tp_meter_put(struct sk_buff *msg, u32 cookie)
  * @total_bytes: bytes acked to the receiver
  * @cookie: cookie of tp_meter session
  *
- * Return: 0 on success, < 0 on error
+ * Return: %0 on success, < %0 on error
  */
 int batadv_netlink_tpmeter_notify(struct batadv_priv *bat_priv, const u8 *dst,
 				  u8 result, u32 test_time, u64 total_bytes,
@@ -689,7 +689,7 @@ err_genlmsg:
  * @skb: received netlink message
  * @info: receiver information
  *
- * Return: 0 on success, < 0 on error
+ * Return: %0 on success, < %0 on error
  */
 static int
 batadv_netlink_tp_meter_start(struct sk_buff *skb, struct genl_info *info)
@@ -746,7 +746,7 @@ batadv_netlink_tp_meter_start(struct sk_buff *skb, struct genl_info *info)
  * @skb: received netlink message
  * @info: receiver information
  *
- * Return: 0 on success, < 0 on error
+ * Return: %0 on success, < %0 on error
  */
 static int
 batadv_netlink_tp_meter_cancel(struct sk_buff *skb, struct genl_info *info)
@@ -776,7 +776,7 @@ batadv_netlink_tp_meter_cancel(struct sk_buff *skb, struct genl_info *info)
  * @flags: Additional flags for message
  * @cb: Control block containing additional options
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_hardif_fill(struct sk_buff *msg,
 				      struct batadv_priv *bat_priv,
@@ -843,7 +843,7 @@ nla_put_failure:
  * @bat_priv: the bat priv with all the mesh interface information
  * @hard_iface: hard interface which was modified
  *
- * Return: 0 on success, < 0 on error
+ * Return: %0 on success, < %0 on error
  */
 static int batadv_netlink_notify_hardif(struct batadv_priv *bat_priv,
 					struct batadv_hard_iface *hard_iface)
@@ -874,7 +874,7 @@ static int batadv_netlink_notify_hardif(struct batadv_priv *bat_priv,
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_cmd_get_hardif(struct sk_buff *skb,
 					 struct genl_info *info)
@@ -907,7 +907,7 @@ static int batadv_netlink_cmd_get_hardif(struct sk_buff *skb,
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_set_hardif(struct sk_buff *skb,
 				     struct genl_info *info)
@@ -1008,7 +1008,7 @@ batadv_netlink_dump_hardif(struct sk_buff *msg, struct netlink_callback *cb)
  * @seq: sequence number for message
  * @flags: Additional flags for message
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_vlan_fill(struct sk_buff *msg,
 				    struct batadv_priv *bat_priv,
@@ -1050,7 +1050,7 @@ nla_put_failure:
  * @bat_priv: the bat priv with all the mesh interface information
  * @vlan: vlan which was modified
  *
- * Return: 0 on success, < 0 on error
+ * Return: %0 on success, < %0 on error
  */
 static int batadv_netlink_notify_vlan(struct batadv_priv *bat_priv,
 				      struct batadv_meshif_vlan *vlan)
@@ -1081,7 +1081,7 @@ static int batadv_netlink_notify_vlan(struct batadv_priv *bat_priv,
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_get_vlan(struct sk_buff *skb, struct genl_info *info)
 {
@@ -1111,7 +1111,7 @@ static int batadv_netlink_get_vlan(struct sk_buff *skb, struct genl_info *info)
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_netlink_set_vlan(struct sk_buff *skb, struct genl_info *info)
 {
@@ -1318,7 +1318,7 @@ batadv_get_vlan_from_info(struct batadv_priv *bat_priv, struct net *net,
  * @skb: Netlink message with request data
  * @info: receiver information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_pre_doit(const struct genl_split_ops *ops,
 			   struct sk_buff *skb,
@@ -1557,7 +1557,7 @@ struct genl_family batadv_netlink_family __ro_after_init = {
 /**
  * batadv_netlink_register() - register batadv genl netlink family
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int __init batadv_netlink_register(void)
 {
