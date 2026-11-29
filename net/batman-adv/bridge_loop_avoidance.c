@@ -2007,7 +2007,7 @@ batadv_bla_loopdetect_check(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @vid: the VLAN ID of the frame
  * @packet_type: the batman packet type this frame came in
  *
- * batadv_bla_rx avoidance checks if:
+ * batadv_bla_rx() avoidance checks if:
  *
  * * we have to race for a claim
  * * if the frame is allowed on the LAN
@@ -2140,7 +2140,7 @@ out:
  * @skb: the frame to be checked
  * @vid: the VLAN ID of the frame
  *
- * batadv_bla_tx checks if:
+ * batadv_bla_tx() checks if:
  *
  * * a claim was received which has to be processed
  * * the frame is allowed on the mesh

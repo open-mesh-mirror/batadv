@@ -139,7 +139,7 @@ static struct net_device_stats *batadv_interface_stats(struct net_device *dev)
  * batadv_interface_set_mac_addr() - change the MAC address of a mesh
  *  interface
  * @dev: the mesh interface to modify
- * @p: pointer to a struct sockaddr holding the new MAC address
+ * @p: pointer to a &struct sockaddr holding the new MAC address
  *
  * Replace the MAC address of the mesh interface. If the mesh is already
  * active, also update the local translation table entries for all configured
@@ -1123,7 +1123,7 @@ static void batadv_meshif_init_early(struct net_device *dev)
 /**
  * batadv_meshif_validate() - validate configuration of new batadv link
  * @tb: IFLA_INFO_DATA netlink attributes
- * @data: enum batadv_ifla_attrs attributes
+ * @data: &enum batadv_ifla_attrs attributes
  * @extack: extended ACK report struct
  *
  * Return: 0 if successful or error otherwise.
