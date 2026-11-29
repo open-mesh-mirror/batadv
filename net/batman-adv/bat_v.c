@@ -76,7 +76,7 @@ static void batadv_v_iface_activate(struct batadv_hard_iface *hard_iface)
  * Enable the ELP and OGM components for @hard_iface. On error, the partially
  * enabled state is rolled back before returning.
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_v_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -154,7 +154,7 @@ batadv_v_hardif_neigh_init(struct batadv_hardif_neigh_node *hardif_neigh)
  * @seq: Sequence number of netlink message
  * @hardif_neigh: Neighbour to dump
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
@@ -206,7 +206,7 @@ batadv_v_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
  *
  * This function assumes the caller holds rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_neigh_dump_hardif(struct sk_buff *msg, u32 portid, u32 seq,
@@ -292,7 +292,7 @@ batadv_v_neigh_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @neigh_node: Single hops neighbour
  * @best: Is the best neighbour
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -363,7 +363,7 @@ batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  *
  * This function assumes the caller holds rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -415,7 +415,7 @@ batadv_v_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
  * @idx_s: Number of entries to be skipped
  * @sub: Number of sub entries to be skipped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_orig_dump_bucket(struct sk_buff *msg, u32 portid, u32 seq,
@@ -489,7 +489,7 @@ batadv_v_orig_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @if_outgoing2: outgoing interface to use for @neigh2
  *
  * Return: a positive value if @neigh1 is better, a negative value if @neigh2
- *  is better and 0 if both have equal throughput
+ *  is better and %0 if both have equal throughput
  */
 static int batadv_v_neigh_cmp(struct batadv_neigh_node *neigh1,
 			      struct batadv_hard_iface *if_outgoing1,
@@ -583,7 +583,7 @@ static void batadv_v_init_sel_class(struct batadv_priv *bat_priv)
  *  the minimum between the GW advertised throughput and the path throughput to
  *  it in the mesh
  *
- * Return: 0 on success, -1 on failure
+ * Return: %0 on success, %-1 on failure
  */
 static int batadv_v_gw_throughput_get(struct batadv_gw_node *gw_node, u32 *bw)
 {
@@ -621,7 +621,7 @@ out:
  * batadv_v_gw_get_best_gw_node() - retrieve the best GW node
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: the GW node having the best GW-metric, NULL if no GW is known.
+ * Return: the GW node having the best GW-metric, %NULL if no GW is known.
  * The returned object has an increased refcounter.
  */
 static struct batadv_gw_node * __must_check
@@ -722,7 +722,7 @@ out:
  * @bat_priv: The bat priv with all the mesh interface information
  * @gw_node: Gateway to be dumped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int batadv_v_gw_dump_entry(struct sk_buff *msg, u32 portid,
 				  struct netlink_callback *cb,
@@ -903,7 +903,7 @@ void batadv_v_hardif_init(struct batadv_hard_iface *hard_iface)
  *  mesh
  * @bat_priv: the object representing the mesh interface to initialise
  *
- * Return: 0 on success or a negative error code otherwise
+ * Return: %0 on success or a negative error code otherwise
  */
 int batadv_v_mesh_init(struct batadv_priv *bat_priv)
 {
@@ -931,7 +931,7 @@ void batadv_v_mesh_free(struct batadv_priv *bat_priv)
  * Description: Takes care of initializing all the subcomponents.
  * It is invoked upon module load only.
  *
- * Return: 0 on success or a negative error code otherwise
+ * Return: %0 on success or a negative error code otherwise
  */
 int __init batadv_v_init(void)
 {
