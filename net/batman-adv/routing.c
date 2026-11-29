@@ -216,18 +216,18 @@ bool batadv_check_management_packet(struct sk_buff *skb,
  *
  * Supports the following packet types, all of which carry the TTL at offset 2:
  *
- * - batadv_ogm_packet
- * - batadv_ogm2_packet
- * - batadv_icmp_header
- * - batadv_icmp_packet
- * - batadv_icmp_tp_packet
- * - batadv_icmp_packet_rr
- * - batadv_unicast_packet
- * - batadv_frag_packet
- * - batadv_bcast_packet
- * - batadv_mcast_packet
- * - batadv_coded_packet
- * - batadv_unicast_tvlv_packet
+ * - &struct batadv_ogm_packet
+ * - &struct batadv_ogm2_packet
+ * - &struct batadv_icmp_header
+ * - &struct batadv_icmp_packet
+ * - &struct batadv_icmp_tp_packet
+ * - &struct batadv_icmp_packet_rr
+ * - &struct batadv_unicast_packet
+ * - &struct batadv_frag_packet
+ * - &struct batadv_bcast_packet
+ * - &struct batadv_mcast_packet
+ * - &struct batadv_coded_packet
+ * - &struct batadv_unicast_tvlv_packet
  *
  * Return: true if the packet may be forwarded (ttl decremented),
  *  false if it must be dropped (ttl would expire)
