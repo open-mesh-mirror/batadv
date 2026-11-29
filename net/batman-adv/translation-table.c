@@ -297,10 +297,8 @@ static int batadv_tt_transmit_size_max(struct batadv_priv *bat_priv)
  * @num_entries: number of local TT entries to reserve
  * @table_size: stores the resulting worst case table size in bytes
  *
- * Add the requested number of VLANs and local TT entries to the reservation
- * counters and check whether the local translation table would then still fit
- * in a single full table response. The reservation is dropped again when it
- * would not.
+ * The reservation is only granted when the local translation table still fits
+ * in a single full table response.
  *
  * The reservation has to happen before the related object is allocated. This
  * way two parallel allocations cannot both observe enough room for themselves
@@ -1171,11 +1169,8 @@ batadv_tt_local_refresh_locked(struct batadv_priv *bat_priv,
  *  any)
  * @roamed_back: set to true when the client returned to its original location
  *
- * See batadv_tt_local_refresh_locked() for the actual refresh. The hash bucket
- * list_lock is only taken when the entry has to be modified or announced.
- *
- * An entry whose modification could not be announced stays in its previous
- * state. The refresh is then retried with the next packet of the client.
+ * The hash bucket list_lock is only taken when the entry has to be modified or
+ * announced.
  *
  * Return: 0 if the entry was refreshed, -ENOENT if the entry is no longer part
  * of the local table, -ENOMEM if the required ADD event could not be queued.
@@ -1329,10 +1324,8 @@ bool batadv_tt_local_add(struct net_device *mesh_iface, const u8 *addr,
 			tt_local = NULL;
 		} else if (err) {
 			/* The entry is still in its previous state (e.g.
-			 * pending to be removed). The caller must not treat
-			 * the client as added and the roaming is handled
-			 * together with the refresh which is retried with the
-			 * next packet of the client.
+			 * pending to be removed). The refresh and the roaming
+			 * are retried with the next packet of the client.
 			 */
 			goto out;
 		}
@@ -2102,9 +2095,6 @@ static void batadv_tt_local_purge(struct batadv_priv *bat_priv,
 /**
  * batadv_tt_local_table_free() - release the local translation table
  * @bat_priv: the bat priv with all the mesh interface information
- *
- * Drop every entry of the local TT hash, free their references and finally
- * release the hashtable itself.
  */
 static void batadv_tt_local_table_free(struct batadv_priv *bat_priv)
 {
@@ -2172,8 +2162,6 @@ static int batadv_tt_global_init(struct batadv_priv *bat_priv)
 /**
  * batadv_tt_changes_list_free() - drop all pending local TT changes
  * @bat_priv: the bat priv with all the mesh interface information
- *
- * Discard every queued local TT change and reset the pending change counter.
  */
 static void batadv_tt_changes_list_free(struct batadv_priv *bat_priv)
 {
@@ -3153,8 +3141,7 @@ static bool batadv_tt_global_to_purge(struct batadv_tt_global_entry *tt_global,
  * batadv_tt_global_purge() - purge expired global translation table entries
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Iterate over the global translation table and drop every entry that the
- * roaming or temporary timer has expired for.
+ * An entry is expired when its roaming or temporary timer has elapsed.
  */
 static void batadv_tt_global_purge(struct batadv_priv *bat_priv)
 {
@@ -3201,9 +3188,6 @@ static void batadv_tt_global_purge(struct batadv_priv *bat_priv)
 /**
  * batadv_tt_global_table_free() - release the global translation table
  * @bat_priv: the bat priv with all the mesh interface information
- *
- * Drop every entry of the global TT hash, free their references and finally
- * release the hashtable itself.
  */
 static void batadv_tt_global_table_free(struct batadv_priv *bat_priv)
 {
@@ -4260,9 +4244,8 @@ static bool batadv_send_tt_response(struct batadv_priv *bat_priv,
  * @tt_num_changes: number of entries in @tt_change
  * @ttvn: TTVN of @orig_node corresponding to @tt_change
  *
- * Walk @tt_change and add/remove the announced clients in the global TT.
- * Abort early without marking the @orig_node TT as initialized if adding
- * an entry fails, so that the next TT request can re-sync the full table.
+ * The TT of @orig_node is not marked as initialized when adding an entry
+ * fails. The next TT request can then re-sync the full table.
  */
 static void _batadv_tt_update_changes(struct batadv_priv *bat_priv,
 				      struct batadv_orig_node *orig_node,
@@ -4712,10 +4695,9 @@ batadv_tt_local_unhash_pending(struct batadv_priv *bat_priv,
  * refresh and removal. The client of a committed DEL can therefore be detected
  * again after the change set was taken. Its entry is then no longer
  * BATADV_TT_CLIENT_PENDING or it was marked for removal again without a queued
- * DEL (del_unqueued). Such an entry must stay hashed because its ADD is queued
- * for a later ttvn. But the other nodes remove the client with the new ttvn.
- * The entry is therefore brought back into the BATADV_TT_CLIENT_NEW state and
- * is not counted as part of the local table until its ADD is committed.
+ * DEL (&batadv_tt_local_entry.del_unqueued). Such an entry stays hashed for its
+ * ADD which is queued for a later ttvn. It is brought back into the
+ * %BATADV_TT_CLIENT_NEW state.
  *
  * The caller must hold tt->commit_lock. It is the one which took @change from
  * the queued changes of the new ttvn.
@@ -4810,9 +4792,9 @@ batadv_tt_local_commit_change(struct batadv_priv *bat_priv,
  *  clients
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Iterate over the local TT and physically remove every entry that has been
- * marked as BATADV_TT_CLIENT_PENDING and whose DEL was queued. An entry which
- * still waits for its DEL (del_unqueued) stays in the local table.
+ * Only an entry which is marked as %BATADV_TT_CLIENT_PENDING and whose DEL was
+ * queued is removed. An entry which still waits for its DEL
+ * (&batadv_tt_local_entry.del_unqueued) stays in the local table.
  *
  * The caller must hold tt->commit_lock and has to commit the queued changes
  * right away. The DEL of each removed entry is still queued because no commit
