@@ -19,19 +19,19 @@
 enum batadv_forw_mode {
 	/**
 	 * @BATADV_FORW_BCAST: forward the packet to all nodes via a batman-adv
-	 *  broadcast packet
+	 *                     broadcast packet
 	 */
 	BATADV_FORW_BCAST,
 
 	/**
-	 * @BATADV_FORW_UCASTS: forward the packet to some nodes via one
-	 *  or more batman-adv unicast packets
+	 * @BATADV_FORW_UCASTS: forward the packet to some nodes via one or more
+	 *                      batman-adv unicast packets
 	 */
 	BATADV_FORW_UCASTS,
 
 	/**
-	 * @BATADV_FORW_MCAST: forward the packet to some nodes via a
-	 *  batman-adv multicast packet
+	 * @BATADV_FORW_MCAST: forward the packet to some nodes via a batman-adv
+	 *                     multicast packet
 	 */
 	BATADV_FORW_MCAST,
 

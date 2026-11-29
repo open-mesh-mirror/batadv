@@ -315,8 +315,8 @@ void batadv_neigh_node_release(struct kref *ref)
 /**
  * batadv_orig_router_get() - router to the originator depending on iface
  * @orig_node: the orig node for the router
- * @if_outgoing: the interface where the payload packet has been received or
- *  the OGM should be sent to
+ * @if_outgoing: the interface where the payload packet has been received or the
+ *               OGM should be sent to
  *
  * Return: the neighbor which should be the router for this @orig_node/iface.
  * The returned object has an increased refcounter.
@@ -348,8 +348,8 @@ batadv_orig_router_get(struct batadv_orig_node *orig_node,
  * batadv_orig_to_router() - get next hop neighbor to an orig address
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_addr: the originator MAC address to search the best next hop router for
- * @if_outgoing: the interface where the payload packet has been received or
- *  the OGM should be sent to
+ * @if_outgoing: the interface where the payload packet has been received or the
+ *               OGM should be sent to
  *
  * Return: A neighbor node which is the best router towards the given originator
  * address or %NULL if there is none.
@@ -1213,7 +1213,7 @@ batadv_find_best_neighbor(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
  * @work: work counter of the hash walk, the budget is used up when the routes
- *  of the @orig_node have to be updated
+ *        of the @orig_node have to be updated
  *
  * This function checks if the @orig_node or substructures of it have become
  * obsolete, and purges this information if that's the case.

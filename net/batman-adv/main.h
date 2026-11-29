@@ -149,7 +149,7 @@ enum batadv_uev_action {
 
 	/**
 	 * @BATADV_UEV_DEL: selected gateway was removed and none is selected
-	 * anymore
+	 *                  anymore
 	 */
 	BATADV_UEV_DEL,
 
@@ -160,7 +160,7 @@ enum batadv_uev_action {
 
 	/**
 	 * @BATADV_UEV_LOOPDETECT: loop was detected which cannot be handled by
-	 * bridge loop avoidance
+	 *                         bridge loop avoidance
 	 */
 	BATADV_UEV_LOOPDETECT,
 };

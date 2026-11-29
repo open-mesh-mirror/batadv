@@ -70,22 +70,24 @@ enum batadv_netlink_multicast_groups {
 enum batadv_genl_ops_flags {
 	/**
 	 * @BATADV_FLAG_NEED_MESH: request requires valid mesh interface in
-	 *  attribute %BATADV_ATTR_MESH_IFINDEX and expects a pointer to it to
-	 *  be saved in info->user_ptr[0]
+	 *                         attribute %BATADV_ATTR_MESH_IFINDEX and
+	 *                         expects a pointer to it to be saved in
+	 *                         info->user_ptr[0]
 	 */
 	BATADV_FLAG_NEED_MESH = BIT(0),
 
 	/**
 	 * @BATADV_FLAG_NEED_HARDIF: request requires valid hard interface in
-	 *  attribute %BATADV_ATTR_HARD_IFINDEX and expects a pointer to it to
-	 *  be saved in info->user_ptr[1]
+	 *                           attribute %BATADV_ATTR_HARD_IFINDEX and
+	 *                           expects a pointer to it to be saved in
+	 *                           info->user_ptr[1]
 	 */
 	BATADV_FLAG_NEED_HARDIF = BIT(1),
 
 	/**
-	 * @BATADV_FLAG_NEED_VLAN: request requires valid vlan in
-	 *  attribute %BATADV_ATTR_VLANID and expects a pointer to it to be
-	 *  saved in info->user_ptr[1]
+	 * @BATADV_FLAG_NEED_VLAN: request requires valid vlan in attribute
+	 *                         %BATADV_ATTR_VLANID and expects a pointer to
+	 *                         it to be saved in info->user_ptr[1]
 	 */
 	BATADV_FLAG_NEED_VLAN = BIT(2),
 };

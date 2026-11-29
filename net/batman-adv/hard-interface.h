@@ -23,7 +23,7 @@
 enum batadv_hard_if_state {
 	/**
 	 * @BATADV_IF_TO_BE_REMOVED: interface will be removed from mesh
-	 * interface
+	 *                           interface
 	 */
 	BATADV_IF_TO_BE_REMOVED,
 
@@ -45,14 +45,14 @@ enum batadv_hard_if_bcast {
 	BATADV_HARDIF_BCAST_OK = 0,
 
 	/**
-	 * @BATADV_HARDIF_BCAST_NORECIPIENT: Broadcast not needed, there is no
-	 *  recipient
+	 * @BATADV_HARDIF_BCAST_NORECIPIENT:
+	 *	Broadcast not needed, there is no recipient
 	 */
 	BATADV_HARDIF_BCAST_NORECIPIENT,
 
 	/**
 	 * @BATADV_HARDIF_BCAST_DUPFWD: There is just the neighbor we got it
-	 *  from
+	 *                              from
 	 */
 	BATADV_HARDIF_BCAST_DUPFWD,
 

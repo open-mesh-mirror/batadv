@@ -688,7 +688,7 @@ unsigned short batadv_get_vid(struct sk_buff *skb, size_t header_len)
  * batadv_vlan_ap_isola_get() - return AP isolation status for the given vlan
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier for which the AP isolation attributed as to be
- *  looked up
+ *       looked up
  *
  * Return: %true if AP isolation is on for the VLAN identified by @vid, %false
  * otherwise
@@ -716,7 +716,7 @@ bool batadv_vlan_ap_isola_get(struct batadv_priv *bat_priv, unsigned short vid)
  * @type: subsystem type of event. Stored in uevent's BATTYPE
  * @action: action type of event. Stored in uevent's BATACTION
  * @data: string with additional information to the event (ignored for
- *  %BATADV_UEV_DEL). Stored in uevent's BATDATA
+ *        %BATADV_UEV_DEL). Stored in uevent's BATDATA
  *
  * Return: %0 on success or negative error number in case of failure
  */
