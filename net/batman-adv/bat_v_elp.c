@@ -391,7 +391,7 @@ out:
  * batadv_v_elp_iface_enable() - setup the ELP interface private resources
  * @hard_iface: interface for which the data has to be prepared
  *
- * Return: 0 on success or a -ENOMEM in case of failure.
+ * Return: %0 on success or a %-ENOMEM in case of failure.
  */
 int batadv_v_elp_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -553,7 +553,7 @@ orig_free:
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_RX_SUCCESS if the packet was properly processed or NET_RX_DROP
+ * Return: %NET_RX_SUCCESS if the packet was properly processed or %NET_RX_DROP
  * in case of failure.
  */
 int batadv_v_elp_packet_recv(struct sk_buff *skb,
