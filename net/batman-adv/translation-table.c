@@ -994,7 +994,7 @@ batadv_tt_local_create(struct net_device *mesh_iface, const u8 *addr,
  * @bat_priv: the bat priv with all the mesh interface information
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
- *        any)
+ *  any)
  *
  * Return: the %BATADV_TT_CLIENT_WIFI and %BATADV_TT_CLIENT_ISOLA flags which
  * the local entry of the client has to carry.
@@ -1056,8 +1056,8 @@ batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_local: the local TT entry to refresh
  * @dynamic_flags: the dynamic flags the entry has to carry
- * @announce: whether an ADD event has to be queued even when no announced flag
- *            was modified
+ * @announce: whether an ADD event has to be queued even when no announced
+ *  flag was modified
  * @roamed_back: set to %true when the client returned to its original location
  *
  * A pending removal of the entry is cancelled and its dynamic flags are
@@ -1167,7 +1167,7 @@ batadv_tt_local_refresh_locked(struct batadv_priv *bat_priv,
  * @tt_local: the local TT entry to refresh
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
- *        any)
+ *  any)
  * @roamed_back: set to %true when the client returned to its original location
  *
  * The hash bucket list_lock is only taken when the entry has to be modified or
@@ -1224,7 +1224,7 @@ batadv_tt_local_refresh(struct batadv_priv *bat_priv,
  * @tt_local: the new local TT entry (not yet hashed)
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
- *        any)
+ *  any)
  * @roamed_back: set to %true when the client returned to its original location
  *
  * The initial ADD event is queued and the entry is inserted into the local
@@ -1293,9 +1293,9 @@ static bool batadv_tt_local_insert(struct batadv_priv *bat_priv,
  * @addr: the mac address of the client to add
  * @vid: VLAN identifier
  * @ifindex: index of the interface where the client is connected to (useful to
- *           identify wireless clients)
+ *  identify wireless clients)
  * @mark: the value contained in the skb->mark field of the received packet (if
- *        any)
+ *  any)
  *
  * Return: %true if the client was successfully added, %false otherwise.
  */
@@ -1359,11 +1359,11 @@ out:
  * @orig_node: originator for which the TT data has to be prepared
  * @tt_data: uninitialised pointer to the address of the TVLV buffer
  * @tt_change: uninitialised pointer to the address of the area where the TT
- *             changes can be stored
+ *  changes can be stored
  * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
- *          function reserves the amount of space needed to send the entire
- *          global TT table. In case of success the value is updated with the
- *          real amount of reserved bytes.
+ *  function reserves the amount of space needed to send the entire global TT
+ *  table. In case of success the value is updated with the real amount of
+ *  reserved bytes.
  *
  * Allocate the needed amount of memory for the entire TT TVLV and write its
  * header made up of one tvlv_tt_data object and a series of tvlv_tt_vlan_data
@@ -1460,11 +1460,11 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_data: uninitialised pointer to the address of the TVLV buffer
  * @tt_change: uninitialised pointer to the address of the area where the TT
- *             changes can be stored
+ *  changes can be stored
  * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
- *          function reserves the amount of space needed to send the entire
- *          local TT table. In case of success the value is updated with the
- *          real amount of reserved bytes
+ *  function reserves the amount of space needed to send the entire local TT
+ *  table. In case of success the value is updated with the real amount of
+ *  reserved bytes
  *
  * Allocate the needed amount of memory for the entire TT TVLV and write its
  * header made up by one tvlv_tt_data object and a series of tvlv_tt_vlan_data
@@ -2024,7 +2024,7 @@ u16 batadv_tt_local_remove(struct batadv_priv *bat_priv, const u8 *addr,
  * @bat_priv: the bat priv with all the mesh interface information
  * @head: pointer to the list containing the local tt entries
  * @timeout: parameter deciding whether a given tt local entry is considered
- *           inactive or not
+ *  inactive or not
  *
  * Context: The caller must hold the hash bucket list_lock of @head.
  */
@@ -2072,7 +2072,7 @@ static void batadv_tt_local_purge_list(struct batadv_priv *bat_priv,
  * batadv_tt_local_purge() - purge inactive tt local entries
  * @bat_priv: the bat priv with all the mesh interface information
  * @timeout: parameter deciding whether a given tt local entry is considered
- *           inactive or not
+ *  inactive or not
  */
 static void batadv_tt_local_purge(struct batadv_priv *bat_priv,
 				  int timeout)
@@ -2185,8 +2185,8 @@ static void batadv_tt_changes_list_free(struct batadv_priv *bat_priv)
 
 /**
  * batadv_tt_global_orig_entry_find() - find a TT orig_list_entry
- * @entry: the TT global entry where the orig_list_entry has to be extracted
- *         from
+ * @entry: the TT global entry where the orig_list_entry has to be
+ *  extracted from
  * @orig_node: the originator for which the orig_list_entry has to be found
  *
  * retrieve the orig_tt_list_entry belonging to @orig_node from the
@@ -2224,8 +2224,8 @@ batadv_tt_global_orig_entry_find(const struct batadv_tt_global_entry *entry,
  *  handled by a given originator
  * @entry: the TT global entry to check
  * @orig_node: the originator to search in the list
- * @flags: a pointer to store TT flags for the given @entry received from
- *         @orig_node
+ * @flags: a pointer to store TT flags for the given @entry received
+ *  from @orig_node
  *
  * find out if an orig_node is already in the list of a tt_global_entry.
  *
@@ -2988,7 +2988,7 @@ batadv_tt_global_del_roaming(struct batadv_priv *bat_priv,
  * @addr: the mac address of the client
  * @vid: VLAN identifier
  * @message: a message explaining the reason for deleting the client to print
- *           for debugging purpose
+ *  for debugging purpose
  * @roaming: %true if the deletion has been triggered by a roaming event
  */
 static void batadv_tt_global_del(struct batadv_priv *bat_priv,
@@ -3051,7 +3051,7 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: the originator owning the entries to remove
  * @match_vid: the VLAN identifier to match. If negative all the entries will be
- *             removed
+ *  removed
  * @message: debug message to print as "reason"
  */
 void batadv_tt_global_del_orig(struct batadv_priv *bat_priv,
@@ -3434,7 +3434,7 @@ static u32 batadv_tt_global_crc(struct batadv_priv *bat_priv,
  *  committed sync flags
  * @tt_common: local TT entry to check
  * @flags: a pointer to store the committed %BATADV_TT_SYNC_MASK flags to
- *         (optional). No other flags of the entry are returned
+ *  (optional). No other flags of the entry are returned
  *
  * The flags of an entry can be modified at any time by
  * batadv_tt_local_refresh(). The other nodes only learn about it when the
@@ -3662,7 +3662,7 @@ unlock:
  * @entry_ptr: to be checked local tt entry
  * @data_ptr: not used but definition required to satisfy the callback prototype
  * @flags: a pointer to store the committed %BATADV_TT_SYNC_MASK flags of this
- *         client to. No other flags of the entry are returned
+ *  client to. No other flags of the entry are returned
  *
  * Checks the validity of the given local TT entry. If it is, then the provided
  * @flags pointer is updated.
@@ -3720,7 +3720,7 @@ static bool batadv_tt_global_valid(void *entry_ptr,
  * @tvlv_buff: pointer to the buffer to fill with the TT data
  * @tt_len: expected tvlv tt data buffer length in number of bytes
  * @valid_cb: function to filter tt change entries and to return committed
- *            %BATADV_TT_SYNC_MASK flags of this client
+ *  %BATADV_TT_SYNC_MASK flags of this client
  * @cb_data: data passed to the filter function as argument
  *
  * Fills the tvlv buff with the tt entries from the specified @hash. If
@@ -3890,7 +3890,7 @@ static void batadv_tt_global_update_crc(struct batadv_priv *bat_priv,
  * @tt_vlan: pointer to the first tvlv VLAN object to request
  * @num_vlan: number of tvlv VLAN entries
  * @full_table: ask for the entire translation table if %true, while only for
- *              the last TT diff otherwise
+ *  the last TT diff otherwise
  *
  * Return: %true if the TT Request was sent, %false otherwise
  */

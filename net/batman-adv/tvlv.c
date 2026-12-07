@@ -275,7 +275,7 @@ void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
  *  requested packet size
  * @ogm_buff: ogm packet buffer
  * @additional_packet_len: requested additional packet size on top of minimum
- *                         size
+ *  size
  *
  * Return: %true if the packet buffer could be changed to the requested size,
  * %false otherwise.
@@ -455,9 +455,9 @@ static int batadv_tvlv_call_handler(struct batadv_priv *bat_priv,
 /**
  * batadv_tvlv_hdr_next() - move a tvlv buffer cursor to the next container
  * @tvlv_value: cursor into the tvlv buffer, advanced past the returned
- *              container's content on success
+ *  container's content on success
  * @tvlv_value_len: remaining length of the tvlv buffer, reduced by the returned
- *                  container's size on success
+ *  container's size on success
  *
  * Parses a single container header at the current cursor position and, if a
  * complete container is available, advances the cursor and remaining length
@@ -633,14 +633,14 @@ void batadv_tvlv_ogm_receive(struct batadv_priv *bat_priv,
  *  payload
  * @bat_priv: the bat priv with all the mesh interface information
  * @optr: ogm tvlv handler callback function. This function receives the orig
- *        node, flags and the tvlv content as argument to process.
+ *  node, flags and the tvlv content as argument to process.
  * @uptr: unicast tvlv handler callback function. This function receives the
- *        source & destination of the unicast packet as well as the tvlv content
- *        to process.
+ *  source & destination of the unicast packet as well as the tvlv content
+ *  to process.
  * @mptr: multicast packet tvlv handler callback function. This function
- *        receives the full skb to process, with the skb network header pointing
- *        to the current tvlv and the skb transport header pointing to the first
- *        byte after the current tvlv.
+ *  receives the full skb to process, with the skb network header pointing
+ *  to the current tvlv and the skb transport header pointing to the first
+ *  byte after the current tvlv.
  * @type: tvlv handler type to be registered
  * @version: tvlv handler version to be registered
  * @flags: flags to enable or disable TVLV API behavior

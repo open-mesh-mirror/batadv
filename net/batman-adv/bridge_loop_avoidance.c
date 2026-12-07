@@ -984,8 +984,8 @@ static bool batadv_handle_request(struct batadv_priv *bat_priv,
 /**
  * batadv_bla_unclaim() - delete a claim and announce it when it is our own
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: the primary hard interface of this batman mesh interface, may be
- *              %NULL to suppress the UNCLAIM frame
+ * @primary_if: the primary hard interface of this batman mesh interface, may
+ *  be %NULL to suppress the UNCLAIM frame
  * @backbone_addr: originator address of the backbone of the claim
  * @claim: the claim to be removed
  */
@@ -1805,7 +1805,7 @@ out:
  * batadv_bla_check_ucast_duplist() - Check if a frame is in the broadcast dup.
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: contains the multicast packet to be checked, decapsulated from a
- *       unicast_packet
+ *  unicast_packet
  *
  * Check if it is on our broadcast list. Another gateway might have sent the
  * same packet because it is connected to the same backbone, so we have to

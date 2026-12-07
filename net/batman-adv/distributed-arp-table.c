@@ -216,9 +216,9 @@ static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
  * __batadv_dat_purge() - delete entries from the DAT local storage
  * @bat_priv: the bat priv with all the mesh interface information
  * @to_purge: function in charge to decide whether an entry has to be purged or
- *            not. This function takes the dat_entry as argument and has to
- *            returns a boolean value: %true is the entry has to be deleted,
- *            %false otherwise. %NULL deletes all entries
+ *	      not. This function takes the dat_entry as argument and has to
+ *	      returns a boolean value: %true is the entry has to be deleted,
+ *	      %false otherwise. %NULL deletes all entries
  *
  * Loops over each entry in the DAT local storage and deletes it if and only if
  * the @to_purge function passed as argument returns %true.
@@ -1157,7 +1157,7 @@ out:
  * batadv_dat_get_vid() - extract the VLAN identifier from skb if any
  * @skb: the buffer containing the packet to extract the VID from
  * @hdr_size: the size of the batman-adv header encapsulating the packet,
- *            increased by %VLAN_HLEN if the packet is vlan tagged
+ *  increased by %VLAN_HLEN if the packet is vlan tagged
  *
  * The caller must ensure that at least @hdr_size + %ETH_HLEN bytes are
  * accessible after skb->data.
