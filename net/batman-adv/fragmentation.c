@@ -258,7 +258,7 @@ err:
  * Expand the first skb in the chain and copy the content of the remaining
  * skb's into the expanded one. After doing so, clear the chain.
  *
- * Return: the merged skb or %NULL on error.
+ * Return: the merged skb or NULL on error.
  */
 static struct sk_buff * __must_check
 batadv_frag_merge_packets(struct hlist_head *chain)
@@ -315,7 +315,7 @@ free:
  * batadv_skb_is_frag() - check if newly merged skb contains unicast fragment
  * @skb: newly merged skb
  *
- * Return: true if the newly merged skb is of type %BATADV_UNICAST_FRAG, false
+ * Return: true if the newly merged skb is of type BATADV_UNICAST_FRAG, false
  *  otherwise
  */
 static bool batadv_skb_is_frag(struct sk_buff *skb)
@@ -346,7 +346,7 @@ static bool batadv_skb_is_frag(struct sk_buff *skb)
  *
  * There are three possible outcomes: 1) Packet is merged: Return true and
  * set *skb to merged packet; 2) Packet is buffered: Return true and set *skb
- * to %NULL; 3) Error: Return false and free skb.
+ * to NULL; 3) Error: Return false and free skb.
  *
  * Return: true when the packet is merged or buffered, false when skb is not
  * used.
@@ -397,7 +397,7 @@ out_err:
  * will exceed the MTU towards the next-hop.
  *
  * Return: the next-hop neighbor (with increased refcounter) when the fragment
- * has to be forwarded without merging it, %NULL otherwise
+ * has to be forwarded without merging it, NULL otherwise
  */
 struct batadv_neigh_node *
 batadv_frag_fwd_neigh_get(const struct sk_buff *skb,
@@ -431,7 +431,7 @@ batadv_frag_fwd_neigh_get(const struct sk_buff *skb,
  *
  * The skb is always consumed by this function.
  *
- * Return: %NET_RX_SUCCESS when the fragment was forwarded and %NET_RX_DROP when
+ * Return: NET_RX_SUCCESS when the fragment was forwarded and NET_RX_DROP when
  * it was dropped
  */
 int batadv_frag_skb_fwd(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -474,7 +474,7 @@ free_skb:
  * of payload and the old one with the rest. The new skb contains data from the
  * tail of the old skb.
  *
- * Return: the new fragment, %NULL on error.
+ * Return: the new fragment, NULL on error.
  */
 static struct sk_buff * __must_check
 batadv_frag_create(struct net_device *net_dev, struct sk_buff *skb,

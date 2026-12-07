@@ -218,7 +218,7 @@ enum batadv_uev_type {
  * batadv_print_vid() - return printable version of vid information
  * @vid: the VLAN identifier
  *
- * Return: %-1 when no VLAN is used, VLAN id otherwise
+ * Return: -1 when no VLAN is used, VLAN id otherwise
  */
 static inline int batadv_print_vid(unsigned short vid)
 {
@@ -273,10 +273,10 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
 }
 
 /**
- * batadv_atomic_dec_not_zero() - Decrease unless the number is %0
+ * batadv_atomic_dec_not_zero() - Decrease unless the number is 0
  * @v: pointer of type atomic_t
  *
- * Return: non-zero if v was not %0, and zero otherwise.
+ * Return: non-zero if v was not 0, and zero otherwise.
  */
 #define batadv_atomic_dec_not_zero(v)	atomic_add_unless((v), -1, 0)
 

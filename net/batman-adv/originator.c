@@ -55,7 +55,7 @@ static struct lock_class_key batadv_orig_hash_lock_class_key;
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: mac address of the originator
  *
- * Return: orig_node, %NULL on errors.
+ * Return: orig_node, NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *
@@ -112,7 +112,7 @@ bool batadv_compare_orig(const struct hlist_node *node, const void *data2)
  * @orig_node: the originator serving the VLAN
  * @vid: the VLAN identifier
  *
- * Return: the vlan object identified by vid and belonging to orig_node or %NULL
+ * Return: the vlan object identified by vid and belonging to orig_node or NULL
  * if it does not exist.
  * The returned object has an increased refcounter.
  */
@@ -169,7 +169,7 @@ static bool batadv_vlan_id_valid(unsigned short vid)
  * @orig_node: the originator serving the VLAN
  * @vid: the VLAN identifier
  *
- * Return: %NULL in case of failure or the vlan object identified by vid and
+ * Return: NULL in case of failure or the vlan object identified by vid and
  * belonging to orig_node otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
@@ -224,7 +224,7 @@ void batadv_orig_node_vlan_release(struct kref *ref)
  * batadv_originator_init() - Initialize all originator structures
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 int batadv_originator_init(struct batadv_priv *bat_priv)
 {
@@ -352,7 +352,7 @@ batadv_orig_router_get(struct batadv_orig_node *orig_node,
  *  the OGM should be sent to
  *
  * Return: A neighbor node which is the best router towards the given originator
- * address or %NULL if there is none.
+ * address or NULL if there is none.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -377,7 +377,7 @@ batadv_orig_to_router(struct batadv_priv *bat_priv, const u8 *orig_addr,
  * @orig_node: the orig node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: the requested orig_ifinfo or %NULL if not found.
+ * Return: the requested orig_ifinfo or NULL if not found.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_ifinfo *
@@ -409,8 +409,8 @@ batadv_orig_ifinfo_get(struct batadv_orig_node *orig_node,
  * @orig_node: the orig node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: %NULL in case of failure or the orig_ifinfo object for the
- * if_outgoing interface otherwise. The object is created and added to the list
+ * Return: NULL in case of failure or the orig_ifinfo object for the if_outgoing
+ * interface otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
  */
@@ -454,7 +454,7 @@ out:
  * @neigh: the neigh node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: the requested neigh_ifinfo or %NULL if not found.
+ * Return: the requested neigh_ifinfo or NULL if not found.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_ifinfo *
@@ -486,7 +486,7 @@ batadv_neigh_ifinfo_get(struct batadv_neigh_node *neigh,
  * @neigh: the neigh node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: %NULL in case of failure or the neigh_ifinfo object for the
+ * Return: NULL in case of failure or the neigh_ifinfo object for the
  * if_outgoing interface otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
@@ -532,7 +532,7 @@ out:
  * Looks for and possibly returns a neighbour belonging to this originator list
  * which is connected through the provided hard interface.
  *
- * Return: neighbor when found. Otherwise %NULL.
+ * Return: neighbor when found. Otherwise NULL.
  * The returned object has an increased refcounter.
  */
 static struct batadv_neigh_node * __must_check
@@ -568,7 +568,7 @@ batadv_neigh_node_get(const struct batadv_orig_node *orig_node,
  * @neigh_addr: the interface address of the neighbour to retrieve
  * @orig_node: originator object representing the neighbour
  *
- * Return: the hardif neighbour node if found or created or %NULL otherwise.
+ * Return: the hardif neighbour node if found or created or NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_hardif_neigh_node * __must_check
@@ -616,7 +616,7 @@ out:
  * @neigh_addr: the interface address of the neighbour to retrieve
  * @orig_node: originator object representing the neighbour
  *
- * Return: the hardif neighbour node if found or created or %NULL otherwise.
+ * Return: the hardif neighbour node if found or created or NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_hardif_neigh_node * __must_check
@@ -641,7 +641,7 @@ batadv_hardif_neigh_get_or_create(struct batadv_hard_iface *hard_iface,
  *
  * Looks for and possibly returns a neighbour belonging to this hard interface.
  *
- * Return: neighbor when found. Otherwise %NULL.
+ * Return: neighbor when found. Otherwise NULL.
  * The returned object has an increased refcounter.
  */
 struct batadv_hardif_neigh_node *
@@ -676,7 +676,7 @@ batadv_hardif_neigh_get(const struct batadv_hard_iface *hard_iface,
  *
  * Allocates a new neigh_node object and initialises all the generic fields.
  *
- * Return: the neighbour node if found or created or %NULL otherwise.
+ * Return: the neighbour node if found or created or NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_neigh_node * __must_check
@@ -738,7 +738,7 @@ out:
  * @hard_iface: the interface where the neighbour is connected to
  * @neigh_addr: the mac address of the neighbour interface
  *
- * Return: the neighbour node if found or created or %NULL otherwise.
+ * Return: the neighbour node if found or created or NULL otherwise.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -953,7 +953,7 @@ void batadv_originator_free(struct batadv_priv *bat_priv)
  * Creates a new originator object and initialises all the generic fields.
  * The new object is not added to the originator list.
  *
- * Return: the newly created object or %NULL on failure.
+ * Return: the newly created object or NULL on failure.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *batadv_orig_node_new(struct batadv_priv *bat_priv,
@@ -1178,7 +1178,7 @@ batadv_purge_orig_neighbors(struct batadv_priv *bat_priv,
  * @orig_node: orig node which is to be checked
  * @if_outgoing: the interface for which the metric should be compared
  *
- * Return: the current best neighbor, with refcount increased, or %NULL if there
+ * Return: the current best neighbor, with refcount increased, or NULL if there
  * is none.
  */
 static struct batadv_neigh_node * __must_check

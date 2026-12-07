@@ -235,7 +235,7 @@ static void batadv_claim_put(struct batadv_bla_claim *claim)
  * @bat_priv: the bat priv with all the mesh interface information
  * @key: key of the searched claim
  *
- * Return: claim if found or %NULL otherwise.
+ * Return: claim if found or NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_bla_claim * __must_check
@@ -276,7 +276,7 @@ batadv_claim_hash_find(struct batadv_priv *bat_priv,
  * @addr: the address of the originator
  * @vid: the VLAN ID
  *
- * Return: backbone gateway if found or %NULL otherwise.
+ * Return: backbone gateway if found or NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_bla_backbone_gw * __must_check
@@ -528,7 +528,7 @@ static void batadv_bla_loopdetect_report(struct work_struct *work)
  * @vid: the VLAN ID
  * @own_backbone: set if the requested backbone is local
  *
- * Return: the (possibly created) backbone gateway or %NULL on error.
+ * Return: the (possibly created) backbone gateway or NULL on error.
  * The returned object has an increased refcounter.
  */
 static struct batadv_bla_backbone_gw * __must_check
@@ -984,7 +984,7 @@ static bool batadv_handle_request(struct batadv_priv *bat_priv,
  * batadv_bla_unclaim() - delete a claim and announce it when it is our own
  * @bat_priv: the bat priv with all the mesh interface information
  * @primary_if: the primary hard interface of this batman mesh interface, may
- *  be %NULL to suppress the UNCLAIM frame
+ *  be NULL to suppress the UNCLAIM frame
  * @backbone_addr: originator address of the backbone of the claim
  * @claim: the claim to be removed
  */
@@ -1095,9 +1095,9 @@ static bool batadv_handle_claim(struct batadv_priv *bat_priv,
  * if it is in the same mesh.
  *
  * Return:
- * * %2 - if it is a claim packet and on the same group
- * * %1 - if is a claim packet from another group
- * * %0 - if it is not a claim packet
+ * * 2 - if it is a claim packet and on the same group
+ * * 1 - if is a claim packet from another group
+ * * 0 - if it is not a claim packet
  */
 static int batadv_check_claim_group(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
@@ -1385,7 +1385,7 @@ purge_now:
 /**
  * batadv_bla_purge_claims() - Remove claims after a timeout or immediately
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: the selected primary interface, may be %NULL if now is set
+ * @primary_if: the selected primary interface, may be NULL if now is set
  * @now: whether the whole hash shall be wiped now
  *
  * Check when we heard last time from our own claims, and remove them in case of
@@ -1452,7 +1452,7 @@ skip:
  *  originator address changes
  * @bat_priv: the bat priv with all the mesh interface information
  * @primary_if: the new selected primary_if
- * @oldif: the old primary interface, may be %NULL
+ * @oldif: the old primary interface, may be NULL
  *
  * The own backbone gateways are hashed by the originator address. They can't
  * be kept when another interface becomes the primary interface. All claims and
@@ -1639,7 +1639,7 @@ static struct lock_class_key batadv_backbone_hash_lock_class_key;
  * batadv_bla_init() - initialize all bla structures
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: %0 on success, < %0 on error.
+ * Return: 0 on success, < 0 on error.
  */
 int batadv_bla_init(struct batadv_priv *bat_priv)
 {
@@ -1709,7 +1709,7 @@ int batadv_bla_init(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: contains the multicast packet to be checked
  * @payload_offset: offset in the skb, marking the start of the data to be CRC'ed
- * @orig: originator mac address, %NULL if unknown
+ * @orig: originator mac address, NULL if unknown
  *
  * Check if it is on our broadcast list. Another gateway might have sent the
  * same packet because it is connected to the same backbone, so we have to
@@ -2253,7 +2253,7 @@ out:
  * @primary_if: primary interface
  * @claim: entry to dump
  *
- * Return: %0 or error code.
+ * Return: 0 or error code.
  */
 static int
 batadv_bla_claim_dump_entry(struct sk_buff *msg, u32 portid,
@@ -2322,7 +2322,7 @@ out:
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: %0 or error code.
+ * Return: 0 or error code.
  */
 static int
 batadv_bla_claim_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -2416,7 +2416,7 @@ out:
  * @primary_if: primary interface
  * @backbone_gw: entry to dump
  *
- * Return: %0 or error code.
+ * Return: 0 or error code.
  */
 static int
 batadv_bla_backbone_dump_entry(struct sk_buff *msg, u32 portid,
@@ -2485,7 +2485,7 @@ out:
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: %0 or error code.
+ * Return: 0 or error code.
  */
 static int
 batadv_bla_backbone_dump_bucket(struct sk_buff *msg, u32 portid,

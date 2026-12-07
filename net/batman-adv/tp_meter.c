@@ -263,7 +263,7 @@ static void batadv_tp_batctl_error_notify(enum batadv_tp_meter_reason reason,
  * @bat_priv: the bat priv with all the mesh interface information
  * @dst: the other endpoint MAC address to look for
  *
- * Return: matching tp_vars or %NULL when no tp_vars with @dst was found.
+ * Return: matching tp_vars or NULL when no tp_vars with @dst was found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_sender * __must_check
@@ -327,7 +327,7 @@ static bool batadv_tp_list_active(struct batadv_priv *bat_priv, const u8 *dst)
  * @dst: the other endpoint MAC address to look for
  * @session: session identifier
  *
- * Return: matching tp_vars or %NULL when no tp_vars was found.
+ * Return: matching tp_vars or NULL when no tp_vars was found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_sender * __must_check
@@ -617,8 +617,8 @@ static void batadv_tp_fill_prerandom(struct batadv_tp_sender *tp_vars,
  *
  * Create and send a single TP Meter message.
  *
- * Return: %0 on success, %BATADV_TP_REASON_MEMORY_ERROR if the packet couldn't
- * be allocated, %BATADV_TP_REASON_CANT_SEND if the packet could not be
+ * Return: 0 on success, BATADV_TP_REASON_MEMORY_ERROR if the packet couldn't
+ * be allocated, BATADV_TP_REASON_CANT_SEND if the packet could not be
  * transmitted
  */
 static int batadv_tp_send_msg(struct batadv_tp_sender *tp_vars, const u8 *src,
@@ -892,10 +892,10 @@ static bool batadv_tp_avail(struct batadv_tp_sender *tp_vars,
  * @tp_vars: the private data of the current TP meter session
  * @plen: size of the payload of a single message
  *
- * Return: %0 if the condition evaluated to false after the timeout elapsed,
- *  %1 if the condition evaluated to true after the timeout elapsed, the
+ * Return: 0 if the condition evaluated to false after the timeout elapsed,
+ *  1 if the condition evaluated to true after the timeout elapsed, the
  *  remaining jiffies (at least 1) if the condition evaluated to true before
- *  the timeout elapsed, or %-ERESTARTSYS if it was interrupted by a signal.
+ *  the timeout elapsed, or -ERESTARTSYS if it was interrupted by a signal.
  */
 static int batadv_tp_wait_available(struct batadv_tp_sender *tp_vars, size_t plen)
 {
@@ -912,7 +912,7 @@ static int batadv_tp_wait_available(struct batadv_tp_sender *tp_vars, size_t ple
  * batadv_tp_send() - main sending thread of a tp meter session
  * @arg: address of the related tp_vars
  *
- * Return: %0
+ * Return: 0
  */
 static int batadv_tp_send(void *arg)
 {
@@ -1209,7 +1209,7 @@ out_put_orig_node:
  * @dst: the other endpoint MAC address to look for
  * @session: session identifier
  *
- * Return: matching tp_vars or %NULL when no tp_vars was found.
+ * Return: matching tp_vars or NULL when no tp_vars was found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_receiver * __must_check
@@ -1347,7 +1347,7 @@ static void batadv_tp_receiver_shutdown(struct timer_list *t)
  * @session: session identifier
  * @socket_index: local ICMP socket identifier
  *
- * Return: %0 on success, a positive integer representing the reason of the
+ * Return: 0 on success, a positive integer representing the reason of the
  * failure otherwise
  */
 static int batadv_tp_send_ack(struct batadv_priv *bat_priv, const u8 *dst,
@@ -1571,7 +1571,7 @@ static void batadv_tp_ack_unordered(struct batadv_tp_receiver *tp_vars)
  * @bat_priv: the bat priv with all the mesh interface information
  * @icmp: received icmp tp msg
  *
- * Return: corresponding tp_vars or %NULL on errors.
+ * Return: corresponding tp_vars or NULL on errors.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_receiver * __must_check

@@ -38,7 +38,7 @@
 /**
  * typedef batadv_dat_addr_t - type used for all DHT addresses
  *
- * If it is changed, %BATADV_DAT_ADDR_MAX is changed as well.
+ * If it is changed, BATADV_DAT_ADDR_MAX is changed as well.
  *
  * *Please be careful: batadv_dat_addr_t must be UNSIGNED*
  */
@@ -577,7 +577,7 @@ enum batadv_orig_capabilities {
 
 	/**
 	 * @BATADV_ORIG_CAPA_HAS_MCAST: orig node has some multicast capability
-	 *  (= orig node announces a tvlv of type %BATADV_TVLV_MCAST)
+	 *  (= orig node announces a tvlv of type BATADV_TVLV_MCAST)
 	 */
 	BATADV_ORIG_CAPA_HAS_MCAST,
 };
@@ -1331,7 +1331,7 @@ struct batadv_priv_mcast {
 
 	/**
 	 * @num_no_mc_ptype_capa: counter for number of nodes without the
-	 *  %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag
+	 *  BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag
 	 */
 	atomic_t num_no_mc_ptype_capa;
 
@@ -1448,7 +1448,7 @@ struct batadv_tp_sender {
 	unsigned long start_time;
 
 	/**
-	 * @send_result: %0 when sending is ongoing and otherwise
+	 * @send_result: 0 when sending is ongoing and otherwise
 	 * &enum batadv_tp_meter_reason
 	 */
 	atomic_t send_result;
@@ -1496,9 +1496,7 @@ struct batadv_tp_receiver {
 	 */
 	struct batadv_tp_vars_common common;
 
-	/**
-	 * @receiving: receiving binary semaphore: %1 if receiving, %0 is not
-	 */
+	/** @receiving: receiving binary semaphore: 1 if receiving, 0 is not */
 	atomic_t receiving;
 
 	/** @last_recv: last in-order received packet */
@@ -1943,14 +1941,14 @@ struct batadv_tt_local_entry {
 	unsigned long last_seen;
 
 	/**
-	 * @del_unqueued: the DEL of this %BATADV_TT_CLIENT_PENDING entry could
+	 * @del_unqueued: the DEL of this BATADV_TT_CLIENT_PENDING entry could
 	 *  not be queued and must be queued by the next purge. Protected by
 	 *  common.flags_lock
 	 */
 	bool del_unqueued;
 
 	/**
-	 * @committed_flags: %BATADV_TT_SYNC_MASK flags of the last committed
+	 * @committed_flags: BATADV_TT_SYNC_MASK flags of the last committed
 	 *  ADD. The other nodes know the client with these flags. Protected by
 	 *  common.flags_lock
 	 */
@@ -2048,7 +2046,7 @@ struct batadv_tt_roam_node {
 
 	/**
 	 * @counter: number of allowed roaming events per client within
-	 * %BATADV_ROAMING_MAX_TIME after @first_time
+	 * BATADV_ROAMING_MAX_TIME after @first_time
 	 */
 	atomic_t counter;
 
@@ -2104,7 +2102,7 @@ struct batadv_forw_packet {
 
 	/**
 	 * @num_packets: counter for aggregated OGMv1 packets. Set to
-	 *  %BATADV_MAX_AGGREGATION_PACKETS (independent of the real number of
+	 *  BATADV_MAX_AGGREGATION_PACKETS (independent of the real number of
 	 *  aggregated packets) by the send worker to prevent further
 	 *  aggregation while the packet is emitted. It must therefore not be
 	 *  used to iterate over the aggregated packets
@@ -2121,8 +2119,8 @@ struct batadv_forw_packet {
 	struct batadv_hard_iface *if_incoming;
 
 	/**
-	 * @if_outgoing: interface where the packet should be sent to, or %NULL
-	 *  if unspecified
+	 * @if_outgoing: interface where the packet should be sent to, or NULL if
+	 *  unspecified
 	 */
 	struct batadv_hard_iface *if_outgoing;
 
@@ -2313,14 +2311,14 @@ struct batadv_dat_candidate {
 	 * @type: the type of the selected candidate. It can one of the
 	 * following:
 	 *
-	 * * %BATADV_DAT_CANDIDATE_NOT_FOUND
-	 * * %BATADV_DAT_CANDIDATE_ORIG
+	 * * BATADV_DAT_CANDIDATE_NOT_FOUND
+	 * * BATADV_DAT_CANDIDATE_ORIG
 	 */
 	int type;
 
 	/**
-	 * @orig_node: if type is %BATADV_DAT_CANDIDATE_ORIG this field points
-	 * to the corresponding originator node structure
+	 * @orig_node: if type is BATADV_DAT_CANDIDATE_ORIG this field points to
+	 * the corresponding originator node structure
 	 */
 	struct batadv_orig_node *orig_node;
 };

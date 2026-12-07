@@ -50,7 +50,7 @@
  *
  * Return: the orig_node corresponding to the specified address. If such an
  * object does not exist, it is allocated here. In case of allocation failure
- * returns %NULL.
+ * returns NULL.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *batadv_v_ogm_orig_get(struct batadv_priv *bat_priv,
@@ -416,7 +416,7 @@ void batadv_v_ogm_aggr_work(struct work_struct *work)
  *
  * Takes care of scheduling its own OGM sending routine for this interface.
  *
- * Return: %0 on success or a negative error code otherwise
+ * Return: 0 on success or a negative error code otherwise
  */
 int batadv_v_ogm_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -618,9 +618,9 @@ out:
  * @if_outgoing: the interface for which the packet should be considered
  *
  * Return:
- * * %1 - if the OGM is new
- * * %0 - if it is not new but valid
- * * <%0 - on error (e.g. old OGM)
+ * * 1 - if the OGM is new
+ * * 0 - if it is not new but valid
+ * * <0 - on error (e.g. old OGM)
  */
 static int batadv_v_ogm_metric_update(struct batadv_priv *bat_priv,
 				      const struct batadv_ogm2_packet *ogm2,
@@ -971,8 +971,8 @@ out:
  * @skb: the received OGM
  * @if_incoming: the interface where this OGM has been received
  *
- * Return: %NET_RX_SUCCESS and consume the skb on success or returns
- * %NET_RX_DROP (freeing the skb) on failure
+ * Return: NET_RX_SUCCESS and consume the skb on success or returns NET_RX_DROP
+ * (freeing the skb) on failure
  */
 int batadv_v_ogm_packet_recv(struct sk_buff *skb,
 			     struct batadv_hard_iface *if_incoming)
@@ -1030,7 +1030,7 @@ free_skb:
  * batadv_v_ogm_init() - initialise the OGM2 engine
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: %0 on success or a negative error code in case of failure
+ * Return: 0 on success or a negative error code in case of failure
  */
 int batadv_v_ogm_init(struct batadv_priv *bat_priv)
 {

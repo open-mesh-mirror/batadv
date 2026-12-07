@@ -218,7 +218,7 @@ static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
  * @to_purge: function in charge to decide whether an entry has to be purged or
  *	      not. This function takes the dat_entry as argument and has to
  *	      returns a boolean value: true is the entry has to be deleted,
- *	      false otherwise. %NULL deletes all entries
+ *	      false otherwise. NULL deletes all entries
  *
  * Loops over each entry in the DAT local storage and deletes it if and only if
  * the to_purge function passed as argument returns true.
@@ -398,7 +398,7 @@ static u32 batadv_hash_dat(const void *data, u32 size)
  * @ip: search key
  * @vid: VLAN identifier
  *
- * Return: the dat_entry if found, %NULL otherwise.
+ * Return: the dat_entry if found, NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_dat_entry * __must_check
@@ -707,7 +707,7 @@ static void batadv_choose_next_candidate(struct batadv_priv *bat_priv,
  * closest values (from the LEFT, with wrap around if needed) then the hash
  * value of the key. ip_dst is the key.
  *
- * Return: the candidate array of size %BATADV_DAT_CANDIDATES_NUM or %NULL on
+ * Return: the candidate array of size BATADV_DAT_CANDIDATES_NUM or NULL on
  * error. The selected orig_nodes have an increased refcounter.
  */
 static struct batadv_dat_candidate * __must_check
@@ -893,7 +893,7 @@ static void batadv_dat_hash_free(struct batadv_priv *bat_priv)
  * batadv_dat_init() - initialise the DAT internals
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: %0 in case of success, a negative error code otherwise
+ * Return: 0 in case of success, a negative error code otherwise
  */
 int batadv_dat_init(struct batadv_priv *bat_priv)
 {
@@ -937,7 +937,7 @@ void batadv_dat_free(struct batadv_priv *bat_priv)
  * @cb: Control block containing additional options
  * @dat_entry: entry to dump
  *
- * Return: %0 or error code.
+ * Return: 0 or error code.
  */
 static int
 batadv_dat_cache_dump_entry(struct sk_buff *msg, u32 portid,
@@ -986,7 +986,7 @@ batadv_dat_cache_dump_entry(struct sk_buff *msg, u32 portid,
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: %0 or error code.
+ * Return: 0 or error code.
  */
 static int
 batadv_dat_cache_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -1083,7 +1083,7 @@ out:
  * or eth_hdr()) before this call must be considered invalid afterwards and has
  * to be reacquired.
  *
- * Return: the ARP type if the skb contains a valid ARP packet, %0 otherwise.
+ * Return: the ARP type if the skb contains a valid ARP packet, 0 otherwise.
  */
 static u16 batadv_arp_get_type(struct batadv_priv *bat_priv,
 			       struct sk_buff *skb, int hdr_size)
@@ -1157,9 +1157,9 @@ out:
  * batadv_dat_get_vid() - extract the VLAN identifier from skb if any
  * @skb: the buffer containing the packet to extract the VID from
  * @hdr_size: the size of the batman-adv header encapsulating the packet,
- *  increased by %VLAN_HLEN if the packet is vlan tagged
+ *  increased by VLAN_HLEN if the packet is vlan tagged
  *
- * The caller must ensure that at least @hdr_size + %ETH_HLEN bytes are
+ * The caller must ensure that at least @hdr_size + ETH_HLEN bytes are
  * accessible after skb->data.
  *
  * Warning: This function calls batadv_get_vid() and may therefore reallocate
@@ -1168,8 +1168,8 @@ out:
  * afterwards and has to be reacquired.
  *
  * Return: If the packet embedded in the skb is vlan tagged this function
- * returns the VID with the %BATADV_VLAN_HAS_TAG flag. Otherwise
- * %BATADV_NO_FLAGS is returned.
+ * returns the VID with the BATADV_VLAN_HAS_TAG flag. Otherwise BATADV_NO_FLAGS
+ * is returned.
  */
 static unsigned short batadv_dat_get_vid(struct sk_buff *skb, int *hdr_size)
 {
@@ -1200,7 +1200,7 @@ static unsigned short batadv_dat_get_vid(struct sk_buff *skb, int *hdr_size)
  * Creates an ARP Reply from the given values, optionally encapsulated in a
  * VLAN header.
  *
- * Return: An skb containing an ARP Reply or %NULL on error.
+ * Return: An skb containing an ARP Reply or NULL on error.
  */
 static struct sk_buff * __must_check
 batadv_dat_arp_create_reply(struct batadv_priv *bat_priv, __be32 ip_src,
@@ -1622,7 +1622,7 @@ batadv_dat_check_dhcp_ipudp(struct sk_buff *skb, __be32 *ip_src)
  * Caller needs to ensure that the skb network header is set correctly.
  *
  * Return: If skb is a valid DHCP packet, then returns its op code
- * (e.g. BOOTREPLY vs. BOOTREQUEST). Otherwise returns %-EINVAL.
+ * (e.g. BOOTREPLY vs. BOOTREQUEST). Otherwise returns -EINVAL.
  */
 static int
 batadv_dat_check_dhcp(struct sk_buff *skb, __be16 proto, __be32 *ip_src)
@@ -1667,7 +1667,7 @@ batadv_dat_check_dhcp(struct sk_buff *skb, __be16 proto, __be32 *ip_src)
  * Caller needs to ensure that the given skb is a valid DHCP packet and
  * that the skb transport header is set correctly.
  *
- * Return: The found DHCP message type value, if found. %-EINVAL otherwise.
+ * Return: The found DHCP message type value, if found. -EINVAL otherwise.
  */
 static int batadv_dat_get_dhcp_message_type(struct sk_buff *skb)
 {

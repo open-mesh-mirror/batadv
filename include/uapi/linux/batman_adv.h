@@ -84,7 +84,7 @@ enum batadv_tt_client_flags {
  * Those attributes are used to determine the public multicast flags this
  * originator is going to announce via the multicast TVLV.
  *
- * For netlink, if @BATADV_MCAST_FLAGS_BRIDGED is unset then all querier
+ * For netlink, if BATADV_MCAST_FLAGS_BRIDGED is unset then all querier
  * related flags are undefined.
  */
 enum batadv_mcast_flags_priv {
@@ -401,14 +401,14 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_GW_BANDWIDTH_DOWN: defines the download bandwidth which
-	 *  is propagated by this node if @BATADV_ATTR_GW_MODE was set
+	 *  is propagated by this node if %BATADV_ATTR_GW_MODE was set
 	 *  to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_DOWN,
 
 	/**
 	 * @BATADV_ATTR_GW_BANDWIDTH_UP: defines the upload bandwidth which
-	 *  is propagated by this node if @BATADV_ATTR_GW_MODE was set
+	 *  is propagated by this node if %BATADV_ATTR_GW_MODE was set
 	 *  to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_UP,
@@ -468,8 +468,8 @@ enum batadv_nl_attrs {
 	/**
 	 * @BATADV_ATTR_THROUGHPUT_OVERRIDE: defines the throughput value to be
 	 *  used by B.A.T.M.A.N. V when estimating the link throughput using
-	 *  this interface. If the value is set to %0 then batman-adv will try
-	 *  to estimate the throughput by itself.
+	 *  this interface. If the value is set to 0 then batman-adv will try to
+	 *  estimate the throughput by itself.
 	 */
 	BATADV_ATTR_THROUGHPUT_OVERRIDE,
 

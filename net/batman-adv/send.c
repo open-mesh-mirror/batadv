@@ -51,7 +51,7 @@ static void batadv_send_outstanding_bcast_packet(struct work_struct *work);
  *
  * Regardless of the return value, the skb is consumed.
  *
- * Return: %NET_XMIT_DROP or a negative errno code on a failure. A success does
+ * Return: NET_XMIT_DROP or a negative errno code on a failure. A success does
  * not guarantee the frame will be transmitted as it may be dropped due
  * to congestion or traffic shaping.
  */
@@ -109,7 +109,7 @@ send_skb_err:
  *
  * The skb is always consumed by this function.
  *
- * Return: %NET_XMIT_DROP or a negative errno code on a failure. A success does
+ * Return: NET_XMIT_DROP or a negative errno code on a failure. A success does
  * not guarantee the frame will be transmitted as it may be dropped due
  * to congestion or traffic shaping.
  */
@@ -128,7 +128,7 @@ int batadv_send_broadcast_skb(struct sk_buff *skb,
  *
  * The skb is always consumed by this function.
  *
- * Return: %NET_XMIT_DROP or a negative errno code on a failure. A success does
+ * Return: NET_XMIT_DROP or a negative errno code on a failure. A success does
  * not guarantee the frame will be transmitted as it may be dropped due
  * to congestion or traffic shaping.
  */
@@ -158,11 +158,11 @@ int batadv_send_unicast_skb(struct sk_buff *skb,
  * batadv_send_skb_to_orig() - Lookup next-hop and transmit skb.
  * @skb: Packet to be transmitted.
  * @orig_node: Final destination of the packet.
- * @recv_if: Interface used when receiving the packet (can be %NULL).
+ * @recv_if: Interface used when receiving the packet (can be NULL).
  *
  * Looks up the best next-hop towards the passed originator and passes the
  * skb on for preparation of MAC header. If the packet originated from this
- * host, %NULL can be passed as recv_if and no interface alternating is
+ * host, NULL can be passed as recv_if and no interface alternating is
  * attempted.
  *
  * The skb is always consumed by this function.
@@ -313,12 +313,12 @@ out:
  * @vid: the vid to be used to search the translation table
  *
  * Wrap the given skb into a batman-adv unicast or unicast-4addr header
- * depending on whether %BATADV_UNICAST or %BATADV_UNICAST_4ADDR was supplied
+ * depending on whether BATADV_UNICAST or BATADV_UNICAST_4ADDR was supplied
  * as packet_type. Then send this frame to the given orig_node.
  *
  * The skb is always consumed by this function.
  *
- * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
+ * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
  */
 int batadv_send_skb_unicast(struct batadv_priv *bat_priv,
 			    struct sk_buff *skb, int packet_type,
@@ -390,13 +390,13 @@ out:
  *
  * Look up the recipient node for the destination address in the ethernet
  * header via the translation table. Wrap the given skb into a batman-adv
- * unicast or unicast-4addr header depending on whether %BATADV_UNICAST or
- * %BATADV_UNICAST_4ADDR was supplied as packet_type. Then send this frame
+ * unicast or unicast-4addr header depending on whether BATADV_UNICAST or
+ * BATADV_UNICAST_4ADDR was supplied as packet_type. Then send this frame
  * to the according destination node.
  *
  * The skb is always consumed by this function.
  *
- * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
+ * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
  */
 int batadv_send_skb_via_tt_generic(struct batadv_priv *bat_priv,
 				   struct sk_buff *skb, int packet_type,
@@ -438,7 +438,7 @@ int batadv_send_skb_via_tt_generic(struct batadv_priv *bat_priv,
  *
  * The skb is always consumed by this function.
  *
- * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
+ * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
  */
 int batadv_send_skb_via_gw(struct batadv_priv *bat_priv, struct sk_buff *skb,
 			   unsigned short vid)
@@ -488,12 +488,12 @@ void batadv_forw_packet_free(struct batadv_forw_packet *forw_packet,
  *
  * Allocates a forwarding packet and tries to get a reference to the
  * (optional) if_incoming, if_outgoing and queue_left. If queue_left
- * is %NULL then bat_priv is optional, too.
+ * is NULL then bat_priv is optional, too.
  *
  * The skb is always consumed: on success, it is owned by the returned
  * forwarding packet, on failure it is freed.
  *
- * Return: An allocated forwarding packet on success, %NULL otherwise.
+ * Return: An allocated forwarding packet on success, NULL otherwise.
  */
 struct batadv_forw_packet *
 batadv_forw_packet_alloc(struct batadv_hard_iface *if_incoming,
@@ -602,7 +602,7 @@ bool batadv_forw_packet_steal(struct batadv_forw_packet *forw_packet,
  * @hard_iface: the interface to steal forward packets from
  *
  * This function claims responsibility to free any forw_packet queued on the
- * given hard_iface. If hard_iface is %NULL forwarding packets on all hard
+ * given hard_iface. If hard_iface is NULL forwarding packets on all hard
  * interfaces will be claimed.
  *
  * The packets are being moved from the forw_list to the cleanup_list. This
@@ -752,7 +752,7 @@ void batadv_forw_packet_ogmv1_queue(struct batadv_priv *bat_priv,
  * account that the data segment of the original skb might not be
  * modifiable anymore.
  *
- * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
+ * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
  */
 static int batadv_forw_bcast_packet_to_list(struct batadv_priv *bat_priv,
 					    struct sk_buff *skb,
@@ -803,7 +803,7 @@ static int batadv_forw_bcast_packet_to_list(struct batadv_priv *bat_priv,
  * account that the data segment of the original skb might not be
  * modifiable anymore.
  *
- * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
+ * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
  */
 static int batadv_forw_bcast_packet_if(struct batadv_priv *bat_priv,
 				       struct sk_buff *skb,
@@ -914,7 +914,7 @@ static bool batadv_send_no_broadcast(struct batadv_priv *bat_priv,
  * account that the data segment of the given skb might not be
  * modifiable anymore.
  *
- * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
+ * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
  */
 static int __batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
 				      struct sk_buff *skb,
@@ -968,7 +968,7 @@ static int __batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
  *
  * The skb is not consumed by this function.
  *
- * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
+ * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
  */
 int batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
 			     struct sk_buff *skb,
@@ -1093,7 +1093,7 @@ out:
  * @hard_iface: the hard interface to cancel and purge bcast/ogm packets on
  *
  * This method cancels and purges any broadcast and OGMv1 packet on the given
- * hard_iface. If hard_iface is %NULL, broadcast and OGMv1 packets on all hard
+ * hard_iface. If hard_iface is NULL, broadcast and OGMv1 packets on all hard
  * interfaces will be canceled and purged.
  *
  * This function might sleep.

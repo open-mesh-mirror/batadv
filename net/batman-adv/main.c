@@ -88,7 +88,7 @@ static char *batadv_uev_type_str[] = {
  * Initialise the global state used by all mesh interfaces, register the
  * netdevice notifier and the netlink/rtnl family.
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 static int __init batadv_init(void)
 {
@@ -184,7 +184,7 @@ static void __exit batadv_exit(void)
  * batadv_mesh_init() - Initialize mesh interface
  * @mesh_iface: netdev struct of the mesh interface
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 int batadv_mesh_init(struct net_device *mesh_iface)
 {
@@ -456,7 +456,7 @@ void batadv_skb_set_priority(struct sk_buff *skb, int offset)
  * Drop incoming packets whose packet_type has no dedicated RX handler
  * registered.
  *
- * Return: %NET_RX_DROP
+ * Return: NET_RX_DROP
  */
 static int batadv_recv_unhandled_packet(struct sk_buff *skb,
 					struct batadv_hard_iface *recv_if)
@@ -470,10 +470,10 @@ static int batadv_recv_unhandled_packet(struct sk_buff *skb,
  * batadv_batman_skb_recv() - Handle incoming message from an hard interface
  * @skb: the received packet
  * @dev: the net device that the packet was received on
- * @ptype: packet type of incoming packet (%ETH_P_BATMAN)
+ * @ptype: packet type of incoming packet (ETH_P_BATMAN)
  * @orig_dev: the original receive net device (e.g. bonded device)
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_batman_skb_recv(struct sk_buff *skb, struct net_device *dev,
 			   struct packet_type *ptype,
@@ -614,7 +614,7 @@ static void batadv_recv_handler_init(void)
  * @packet_type: &enum batadv_packettype which should be handled
  * @recv_handler: receive handler for the packet type
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 int
 batadv_recv_handler_register(u8 packet_type,
@@ -647,7 +647,7 @@ void batadv_recv_handler_unregister(u8 packet_type)
  * @skb: the buffer containing the packet
  * @header_len: length of the batman header preceding the ethernet header
  *
- * The caller must ensure that at least @header_len + %ETH_HLEN bytes are
+ * The caller must ensure that at least @header_len + ETH_HLEN bytes are
  * accessible after skb->data.
  *
  * Warning: This function may reallocate the skb data buffer via
@@ -655,8 +655,8 @@ void batadv_recv_handler_unregister(u8 packet_type)
  * or eth_hdr()) before this call must be considered invalid afterwards and has
  * to be reacquired.
  *
- * Return: VID with the %BATADV_VLAN_HAS_TAG flag when the packet embedded in
- * the skb is vlan tagged. Otherwise %BATADV_NO_FLAGS.
+ * Return: VID with the BATADV_VLAN_HAS_TAG flag when the packet embedded in the
+ * skb is vlan tagged. Otherwise BATADV_NO_FLAGS.
  */
 unsigned short batadv_get_vid(struct sk_buff *skb, size_t header_len)
 {
@@ -716,9 +716,9 @@ bool batadv_vlan_ap_isola_get(struct batadv_priv *bat_priv, unsigned short vid)
  * @type: subsystem type of event. Stored in uevent's BATTYPE
  * @action: action type of event. Stored in uevent's BATACTION
  * @data: string with additional information to the event (ignored for
- *  %BATADV_UEV_DEL). Stored in uevent's BATDATA
+ *  BATADV_UEV_DEL). Stored in uevent's BATDATA
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 int batadv_throw_uevent(struct batadv_priv *bat_priv, enum batadv_uev_type type,
 			enum batadv_uev_action action, const char *data)

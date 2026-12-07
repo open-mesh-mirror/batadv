@@ -268,7 +268,7 @@ static bool batadv_skb_decrement_ttl(struct sk_buff *skb)
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: icmp packet to process
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 static int batadv_recv_my_icmp_packet(struct batadv_priv *bat_priv,
 				      struct sk_buff *skb)
@@ -341,7 +341,7 @@ out:
  * For traceroute-style ICMP echo requests, send a TTL exceeded reply back to
  * the source. Other ICMP types are simply dropped.
  *
- * Return: %NET_RX_SUCCESS if the reply was queued, %NET_RX_DROP otherwise
+ * Return: NET_RX_SUCCESS if the reply was queued, NET_RX_DROP otherwise
  */
 static int batadv_recv_icmp_ttl_exceeded(struct batadv_priv *bat_priv,
 					 struct sk_buff *skb)
@@ -402,7 +402,7 @@ out:
  * @skb: incoming packet buffer
  * @recv_if: incoming hard interface
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_recv_icmp_packet(struct sk_buff *skb,
 			    struct batadv_hard_iface *recv_if)
@@ -504,9 +504,9 @@ free_skb:
  *
  * Checks for short header and bad addresses in the given packet.
  *
- * Return: negative value when check fails and %0 otherwise. The negative value
- * depends on the reason: %-ENODATA for bad header, %-EBADR for broadcast
- * destination or source, and %-EREMOTE for non-local (other host) destination.
+ * Return: negative value when check fails and 0 otherwise. The negative value
+ * depends on the reason: -ENODATA for bad header, -EBADR for broadcast
+ * destination or source, and -EREMOTE for non-local (other host) destination.
  */
 static int batadv_check_unicast_packet(struct batadv_priv *bat_priv,
 				       struct sk_buff *skb, int hdr_size)
@@ -538,7 +538,7 @@ static int batadv_check_unicast_packet(struct batadv_priv *bat_priv,
  * batadv_last_bonding_get() - Get last_bonding_candidate of orig_node
  * @orig_node: originator node whose last bonding candidate should be retrieved
  *
- * Return: last bonding candidate of router or %NULL if not found.
+ * Return: last bonding candidate of router or NULL if not found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_orig_ifinfo * __must_check
@@ -559,7 +559,7 @@ batadv_last_bonding_get(struct batadv_orig_node *orig_node)
 /**
  * batadv_last_bonding_replace() - Replace last_bonding_candidate of orig_node
  * @orig_node: originator node whose bonding candidates should be replaced
- * @new_candidate: new bonding candidate or %NULL
+ * @new_candidate: new bonding candidate or NULL
  */
 static void
 batadv_last_bonding_replace(struct batadv_orig_node *orig_node,
@@ -585,7 +585,7 @@ batadv_last_bonding_replace(struct batadv_orig_node *orig_node,
  * @recv_if: pointer to interface this packet was received on
  *
  * Return: the router which should be used for this orig_node on
- * this interface, or %NULL if not available.
+ * this interface, or NULL if not available.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -731,7 +731,7 @@ next:
  * @skb: the received unicast packet
  * @recv_if: interface on which the packet was received
  *
- * Return: %NET_RX_SUCCESS if the packet was forwarded, %NET_RX_DROP otherwise
+ * Return: NET_RX_SUCCESS if the packet was forwarded, NET_RX_DROP otherwise
  */
 static int batadv_route_unicast_packet(struct sk_buff *skb,
 				       struct batadv_hard_iface *recv_if)
@@ -999,7 +999,7 @@ static bool batadv_check_unicast_ttvn(struct batadv_priv *bat_priv,
  * @skb: unicast packet to process
  * @recv_if: pointer to interface this packet was received on
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_recv_unhandled_unicast_packet(struct sk_buff *skb,
 					 struct batadv_hard_iface *recv_if)
@@ -1030,7 +1030,7 @@ free_skb:
  * @skb: incoming packet buffer
  * @recv_if: incoming hard interface
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_recv_unicast_packet(struct sk_buff *skb,
 			       struct batadv_hard_iface *recv_if)
@@ -1138,7 +1138,7 @@ free_skb:
  * @skb: unicast tvlv packet to process
  * @recv_if: pointer to interface this packet was received on
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_recv_unicast_tvlv(struct sk_buff *skb,
 			     struct batadv_hard_iface *recv_if)
@@ -1194,7 +1194,7 @@ free_skb:
  * the assembled packet will exceed our MTU; 2) Buffer fragment, if we still
  * lack further fragments; 3) Merge fragments, if we have all needed parts.
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_recv_frag_packet(struct sk_buff *skb,
 			    struct batadv_hard_iface *recv_if)
@@ -1260,7 +1260,7 @@ free_skb:
  * @skb: incoming packet buffer
  * @recv_if: incoming hard interface
  *
- * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
+ * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
  */
 int batadv_recv_bcast_packet(struct sk_buff *skb,
 			     struct batadv_hard_iface *recv_if)
@@ -1388,9 +1388,9 @@ out:
  * contents of its TVLV forwards it and/or decapsulates it to hand it to the
  * mesh interface.
  *
- * Return: %NET_RX_SUCCESS if the skb was locally received, %NET_RX_DROP
- * otherwise or a negative errno code when the multicast tracker TVLV could not
- * be processed
+ * Return: NET_RX_SUCCESS if the skb was locally received, NET_RX_DROP otherwise
+ * or a negative errno code when the multicast tracker TVLV could not be
+ * processed
  */
 int batadv_recv_mcast_packet(struct sk_buff *skb,
 			     struct batadv_hard_iface *recv_if)

@@ -63,7 +63,7 @@
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 int batadv_skb_head_push(struct sk_buff *skb, unsigned int len)
 {
@@ -145,7 +145,7 @@ static struct net_device_stats *batadv_interface_stats(struct net_device *dev)
  * active, also update the local translation table entries for all configured
  * VLANs so that the new MAC is announced and the old one is removed.
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 static int batadv_interface_set_mac_addr(struct net_device *dev, void *p)
 {
@@ -184,7 +184,7 @@ static int batadv_interface_set_mac_addr(struct net_device *dev, void *p)
  * Validate that @new_mtu fits within the range supported by the configured
  * hard interfaces and remember it as the user-configured MTU.
  *
- * Return: %0 on success or %-EINVAL if @new_mtu is out of range
+ * Return: 0 on success or -EINVAL if @new_mtu is out of range
  */
 static int batadv_interface_change_mtu(struct net_device *dev, int new_mtu)
 {
@@ -217,7 +217,7 @@ static void batadv_interface_set_rx_mode(struct net_device *dev)
  * @skb: the frame to send
  * @mesh_iface: the mesh interface the frame was queued on
  *
- * Return: always %NETDEV_TX_OK, the skb is consumed
+ * Return: always NETDEV_TX_OK, the skb is consumed
  */
 static netdev_tx_t batadv_interface_tx(struct sk_buff *skb,
 				       struct net_device *mesh_iface)
@@ -579,7 +579,7 @@ void batadv_meshif_vlan_release(struct kref *ref)
  * @vid: the identifier of the vlan object to retrieve
  *
  * Return: the private data of the vlan matching the vid passed as argument or
- * %NULL otherwise. The refcounter of the returned object is incremented by 1.
+ * NULL otherwise. The refcounter of the returned object is incremented by 1.
  */
 struct batadv_meshif_vlan *batadv_meshif_vlan_get(struct batadv_priv *bat_priv,
 						  unsigned short vid)
@@ -608,7 +608,7 @@ struct batadv_meshif_vlan *batadv_meshif_vlan_get(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier
  *
- * Return: %0 on success, a negative error otherwise.
+ * Return: 0 on success, a negative error otherwise.
  */
 int batadv_meshif_create_vlan(struct batadv_priv *bat_priv, unsigned short vid)
 {
@@ -684,7 +684,7 @@ void batadv_meshif_destroy_vlan(struct batadv_priv *bat_priv,
  * Set up all the internal structures for handling the new vlan on top of the
  * mesh interface
  *
- * Return: %0 on success or a negative error code in case of failure.
+ * Return: 0 on success or a negative error code in case of failure.
  */
 static int batadv_interface_add_vid(struct net_device *dev, __be16 proto,
 				    unsigned short vid)
@@ -738,8 +738,8 @@ static int batadv_interface_add_vid(struct net_device *dev, __be16 proto,
  * Destroy all the internal structures used to handle the vlan identified by vid
  * on top of the mesh interface
  *
- * Return: %0 on success, %-EINVAL if the specified prototype is not
- * %ETH_P_8021Q or %-ENOENT if the specified vlan id wasn't registered.
+ * Return: 0 on success, -EINVAL if the specified prototype is not ETH_P_8021Q
+ * or -ENOENT if the specified vlan id wasn't registered.
  */
 static int batadv_interface_kill_vid(struct net_device *dev, __be16 proto,
 				     unsigned short vid)
@@ -782,7 +782,7 @@ static struct lock_class_key batadv_netdev_addr_lock_key;
  * batadv_set_lockdep_class_one() - Set lockdep class for a single tx queue
  * @dev: device which owns the tx queue
  * @txq: tx queue to modify
- * @_unused: always %NULL
+ * @_unused: always NULL
  */
 static void batadv_set_lockdep_class_one(struct net_device *dev,
 					 struct netdev_queue *txq,
@@ -805,7 +805,7 @@ static void batadv_set_lockdep_class(struct net_device *dev)
  * batadv_meshif_init_late() - late stage initialization of mesh interface
  * @dev: registered network device to modify
  *
- * Return: %0 on success or negative error number in case of failure
+ * Return: 0 on success or negative error number in case of failure
  */
 static int batadv_meshif_init_late(struct net_device *dev)
 {
@@ -910,7 +910,7 @@ free_bat_counters:
  * @slave_dev: net_device which should become the slave interface
  * @extack: extended ACK report struct
  *
- * Return: %0 if successful or error otherwise.
+ * Return: 0 if successful or error otherwise.
  */
 static int batadv_meshif_slave_add(struct net_device *dev,
 				   struct net_device *slave_dev,
@@ -924,7 +924,7 @@ static int batadv_meshif_slave_add(struct net_device *dev,
  * @dev: batadv_mesh_interface used as master interface
  * @slave_dev: net_device which should be removed from the master interface
  *
- * Return: %0 if successful or error otherwise.
+ * Return: 0 if successful or error otherwise.
  */
 static int batadv_meshif_slave_del(struct net_device *dev,
 				   struct net_device *slave_dev)
@@ -1058,7 +1058,7 @@ static void batadv_get_ethtool_stats(struct net_device *dev,
  * @dev: the mesh interface (unused)
  * @stringset: ethtool string set to query
  *
- * Return: number of entries in @stringset or %-EOPNOTSUPP if @stringset is not
+ * Return: number of entries in @stringset or -EOPNOTSUPP if @stringset is not
  *  supported
  */
 static int batadv_get_sset_count(struct net_device *dev, int stringset)
@@ -1126,7 +1126,7 @@ static void batadv_meshif_init_early(struct net_device *dev)
  * @data: &enum batadv_ifla_attrs attributes
  * @extack: extended ACK report struct
  *
- * Return: %0 if successful or error otherwise.
+ * Return: 0 if successful or error otherwise.
  */
 static int batadv_meshif_validate(struct nlattr *tb[], struct nlattr *data[],
 				  struct netlink_ext_ack *extack)
@@ -1151,7 +1151,7 @@ static int batadv_meshif_validate(struct nlattr *tb[], struct nlattr *data[],
  * @params: rtnl newlink parameters
  * @extack: extended ACK report struct
  *
- * Return: %0 if successful or error otherwise.
+ * Return: 0 if successful or error otherwise.
  */
 static int batadv_meshif_newlink(struct net_device *dev,
 				 struct rtnl_newlink_params *params,

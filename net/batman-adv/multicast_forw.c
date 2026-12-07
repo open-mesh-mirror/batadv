@@ -64,7 +64,7 @@ static void *batadv_mcast_forw_skb_push(struct sk_buff *skb, size_t size,
  * Pushes two padding bytes to the front of the given skb.
  *
  * Return: On success a pointer to the first byte of the two pushed padding
- * bytes within the skb. %NULL otherwise.
+ * bytes within the skb. NULL otherwise.
  */
 static char *
 batadv_mcast_forw_push_padding(struct sk_buff *skb, unsigned short *tvlv_len)
@@ -108,7 +108,7 @@ batadv_mcast_forw_push_est_padding(struct sk_buff *skb, int count,
  * @node: the hlist node to get the orig_node from
  * @entry_offset: the offset of the hlist node within the orig_node struct
  *
- * Return: The orig_node containing the hlist node on success, %NULL on error.
+ * Return: The orig_node containing the hlist node on success, NULL on error.
  * The returned object has no increased refcounter and is only valid inside
  * the RCU read-side critical section of the caller.
  */
@@ -479,16 +479,16 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the skb to push the destination addresses onto
  * @vid: the vlan identifier
- * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ * @is_routable: 0 if the destination is not routable, otherwise the protocol
+ *  (ETH_P_IP or ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet needs to be sent to
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
  * Push the MAC addresses of all originators which have indicated interest in
  * this multicast packet onto the given skb.
  *
- * Return: %-ENOMEM if there is not enough skb headroom available. Otherwise, on
- * success %0.
+ * Return: -ENOMEM if there is not enough skb headroom available. Otherwise, on
+ * success 0.
  */
 static int
 batadv_mcast_forw_push_dests(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -535,8 +535,8 @@ err:
  * num_dests field in the tracker header and to set the appropriate TVLV length
  * value fields.
  *
- * Return: %-ENOMEM if there is not enough skb headroom available or the TVLV
- * would be too long. Otherwise, on success %0.
+ * Return: -ENOMEM if there is not enough skb headroom available or the TVLV
+ * would be too long. Otherwise, on success 0.
  */
 static int batadv_mcast_forw_push_tracker(struct sk_buff *skb, int num_dests,
 					  unsigned short *tvlv_len)
@@ -572,16 +572,16 @@ static int batadv_mcast_forw_push_tracker(struct sk_buff *skb, int num_dests,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the skb to push the tracker TVLV onto
  * @vid: the vlan identifier
- * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ * @is_routable: 0 if the destination is not routable, otherwise the protocol
+ *  (ETH_P_IP or ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet needs to be sent to
  * @tvlv_len: stores the amount of currently pushed TVLV bytes
  *
  * Pushes a multicast tracker TVLV onto the given skb, including the collected
  * destination MAC addresses and the generic TVLV header.
  *
- * Return: %-ENOMEM if there is not enough skb headroom available. Otherwise, on
- * success %0.
+ * Return: -ENOMEM if there is not enough skb headroom available. Otherwise, on
+ * success 0.
  */
 static int
 batadv_mcast_forw_push_tvlvs(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -610,8 +610,8 @@ batadv_mcast_forw_push_tvlvs(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * Pushes a batman-adv multicast packet header onto the given skb and sets
  * the provided total TVLV length value in it.
  *
- * Return: %-ENOMEM if there is not enough skb headroom available. Otherwise, on
- * success %0.
+ * Return: -ENOMEM if there is not enough skb headroom available. Otherwise, on
+ * success 0.
  */
 static int
 batadv_mcast_forw_push_hdr(struct sk_buff *skb, unsigned short tvlv_len)
@@ -786,9 +786,9 @@ static int batadv_mcast_forw_shrink_pack_dests(struct sk_buff *skb)
  * adjust the TVLV padding after the change in destination nodes.
  *
  * Return:
- * * %0 - If no change to padding is needed.
- * * %2 - If padding needs to be removed.
- * * %-2 - If padding needs to be added.
+ * * 0 - If no change to padding is needed.
+ * * 2 - If padding needs to be removed.
+ * * -2 - If padding needs to be added.
  */
 static short
 batadv_mcast_forw_shrink_align_offset(unsigned int num_dests_old,
@@ -919,9 +919,9 @@ static void batadv_mcast_forw_shrink_tracker(struct sk_buff *skb)
  *
  * Caller needs to free the skb.
  *
- * Return: %NET_RX_SUCCESS or %NET_RX_DROP on success or a negative error
- * code on failure. %NET_RX_SUCCESS if the received packet is supposed to be
- * decapsulated and forwarded to the own mesh interface, %NET_RX_DROP otherwise.
+ * Return: NET_RX_SUCCESS or NET_RX_DROP on success or a negative error
+ * code on failure. NET_RX_SUCCESS if the received packet is supposed to be
+ * decapsulated and forwarded to the own mesh interface, NET_RX_DROP otherwise.
  */
 static int batadv_mcast_forw_packet(struct batadv_priv *bat_priv,
 				    struct sk_buff *skb, bool local_xmit)
@@ -1044,9 +1044,9 @@ static int batadv_mcast_forw_packet(struct batadv_priv *bat_priv,
  *
  * Caller needs to free the skb.
  *
- * Return: %NET_RX_SUCCESS or %NET_RX_DROP on success or a negative error
- * code on failure. %NET_RX_SUCCESS if the received packet is supposed to be
- * decapsulated and forwarded to the own mesh interface, %NET_RX_DROP otherwise.
+ * Return: NET_RX_SUCCESS or NET_RX_DROP on success or a negative error
+ * code on failure. NET_RX_SUCCESS if the received packet is supposed to be
+ * decapsulated and forwarded to the own mesh interface, NET_RX_DROP otherwise.
  */
 int batadv_mcast_forw_tracker_tvlv_handler(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb)
@@ -1090,7 +1090,7 @@ unsigned int batadv_mcast_forw_packet_hdrlen(unsigned int num_dests)
  * obtained from skb->data or eth_hdr()) before this call must be
  * considered invalid afterwards and has to be reacquired.
  *
- * Return: %-EINVAL if the given skb's length is too large or %-ENOMEM on memory
+ * Return: -EINVAL if the given skb's length is too large or -ENOMEM on memory
  * allocation failure. Otherwise, on success, zero is returned.
  */
 static int batadv_mcast_forw_expand_head(struct batadv_priv *bat_priv,
@@ -1125,8 +1125,8 @@ static int batadv_mcast_forw_expand_head(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the multicast packet to encapsulate and send
  * @vid: the vlan identifier
- * @is_routable: %0 if the destination is not routable, otherwise the protocol
- *  (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
+ * @is_routable: 0 if the destination is not routable, otherwise the protocol
+ *  (ETH_P_IP or ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet needs to be sent to
  *
  * Encapsulates the given multicast packet in a batman-adv multicast packet.
@@ -1178,7 +1178,7 @@ err:
  * Transmits a batman-adv multicast packet that was locally prepared and
  * consumes/frees it.
  *
- * Return: %NET_XMIT_DROP on failure. %NET_XMIT_SUCCESS otherwise.
+ * Return: NET_XMIT_DROP on failure. NET_XMIT_SUCCESS otherwise.
  */
 int batadv_mcast_forw_mcsend(struct batadv_priv *bat_priv,
 			     struct sk_buff *skb)
