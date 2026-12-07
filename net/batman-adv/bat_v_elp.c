@@ -74,9 +74,10 @@ static void batadv_v_elp_start_timer(struct batadv_hard_iface *hard_iface)
  * batadv_v_elp_get_throughput() - get the throughput towards a neighbour
  * @neigh: the neighbour for which the throughput has to be obtained
  * @pthroughput: calculated throughput towards the given neighbour in multiples
- *  of 100kbps (a value of '1' equals 0.1Mbps, '10' equals 1Mbps, etc).
+ *               of 100kbps (a value of '1' equals 0.1Mbps, '10' equals 1Mbps,
+ *               etc).
  *
- * Return: true when value behind @pthroughput was set
+ * Return: %true when value behind @pthroughput was set
  */
 static bool batadv_v_elp_get_throughput(struct batadv_hardif_neigh_node *neigh,
 					u32 *pthroughput)
@@ -198,8 +199,8 @@ default_throughput:
 }
 
 /**
- * batadv_v_elp_throughput_metric_update() - worker updating the throughput
- *  metric of a single hop neighbour
+ * batadv_v_elp_throughput_metric_update() - update the throughput metric of a
+ *  single hop neighbour
  * @neigh: the neighbour to probe
  */
 static void
@@ -224,7 +225,7 @@ batadv_v_elp_throughput_metric_update(struct batadv_hardif_neigh_node *neigh)
  * Packets are sent only if there is not enough payload unicast traffic towards
  * this neighbour..
  *
- * Return: True on success and false in case of error during skb preparation.
+ * Return: %true on success and %false in case of error during skb preparation.
  */
 static bool
 batadv_v_elp_wifi_neigh_probe(struct batadv_hardif_neigh_node *neigh)
@@ -391,7 +392,7 @@ out:
  * batadv_v_elp_iface_enable() - setup the ELP interface private resources
  * @hard_iface: interface for which the data has to be prepared
  *
- * Return: 0 on success or a -ENOMEM in case of failure.
+ * Return: %0 on success or a %-ENOMEM in case of failure.
  */
 int batadv_v_elp_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -553,7 +554,7 @@ orig_free:
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_RX_SUCCESS if the packet was properly processed or NET_RX_DROP
+ * Return: %NET_RX_SUCCESS if the packet was properly processed or %NET_RX_DROP
  * in case of failure.
  */
 int batadv_v_elp_packet_recv(struct sk_buff *skb,

@@ -9,6 +9,7 @@
 
 #include <linux/atomic.h>
 #include <linux/bitops.h>
+#include <linux/bottom_half.h>
 #include <linux/bug.h>
 #include <linux/build_bug.h>
 #include <linux/byteorder/generic.h>
@@ -87,7 +88,7 @@ static void batadv_tt_global_del(struct batadv_priv *bat_priv,
  *
  * Compare the MAC address and the VLAN ID of the TT entry with the key and
  * check if they are the same TT client.
- * Return: true if the TT entry has the given key, false otherwise
+ * Return: %true if the TT entry has the given key, %false otherwise
  */
 static bool batadv_compare_tt(const struct hlist_node *node, const void *data2)
 {
@@ -110,7 +111,7 @@ static bool batadv_compare_tt(const struct hlist_node *node, const void *data2)
  * meant for batadv_hash_remove() callers which must not unlink an entry they
  * did not look up themselves.
  *
- * Return: true if @node belongs to the entry of @data2, false otherwise
+ * Return: %true if @node belongs to the entry of @data2, %false otherwise
  */
 static bool batadv_compare_tt_entry(const struct hlist_node *node,
 				    const void *data2)
@@ -127,7 +128,7 @@ static bool batadv_compare_tt_entry(const struct hlist_node *node,
  * @data: &struct batadv_tt_common_entry_key to map
  * @size: the size of the hash table
  *
- * Return: the hash index where the object with the key 'data' should be
+ * Return: the hash index where the object with the key @data should be
  * stored at.
  */
 static inline u32 batadv_choose_tt(const void *data, u32 size)
@@ -148,7 +149,7 @@ static inline u32 batadv_choose_tt(const void *data, u32 size)
  * @vid: VLAN identifier
  *
  * Return: a pointer to the tt_common struct belonging to the searched client if
- * found, NULL otherwise.
+ * found, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_common_entry * __must_check
@@ -193,7 +194,7 @@ batadv_tt_hash_find(struct batadv_hashtable *hash, const u8 *addr,
  * @vid: VLAN identifier
  *
  * Return: a pointer to the corresponding tt_local_entry struct if the client is
- * found, NULL otherwise.
+ * found, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_local_entry * __must_check
@@ -219,7 +220,7 @@ batadv_tt_local_hash_find(struct batadv_priv *bat_priv, const u8 *addr,
  * @vid: VLAN identifier
  *
  * Return: a pointer to the corresponding tt_global_entry struct if the client
- * is found, NULL otherwise.
+ * is found, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 struct batadv_tt_global_entry *
@@ -296,10 +297,8 @@ static int batadv_tt_transmit_size_max(struct batadv_priv *bat_priv)
  * @num_entries: number of local TT entries to reserve
  * @table_size: stores the resulting worst case table size in bytes
  *
- * Add the requested number of VLANs and local TT entries to the reservation
- * counters and check whether the local translation table would then still fit
- * in a single full table response. The reservation is dropped again when it
- * would not.
+ * The reservation is only granted when the local translation table still fits
+ * in a single full table response.
  *
  * The reservation has to happen before the related object is allocated. This
  * way two parallel allocations cannot both observe enough room for themselves
@@ -308,7 +307,7 @@ static int batadv_tt_transmit_size_max(struct batadv_priv *bat_priv)
  * A granted reservation must be returned via batadv_tt_local_unreserve() when
  * the related object is released or was never created.
  *
- * Return: true when the reservation was granted, false otherwise.
+ * Return: %true when the reservation was granted, %false otherwise.
  */
 static bool batadv_tt_local_reserve(struct batadv_priv *bat_priv, u16 num_vlan,
 				    u16 num_entries, int *table_size)
@@ -352,7 +351,7 @@ static void batadv_tt_local_unreserve(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: the mac address of the client to add
  *
- * Return: true when the reservation was granted, false otherwise.
+ * Return: %true when the reservation was granted, %false otherwise.
  */
 static bool batadv_tt_local_reserve_entry(struct batadv_priv *bat_priv,
 					  const u8 *addr)
@@ -388,7 +387,7 @@ static void batadv_tt_local_unreserve_entry(struct batadv_priv *bat_priv)
  * Each VLAN adds a per VLAN header to the full table response and therefore
  * has to be reserved before batadv_meshif_create_vlan() allocates it.
  *
- * Return: true when the reservation was granted, false otherwise.
+ * Return: %true when the reservation was granted, %false otherwise.
  */
 bool batadv_tt_local_reserve_vlan(struct batadv_priv *bat_priv,
 				  unsigned short vid)
@@ -417,9 +416,9 @@ void batadv_tt_local_unreserve_vlan(struct batadv_priv *bat_priv)
 }
 
 /**
- * batadv_tt_local_entry_release() - release tt_local_entry from lists and queue
- *  for free after rcu grace period
- * @ref: kref pointer of the batadv_tt_local_entry
+ * batadv_tt_local_entry_release() - release tt_local_entry and queue for free
+ *  after rcu grace period
+ * @ref: kref pointer of the &struct batadv_tt_local_entry
  */
 static void batadv_tt_local_entry_release(struct kref *ref)
 {
@@ -452,7 +451,7 @@ batadv_tt_local_entry_put(struct batadv_tt_local_entry *tt_local_entry)
 /**
  * batadv_tt_global_entry_release() - release tt_global_entry from lists and
  *  queue for free after rcu grace period
- * @ref: kref pointer of the batadv_tt_global_entry
+ * @ref: kref pointer of the &struct batadv_tt_global_entry
  */
 void batadv_tt_global_entry_release(struct kref *ref)
 {
@@ -492,8 +491,8 @@ int batadv_tt_global_hash_count(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_tt_local_size_mod() - change the size by v of the local table
- *  identified by vid
+ * batadv_tt_local_size_mod() - change the size by @v of the local table
+ *  identified by @vid
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier of the sub-table to change
  * @v: the amount to sum to the local table size
@@ -514,13 +513,14 @@ static void batadv_tt_local_size_mod(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tt_local_size_inc() - increase by one the local table size for the
- *  given vid
+ *  given @vid
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier
  *
  * It must only be called when removing the NEW flag of a
- * batadv_tt_local_entry while it is still part of the bat_priv->tt.local_hash.
- * It must therefore be checked under the specific list_locks[i].
+ * &struct batadv_tt_local_entry while it is still part of the
+ * bat_priv->tt.local_hash. It must therefore be checked under the specific
+ * list_locks[i].
  */
 static void batadv_tt_local_size_inc(struct batadv_priv *bat_priv,
 				     unsigned short vid)
@@ -530,11 +530,11 @@ static void batadv_tt_local_size_inc(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tt_local_size_dec() - decrease by one the local table size for the
- *  given vid
+ *  given @vid
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier
  *
- * It must only be called after a batadv_tt_local_entry without NEW flag
+ * It must only be called after a &struct batadv_tt_local_entry without NEW flag
  * was removed from bat_priv->tt.local_hash (under the specific
  * list_locks[i]) or when it is ensured that it is not accessible
  * in this list.
@@ -552,8 +552,8 @@ static void batadv_tt_local_size_dec(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_tt_global_size_mod() - change the size by v of the global table
- *  for orig_node identified by vid
+ * batadv_tt_global_size_mod() - change the size by @v of the global table
+ *  for @orig_node identified by @vid
  * @orig_node: the originator for which the table has to be modified
  * @vid: the VLAN identifier
  * @v: the amount to sum to the global table size
@@ -581,8 +581,8 @@ static void batadv_tt_global_size_mod(struct batadv_orig_node *orig_node,
 
 /**
  * batadv_tt_global_size_inc() - increase by one the global table size for the
- *  given vid
- * @orig_node: the originator which global table size has to be decreased
+ *  given @vid
+ * @orig_node: the originator which global table size has to be increased
  * @vid: the vlan identifier
  */
 static void batadv_tt_global_size_inc(struct batadv_orig_node *orig_node,
@@ -593,7 +593,7 @@ static void batadv_tt_global_size_inc(struct batadv_orig_node *orig_node,
 
 /**
  * batadv_tt_global_size_dec() - decrease by one the global table size for the
- *  given vid
+ *  given @vid
  * @orig_node: the originator which global table size has to be decreased
  * @vid: the vlan identifier
  */
@@ -604,8 +604,8 @@ static void batadv_tt_global_size_dec(struct batadv_orig_node *orig_node,
 }
 
 /**
- * batadv_tt_orig_list_entry_release() - release tt orig entry from lists and
- *  queue for free after rcu grace period
+ * batadv_tt_orig_list_entry_release() - release tt orig entry and queue for
+ *  free after rcu grace period
  * @ref: kref pointer of the tt orig entry
  */
 static void batadv_tt_orig_list_entry_release(struct kref *ref)
@@ -660,15 +660,15 @@ static u16 batadv_tt_flags_get(struct batadv_tt_common_entry *common)
  *
  * The other nodes only learn about the modification of a local entry through
  * the queued change. The caller must therefore not modify the entry in a way
- * which depends on this change (e.g. hash it as BATADV_TT_CLIENT_NEW) when the
+ * which depends on this change (e.g. hash it as %BATADV_TT_CLIENT_NEW) when the
  * event could not be stored. The only exception is the DEL of
  * batadv_tt_local_set_pending(). Its entry is marked as del_unqueued to get the
  * DEL requeued by batadv_tt_local_purge_list().
  *
- * The caller must hold the flags_lock of @common. The events of an entry are
- * then queued in the same order in which its flags were modified.
+ * Context: The caller must hold the flags_lock of @common. The events of an
+ * entry are then queued in the same order in which its flags were modified.
  *
- * Return: true if the event was stored, false if the memory for it could not
+ * Return: %true if the event was stored, %false if the memory for it could not
  * be allocated.
  */
 static bool __batadv_tt_local_event(struct batadv_priv *bat_priv,
@@ -739,7 +739,7 @@ unlock:
 }
 
 /**
- * batadv_tt_entries() - compute the number of entries fitting in tt_len bytes
+ * batadv_tt_entries() - compute the number of entries fitting in @tt_len bytes
  * @tt_len: available space
  *
  * Return: the number of entries.
@@ -776,7 +776,7 @@ static int batadv_tt_local_table_transmit_size(struct batadv_priv *bat_priv)
  * batadv_tt_local_init() - allocate and initialise the local translation table
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or -ENOMEM in case of allocation failure
+ * Return: %0 on success or %-ENOMEM in case of allocation failure
  */
 static int batadv_tt_local_init(struct batadv_priv *bat_priv)
 {
@@ -889,7 +889,7 @@ static void batadv_tt_local_add_roam(struct batadv_priv *bat_priv,
  * @net: namespace to search the incoming interface in
  * @ifindex: index of the interface where the client is connected to
  *
- * Return: true if @ifindex refers to a wifi interface, false otherwise (which
+ * Return: %true if @ifindex refers to a wifi interface, %false otherwise (which
  * includes the case of an unknown or missing incoming interface).
  */
 static bool batadv_tt_iif_is_wifi(struct net *net, int ifindex)
@@ -918,10 +918,10 @@ static bool batadv_tt_iif_is_wifi(struct net *net, int ifindex)
  * @iif_is_wifi: whether the client is connected via a wifi interface
  *
  * The returned entry is not yet part of bat_priv->tt.local_hash. It is marked
- * as BATADV_TT_CLIENT_NEW to avoid sending it in a full table response going
+ * as %BATADV_TT_CLIENT_NEW to avoid sending it in a full table response going
  * out before the next ttvn increment (consistency check).
  *
- * Return: the new entry on success, NULL otherwise.
+ * Return: the new entry on success, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_local_entry * __must_check
@@ -994,10 +994,10 @@ batadv_tt_local_create(struct net_device *mesh_iface, const u8 *addr,
  * @bat_priv: the bat priv with all the mesh interface information
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
- *  any)
+ *        any)
  *
- * Return: the BATADV_TT_CLIENT_WIFI and BATADV_TT_CLIENT_ISOLA flags which the
- * local entry of the client has to carry.
+ * Return: the %BATADV_TT_CLIENT_WIFI and %BATADV_TT_CLIENT_ISOLA flags which
+ * the local entry of the client has to carry.
  */
 static u16 batadv_tt_local_dynamic_flags(struct batadv_priv *bat_priv,
 					 bool iif_is_wifi, u32 mark)
@@ -1030,8 +1030,8 @@ static u16 batadv_tt_local_dynamic_flags(struct batadv_priv *bat_priv,
  * already announced client with unchanged flags, it is enough to refresh the
  * last_seen timestamp.
  *
- * Return: true if the slow path of batadv_tt_local_refresh() is required,
- * false otherwise.
+ * Return: %true if the slow path of batadv_tt_local_refresh() is required,
+ * %false otherwise.
  */
 static bool
 batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
@@ -1056,9 +1056,9 @@ batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_local: the local TT entry to refresh
  * @dynamic_flags: the dynamic flags the entry has to carry
- * @announce: whether an ADD event has to be queued even when no announced
- *  flag was modified
- * @roamed_back: set to true when the client returned to its original location
+ * @announce: whether an ADD event has to be queued even when no announced flag
+ *            was modified
+ * @roamed_back: set to %true when the client returned to its original location
  *
  * A pending removal of the entry is cancelled and its dynamic flags are
  * updated. An ADD event is queued when @announce is set, the pending removal
@@ -1069,11 +1069,11 @@ batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
  * hashed entry is simply refreshed again when the next packet of the client is
  * received.
  *
- * The caller must hold the hash bucket list_lock of the entry and must have
- * checked that the entry is still part of the local table or is inserting it
- * under this list_lock.
+ * Context: The caller must hold the hash bucket list_lock of the entry and must
+ * have checked that the entry is still part of the local table or is inserting
+ * it under this list_lock.
  *
- * Return: true if the entry was refreshed, false if the required ADD event
+ * Return: %true if the entry was refreshed, %false if the required ADD event
  * could not be queued.
  */
 static bool
@@ -1167,17 +1167,15 @@ batadv_tt_local_refresh_locked(struct batadv_priv *bat_priv,
  * @tt_local: the local TT entry to refresh
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
- *  any)
- * @roamed_back: set to true when the client returned to its original location
+ *        any)
+ * @roamed_back: set to %true when the client returned to its original location
  *
- * See batadv_tt_local_refresh_locked() for the actual refresh. The hash bucket
- * list_lock is only taken when the entry has to be modified or announced.
+ * The hash bucket list_lock is only taken when the entry has to be modified or
+ * announced.
  *
- * An entry whose modification could not be announced stays in its previous
- * state. The refresh is then retried with the next packet of the client.
- *
- * Return: 0 if the entry was refreshed, -ENOENT if the entry is no longer part
- * of the local table, -ENOMEM if the required ADD event could not be queued.
+ * Return: %0 if the entry was refreshed, %-ENOENT if the entry is no longer
+ * part of the local table, %-ENOMEM if the required ADD event could not be
+ * queued.
  */
 static int
 batadv_tt_local_refresh(struct batadv_priv *bat_priv,
@@ -1226,8 +1224,8 @@ batadv_tt_local_refresh(struct batadv_priv *bat_priv,
  * @tt_local: the new local TT entry (not yet hashed)
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
- *  any)
- * @roamed_back: set to true when the client returned to its original location
+ *        any)
+ * @roamed_back: set to %true when the client returned to its original location
  *
  * The initial ADD event is queued and the entry is inserted into the local
  * hash under the same hash bucket list_lock. A concurrent
@@ -1238,7 +1236,7 @@ batadv_tt_local_refresh(struct batadv_priv *bat_priv,
  * The entry is not inserted when its ADD could not be queued. The other nodes
  * would otherwise never be informed about the new client.
  *
- * Return: true if the entry was added, false if the client already has an
+ * Return: %true if the entry was added, %false if the client already has an
  * entry in the local table or the ADD event could not be queued.
  */
 static bool batadv_tt_local_insert(struct batadv_priv *bat_priv,
@@ -1295,11 +1293,11 @@ static bool batadv_tt_local_insert(struct batadv_priv *bat_priv,
  * @addr: the mac address of the client to add
  * @vid: VLAN identifier
  * @ifindex: index of the interface where the client is connected to (useful to
- *  identify wireless clients)
+ *           identify wireless clients)
  * @mark: the value contained in the skb->mark field of the received packet (if
- *  any)
+ *        any)
  *
- * Return: true if the client was successfully added, false otherwise.
+ * Return: %true if the client was successfully added, %false otherwise.
  */
 bool batadv_tt_local_add(struct net_device *mesh_iface, const u8 *addr,
 			 unsigned short vid, int ifindex, u32 mark)
@@ -1328,10 +1326,8 @@ bool batadv_tt_local_add(struct net_device *mesh_iface, const u8 *addr,
 			tt_local = NULL;
 		} else if (err) {
 			/* The entry is still in its previous state (e.g.
-			 * pending to be removed). The caller must not treat
-			 * the client as added and the roaming is handled
-			 * together with the refresh which is retried with the
-			 * next packet of the client.
+			 * pending to be removed). The refresh and the roaming
+			 * are retried with the next packet of the client.
 			 */
 			goto out;
 		}
@@ -1363,16 +1359,17 @@ out:
  * @orig_node: originator for which the TT data has to be prepared
  * @tt_data: uninitialised pointer to the address of the TVLV buffer
  * @tt_change: uninitialised pointer to the address of the area where the TT
- *  changes can be stored
- * @tt_len: pointer to the length to reserve to the tt_change. if -1 this
- *  function reserves the amount of space needed to send the entire global TT
- *  table. In case of success the value is updated with the real amount of
- *  reserved bytes
+ *             changes can be stored
+ * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
+ *          function reserves the amount of space needed to send the entire
+ *          global TT table. In case of success the value is updated with the
+ *          real amount of reserved bytes.
+ *
  * Allocate the needed amount of memory for the entire TT TVLV and write its
  * header made up of one tvlv_tt_data object and a series of tvlv_tt_vlan_data
  * objects, one per active VLAN served by the originator node.
  *
- * Return: the size of the allocated buffer or 0 in case of failure.
+ * Return: the size of the allocated buffer or %0 in case of failure.
  */
 static u16
 batadv_tt_prepare_tvlv_global_data(struct batadv_orig_node *orig_node,
@@ -1463,17 +1460,17 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_data: uninitialised pointer to the address of the TVLV buffer
  * @tt_change: uninitialised pointer to the address of the area where the TT
- *  changes can be stored
- * @tt_len: pointer to the length to reserve to the tt_change. if -1 this
- *  function reserves the amount of space needed to send the entire local TT
- *  table. In case of success the value is updated with the real amount of
- *  reserved bytes
+ *             changes can be stored
+ * @tt_len: pointer to the length to reserve to the @tt_change. if %-1 this
+ *          function reserves the amount of space needed to send the entire
+ *          local TT table. In case of success the value is updated with the
+ *          real amount of reserved bytes
  *
  * Allocate the needed amount of memory for the entire TT TVLV and write its
  * header made up by one tvlv_tt_data object and a series of tvlv_tt_vlan_data
  * objects, one per active VLAN.
  *
- * Return: the size of the allocated buffer or 0 in case of failure.
+ * Return: the size of the allocated buffer or %0 in case of failure.
  */
 static u16
 batadv_tt_prepare_tvlv_local_data(struct batadv_priv *bat_priv,
@@ -1674,13 +1671,13 @@ container_register:
 
 /**
  * batadv_tt_local_dump_entry() - Dump one TT local entry into a message
- * @msg :Netlink message to dump into
+ * @msg: Netlink message to dump into
  * @portid: Port making netlink request
  * @cb: Control block containing additional options
  * @bat_priv: The bat priv with all the mesh interface information
  * @common: tt local & tt global common data
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_tt_local_dump_entry(struct sk_buff *msg, u32 portid,
@@ -1746,7 +1743,7 @@ batadv_tt_local_dump_entry(struct sk_buff *msg, u32 portid,
  * @bucket: bucket index to dump
  * @idx_s: Number of entries to skip
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_tt_local_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -1836,9 +1833,10 @@ int batadv_tt_local_dump(struct sk_buff *msg, struct netlink_callback *cb)
  * @tt_local: the local TT entry to remove
  * @message: message to append to the log on deletion
  *
- * The caller must hold the hash bucket list_lock and the flags_lock of the
- * entry. It must have checked that the entry is still part of the local table
- * and has to drop the reference of the hash after it released the flags_lock.
+ * Context: The caller must hold the hash bucket list_lock and the flags_lock of
+ * the entry. It must have checked that the entry is still part of the local
+ * table and has to drop the reference of the hash after it released the
+ * flags_lock.
  */
 static void batadv_tt_local_unhash(struct batadv_priv *bat_priv,
 				   struct batadv_tt_local_entry *tt_local,
@@ -1871,27 +1869,26 @@ static void batadv_tt_local_unhash(struct batadv_priv *bat_priv,
 /**
  * batadv_tt_local_set_pending() - mark local TT entry as pending removal
  * @bat_priv: the bat priv with all the mesh interface information
- * @tt_local_entry: local TT entry to mark as BATADV_TT_CLIENT_PENDING
+ * @tt_local_entry: local TT entry to mark as %BATADV_TT_CLIENT_PENDING
  * @flags: TT change flags to announce together with the pending removal
  * @message: debug message describing the reason for the change
  *
- * Schedule the TT change announcement and set BATADV_TT_CLIENT_PENDING on the
+ * Schedule the TT change announcement and set %BATADV_TT_CLIENT_PENDING on the
  * entry. The entry is kept in the local table until the next TTVN increment
  * so that a consistency-check response can still be answered.
  *
- * The entry is also marked as BATADV_TT_CLIENT_PENDING when the DEL could not
+ * The entry is also marked as %BATADV_TT_CLIENT_PENDING when the DEL could not
  * be queued. The removal must not be lost because not all callers are able to
  * retry it. Such an entry is marked as del_unqueued instead. It stays in the
  * local table until batadv_tt_local_purge_list() was able to queue its DEL.
  *
- * The caller must hold the flags_lock of @tt_local_entry and must not have
- * released it since it checked that the entry has to be removed. Both the
- * queue-then-mark order and this single flags_lock section are required.
- *
- * The caller must also hold the hash bucket list_lock of @tt_local_entry and
- * must have ensured that the entry is still part of the local table. A DEL for
- * an entry which was already purged could otherwise cancel the ADD of a new
- * entry for the same client.
+ * Context: The caller must hold the flags_lock of @tt_local_entry and must not
+ * have released it since it checked that the entry has to be removed. Both the
+ * queue-then-mark order and this single flags_lock section are required. The
+ * caller must also hold the hash bucket list_lock of @tt_local_entry and must
+ * have ensured that the entry is still part of the local table. A DEL for an
+ * entry which was already purged could otherwise cancel the ADD of a new entry
+ * for the same client.
  */
 static void
 batadv_tt_local_set_pending(struct batadv_priv *bat_priv,
@@ -1932,17 +1929,17 @@ batadv_tt_local_set_pending(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_local_entry: local TT entry to remove
  * @message: message to append to the log on deletion
- * @roaming: true if the deletion is due to a roaming event
+ * @roaming: %true if the deletion is due to a roaming event
  * @curr_flags: pointer to store the flags of the entry before it was removed
  *
  * The (roamed) DEL change is queued and the entry is marked as
- * BATADV_TT_CLIENT_PENDING by batadv_tt_local_set_pending(). It stays in the
+ * %BATADV_TT_CLIENT_PENDING by batadv_tt_local_set_pending(). It stays in the
  * local table until the DEL is committed with the next ttvn increment. This
- * also applies to an entry which still carries BATADV_TT_CLIENT_NEW because its
- * ADD might already have been taken for the next ttvn.
+ * also applies to an entry which still carries %BATADV_TT_CLIENT_NEW because
+ * its ADD might already have been taken for the next ttvn.
  *
  * An entry which was already removed from the local table after it was looked
- * up is ignored and BATADV_NO_FLAGS is stored in @curr_flags.
+ * up is ignored and %BATADV_NO_FLAGS is stored in @curr_flags.
  *
  * All checks and modifications happen under the hash bucket list_lock and the
  * flags_lock of the entry. This prevents a concurrent
@@ -1999,7 +1996,7 @@ batadv_tt_local_remove_entry(struct batadv_priv *bat_priv,
  * @addr: the MAC address of the client to remove
  * @vid: VLAN identifier
  * @message: message to append to the log on deletion
- * @roaming: true if the deletion is due to a roaming event
+ * @roaming: %true if the deletion is due to a roaming event
  *
  * Return: the flags assigned to the local entry before being deleted
  */
@@ -2027,7 +2024,9 @@ u16 batadv_tt_local_remove(struct batadv_priv *bat_priv, const u8 *addr,
  * @bat_priv: the bat priv with all the mesh interface information
  * @head: pointer to the list containing the local tt entries
  * @timeout: parameter deciding whether a given tt local entry is considered
- *  inactive or not
+ *           inactive or not
+ *
+ * Context: The caller must hold the hash bucket list_lock of @head.
  */
 static void batadv_tt_local_purge_list(struct batadv_priv *bat_priv,
 				       struct hlist_head *head,
@@ -2073,7 +2072,7 @@ static void batadv_tt_local_purge_list(struct batadv_priv *bat_priv,
  * batadv_tt_local_purge() - purge inactive tt local entries
  * @bat_priv: the bat priv with all the mesh interface information
  * @timeout: parameter deciding whether a given tt local entry is considered
- *  inactive or not
+ *           inactive or not
  */
 static void batadv_tt_local_purge(struct batadv_priv *bat_priv,
 				  int timeout)
@@ -2083,22 +2082,22 @@ static void batadv_tt_local_purge(struct batadv_priv *bat_priv,
 	struct hlist_head *head;
 	u32 i;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		batadv_tt_local_purge_list(bat_priv, head, timeout);
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 }
 
 /**
  * batadv_tt_local_table_free() - release the local translation table
  * @bat_priv: the bat priv with all the mesh interface information
- *
- * Drop every entry of the local TT hash, free their references and finally
- * release the hashtable itself.
  */
 static void batadv_tt_local_table_free(struct batadv_priv *bat_priv)
 {
@@ -2115,11 +2114,13 @@ static void batadv_tt_local_table_free(struct batadv_priv *bat_priv)
 
 	hash = bat_priv->tt.local_hash;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(tt_common_entry, node_tmp,
 					  head, hash_entry) {
 			hlist_del_init_rcu(&tt_common_entry->hash_entry);
@@ -2129,8 +2130,9 @@ static void batadv_tt_local_table_free(struct batadv_priv *bat_priv)
 
 			batadv_tt_local_entry_put(tt_local);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 
 	batadv_hash_destroy(hash);
 
@@ -2142,7 +2144,7 @@ static void batadv_tt_local_table_free(struct batadv_priv *bat_priv)
  *  table
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or -ENOMEM in case of allocation failure
+ * Return: %0 on success or %-ENOMEM in case of allocation failure
  */
 static int batadv_tt_global_init(struct batadv_priv *bat_priv)
 {
@@ -2163,8 +2165,6 @@ static int batadv_tt_global_init(struct batadv_priv *bat_priv)
 /**
  * batadv_tt_changes_list_free() - drop all pending local TT changes
  * @bat_priv: the bat priv with all the mesh interface information
- *
- * Discard every queued local TT change and reset the pending change counter.
  */
 static void batadv_tt_changes_list_free(struct batadv_priv *bat_priv)
 {
@@ -2185,14 +2185,14 @@ static void batadv_tt_changes_list_free(struct batadv_priv *bat_priv)
 
 /**
  * batadv_tt_global_orig_entry_find() - find a TT orig_list_entry
- * @entry: the TT global entry where the orig_list_entry has to be
- *  extracted from
+ * @entry: the TT global entry where the orig_list_entry has to be extracted
+ *         from
  * @orig_node: the originator for which the orig_list_entry has to be found
  *
- * retrieve the orig_tt_list_entry belonging to orig_node from the
- * batadv_tt_global_entry list
+ * retrieve the orig_tt_list_entry belonging to @orig_node from the
+ * &struct batadv_tt_global_entry list
  *
- * Return: found entry on success, NULL if not found.
+ * Return: found entry on success, %NULL if not found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_orig_list_entry * __must_check
@@ -2224,12 +2224,12 @@ batadv_tt_global_orig_entry_find(const struct batadv_tt_global_entry *entry,
  *  handled by a given originator
  * @entry: the TT global entry to check
  * @orig_node: the originator to search in the list
- * @flags: a pointer to store TT flags for the given @entry received
- *  from @orig_node
+ * @flags: a pointer to store TT flags for the given @entry received from
+ *         @orig_node
  *
  * find out if an orig_node is already in the list of a tt_global_entry.
  *
- * Return: true if found, false otherwise
+ * Return: %true if found, %false otherwise
  */
 static bool
 batadv_tt_global_entry_has_orig(const struct batadv_tt_global_entry *entry,
@@ -2256,7 +2256,7 @@ batadv_tt_global_entry_has_orig(const struct batadv_tt_global_entry *entry,
  * batadv_tt_global_sync_flags() - update TT sync flags
  * @tt_global: the TT global entry to update sync flags in
  *
- * Updates the sync flag bits in the tt_global flag attribute with a logical
+ * Updates the sync flag bits in the @tt_global flag attribute with a logical
  * OR of all sync flags from any of its TT orig entries.
  */
 static void
@@ -2375,8 +2375,8 @@ batadv_tt_global_purge_local(struct batadv_priv *bat_priv,
  * @tt_global_entry: the global TT entry to update
  * @flags: TT flags announced for this non-mesh client
  *
- * Return: true if the originator list of @tt_global_entry has to be purged
- * before the announced originator is added, false otherwise.
+ * Return: %true if the originator list of @tt_global_entry has to be purged
+ * before the announced originator is added, %false otherwise.
  */
 static bool
 batadv_tt_global_merge_flags(struct batadv_tt_global_entry *tt_global_entry,
@@ -2430,7 +2430,7 @@ batadv_tt_global_merge_flags(struct batadv_tt_global_entry *tt_global_entry,
  * The returned entry is not yet part of bat_priv->tt.global_hash and has an
  * empty originator list.
  *
- * Return: the new entry on success, NULL otherwise.
+ * Return: the new entry on success, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_global_entry * __must_check
@@ -2486,10 +2486,10 @@ batadv_tt_global_create(const unsigned char *tt_addr, unsigned short vid,
  * the function argument.
  * If a TT local entry exists for this non-mesh client remove it.
  *
- * The caller must hold the orig_node refcount.
+ * The caller must hold the @orig_node refcount.
  *
- * Return: true if the entry has been added, updated or ignored because it
- * is announced by a backbone gateway, false otherwise
+ * Return: %true if the entry has been added, updated or ignored because it
+ * is announced by a backbone gateway, %false otherwise
  */
 static bool batadv_tt_global_add(struct batadv_priv *bat_priv,
 				 struct batadv_orig_node *orig_node,
@@ -2594,8 +2594,9 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_global_entry: global translation table entry to be analyzed
  *
- * This function assumes the caller holds rcu_read_lock().
- * Return: best originator list entry or NULL on errors.
+ * Context: The caller must hold rcu_read_lock().
+ *
+ * Return: best originator list entry or %NULL on errors.
  * The returned object has no increased refcounter and is only valid inside
  * the RCU read-side critical section of the caller.
  */
@@ -2638,7 +2639,7 @@ batadv_transtable_best_orig(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_tt_global_dump_subentry() - Dump all TT local entries into a message
+ * batadv_tt_global_dump_subentry() - Dump one TT orig entry into a message
  * @msg: Netlink message to dump into
  * @portid: Port making netlink request
  * @seq: Sequence number of netlink message
@@ -2646,7 +2647,7 @@ batadv_transtable_best_orig(struct batadv_priv *bat_priv,
  * @orig: Originator node announcing a non-mesh client
  * @best: Is the best originator for the TT entry
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_tt_global_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2706,11 +2707,11 @@ batadv_tt_global_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @seq: Sequence number of netlink message
  * @bat_priv: The bat priv with all the mesh interface information
  * @common: tt local & tt global common data
- * @sub_s: Number of entries to skip
+ * @sub_s: Number of orig entries to skip
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_tt_global_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2747,16 +2748,16 @@ batadv_tt_global_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
 }
 
 /**
- * batadv_tt_global_dump_bucket() - Dump one TT local bucket into a message
+ * batadv_tt_global_dump_bucket() - Dump one TT global bucket into a message
  * @msg: Netlink message to dump into
  * @portid: Port making netlink request
  * @seq: Sequence number of netlink message
  * @bat_priv: The bat priv with all the mesh interface information
  * @head: Pointer to the list containing the global tt entries
  * @idx_s: Number of entries to skip
- * @sub: Number of entries to skip
+ * @sub: Number of orig entries to skip in the first entry
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_tt_global_dump_bucket(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2845,14 +2846,14 @@ int batadv_tt_global_dump(struct sk_buff *msg, struct netlink_callback *cb)
 
 /**
  * _batadv_tt_global_del_orig_entry() - remove and free an orig_entry
- * @tt_global_entry: the global entry to remove the orig_entry from
+ * @tt_global_entry: the global entry to remove the @orig_entry from
  * @orig_entry: the orig entry to remove and free
  *
- * Remove an orig_entry from its list in the given tt_global_entry and
- * free this orig_entry afterwards.
+ * Remove an orig_entry from its list in the given @tt_global_entry and
+ * free this @orig_entry afterwards.
  *
- * Caller must hold tt_global_entry->list_lock and ensure orig_entry->list is
- * part of a list.
+ * Context: The caller must hold tt_global_entry->list_lock and ensure
+ * orig_entry->list is part of a list.
  */
 static void
 _batadv_tt_global_del_orig_entry(struct batadv_tt_global_entry *tt_global_entry,
@@ -2891,13 +2892,13 @@ batadv_tt_global_del_orig_list(struct batadv_tt_global_entry *tt_global_entry)
 }
 
 /**
- * batadv_tt_global_del_orig_node() - remove orig_node from a global tt entry
+ * batadv_tt_global_del_orig_node() - remove @orig_node from a global tt entry
  * @bat_priv: the bat priv with all the mesh interface information
- * @tt_global_entry: the global entry to remove the orig_node from
+ * @tt_global_entry: the global entry to remove the @orig_node from
  * @orig_node: the originator announcing the client
  * @message: message to append to the log on deletion
  *
- * Remove the given orig_node and its according orig_entry from the given
+ * Remove the given @orig_node and its according orig_entry from the given
  * global tt entry.
  */
 static void
@@ -2987,8 +2988,8 @@ batadv_tt_global_del_roaming(struct batadv_priv *bat_priv,
  * @addr: the mac address of the client
  * @vid: VLAN identifier
  * @message: a message explaining the reason for deleting the client to print
- *  for debugging purpose
- * @roaming: true if the deletion has been triggered by a roaming event
+ *           for debugging purpose
+ * @roaming: %true if the deletion has been triggered by a roaming event
  */
 static void batadv_tt_global_del(struct batadv_priv *bat_priv,
 				 struct batadv_orig_node *orig_node,
@@ -3050,7 +3051,7 @@ out:
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: the originator owning the entries to remove
  * @match_vid: the VLAN identifier to match. If negative all the entries will be
- *  removed
+ *             removed
  * @message: debug message to print as "reason"
  */
 void batadv_tt_global_del_orig(struct batadv_priv *bat_priv,
@@ -3070,11 +3071,13 @@ void batadv_tt_global_del_orig(struct batadv_priv *bat_priv,
 	if (!hash)
 		return;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(tt_common_entry, safe,
 					  head, hash_entry) {
 			/* remove only matching entries */
@@ -3099,8 +3102,9 @@ void batadv_tt_global_del_orig(struct batadv_priv *bat_priv,
 				batadv_tt_global_entry_put(tt_global);
 			}
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 	clear_bit(BATADV_ORIG_CAPA_HAS_TT, &orig_node->capa_initialized);
 }
 
@@ -3110,8 +3114,8 @@ void batadv_tt_global_del_orig(struct batadv_priv *bat_priv,
  * @tt_global: global TT entry under consideration
  * @msg: storage for a pointer to a human readable reason on return
  *
- * Return: true if the entry should be purged because its roaming or temporary
- *  timer has elapsed; false otherwise
+ * Return: %true if the entry should be purged because its roaming or temporary
+ *  timer has elapsed; %false otherwise
  */
 static bool batadv_tt_global_to_purge(struct batadv_tt_global_entry *tt_global,
 				      char **msg)
@@ -3141,8 +3145,7 @@ static bool batadv_tt_global_to_purge(struct batadv_tt_global_entry *tt_global,
  * batadv_tt_global_purge() - purge expired global translation table entries
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Iterate over the global translation table and drop every entry that the
- * roaming or temporary timer has expired for.
+ * An entry is expired when its roaming or temporary timer has elapsed.
  */
 static void batadv_tt_global_purge(struct batadv_priv *bat_priv)
 {
@@ -3155,11 +3158,13 @@ static void batadv_tt_global_purge(struct batadv_priv *bat_priv)
 	char *msg = NULL;
 	u32 i;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(tt_common, node_tmp, head,
 					  hash_entry) {
 			tt_global = container_of(tt_common,
@@ -3179,16 +3184,14 @@ static void batadv_tt_global_purge(struct batadv_priv *bat_priv)
 
 			batadv_tt_global_entry_put(tt_global);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 }
 
 /**
  * batadv_tt_global_table_free() - release the global translation table
  * @bat_priv: the bat priv with all the mesh interface information
- *
- * Drop every entry of the global TT hash, free their references and finally
- * release the hashtable itself.
  */
 static void batadv_tt_global_table_free(struct batadv_priv *bat_priv)
 {
@@ -3205,11 +3208,13 @@ static void batadv_tt_global_table_free(struct batadv_priv *bat_priv)
 
 	hash = bat_priv->tt.global_hash;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(tt_common_entry, node_tmp,
 					  head, hash_entry) {
 			hlist_del_rcu(&tt_common_entry->hash_entry);
@@ -3218,8 +3223,9 @@ static void batadv_tt_global_table_free(struct batadv_priv *bat_priv)
 						 common);
 			batadv_tt_global_entry_put(tt_global);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 
 	batadv_hash_destroy(hash);
 
@@ -3232,8 +3238,8 @@ static void batadv_tt_global_table_free(struct batadv_priv *bat_priv)
  * @tt_local_entry: local TT entry of one local client
  * @tt_global_entry: global TT entry of the remote client
  *
- * Return: true if traffic between the two clients should be dropped because
- *  either both are WiFi clients or both carry the ISOLATION flag; false
+ * Return: %true if traffic between the two clients should be dropped because
+ *  either both are WiFi clients or both carry the ISOLATION flag; %false
  *  otherwise
  */
 static bool
@@ -3266,12 +3272,12 @@ _batadv_is_ap_isolated(struct batadv_tt_local_entry *tt_local_entry,
  * @vid: VLAN identifier
  *
  * Return: a pointer to the originator that was selected as destination in the
- * mesh for contacting the client 'addr', NULL otherwise.
+ * mesh for contacting the client @addr, %NULL otherwise.
  * In case of multiple originators serving the same client, the function returns
  * the best one (best in terms of metric towards the destination node).
  * The returned object has an increased refcounter.
  *
- * If the two clients are AP isolated the function returns NULL.
+ * If the two clients are AP isolated the function returns %NULL.
  */
 struct batadv_orig_node *batadv_transtable_search(struct batadv_priv *bat_priv,
 						  const u8 *src,
@@ -3322,8 +3328,8 @@ out:
 }
 
 /**
- * batadv_tt_global_crc() - calculates the checksum of the local table belonging
- *  to the given orig_node
+ * batadv_tt_global_crc() - calculates the checksum of the global table belonging
+ *  to the given @orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: originator for which the CRC should be computed
  * @vid: VLAN identifier for which the CRC32 has to be computed
@@ -3427,15 +3433,15 @@ static u32 batadv_tt_global_crc(struct batadv_priv *bat_priv,
  * batadv_tt_local_announced() - check if local entry is announced and get its
  *  committed sync flags
  * @tt_common: local TT entry to check
- * @flags: a pointer to store the committed BATADV_TT_SYNC_MASK flags to
- *  (optional). No other flags of the entry are returned
+ * @flags: a pointer to store the committed %BATADV_TT_SYNC_MASK flags to
+ *         (optional). No other flags of the entry are returned
  *
  * The flags of an entry can be modified at any time by
  * batadv_tt_local_refresh(). The other nodes only learn about it when the
  * queued ADD is committed. The CRC and the full table responses must therefore
  * use the flags of the last committed ADD and not the current ones.
  *
- * Return: true if the entry is part of the announced local table, false if it
+ * Return: %true if the entry is part of the announced local table, %false if it
  * is still waiting for the commit of its ADD.
  */
 static bool batadv_tt_local_announced(struct batadv_tt_common_entry *tt_common,
@@ -3568,7 +3574,7 @@ static void batadv_tt_req_list_free(struct batadv_priv *bat_priv)
  * @tt_buff_len: length of @tt_buff in bytes
  *
  * Replace the previously cached TT payload of @orig_node with a copy of
- * @tt_buff. The buffer is left untouched when @tt_buff_len is 0 so that
+ * @tt_buff. The buffer is left untouched when @tt_buff_len is %0 so that
  * empty OGM updates do not discard the previously cached data.
  */
 static void batadv_tt_save_orig_buffer(struct batadv_priv *bat_priv,
@@ -3618,7 +3624,7 @@ static void batadv_tt_req_purge(struct batadv_priv *bat_priv)
  * @orig_node: orig node this request is being issued for
  *
  * Return: the pointer to the new tt_req_node struct if no request
- * has already been issued for this orig_node, NULL otherwise.
+ * has already been issued for this @orig_node, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tt_req_node * __must_check
@@ -3655,13 +3661,13 @@ unlock:
  * batadv_tt_local_valid() - verify local tt entry and get committed sync flags
  * @entry_ptr: to be checked local tt entry
  * @data_ptr: not used but definition required to satisfy the callback prototype
- * @flags: a pointer to store the committed BATADV_TT_SYNC_MASK flags of this
- *  client to. No other flags of the entry are returned
+ * @flags: a pointer to store the committed %BATADV_TT_SYNC_MASK flags of this
+ *         client to. No other flags of the entry are returned
  *
  * Checks the validity of the given local TT entry. If it is, then the provided
- * flags pointer is updated.
+ * @flags pointer is updated.
  *
- * Return: true if the entry is a valid, false otherwise.
+ * Return: %true if the entry is a valid, %false otherwise.
  */
 static bool batadv_tt_local_valid(void *entry_ptr,
 				  const void *data_ptr,
@@ -3675,14 +3681,13 @@ static bool batadv_tt_local_valid(void *entry_ptr,
 /**
  * batadv_tt_global_valid() - verify global tt entry and get flags
  * @entry_ptr: to be checked global tt entry
- * @data_ptr: an orig_node object (may be NULL)
+ * @data_ptr: the orig_node which has to announce the entry
  * @flags: a pointer to store TT flags for this client to
  *
  * Checks the validity of the given global TT entry. If it is, then the provided
- * flags pointer is updated either with the common (summed) TT flags if data_ptr
- * is NULL or the specific, per originator TT flags otherwise.
+ * @flags pointer is updated with the per originator TT flags of @data_ptr.
  *
- * Return: true if the entry is valid and announced by @data_ptr, false
+ * Return: %true if the entry is valid and announced by @data_ptr, %false
  * otherwise.
  */
 static bool batadv_tt_global_valid(void *entry_ptr,
@@ -3712,16 +3717,16 @@ static bool batadv_tt_global_valid(void *entry_ptr,
  *  specified tt hash
  * @bat_priv: the bat priv with all the mesh interface information
  * @hash: hash table containing the tt entries
- * @tt_len: expected tvlv tt data buffer length in number of bytes
  * @tvlv_buff: pointer to the buffer to fill with the TT data
+ * @tt_len: expected tvlv tt data buffer length in number of bytes
  * @valid_cb: function to filter tt change entries and to return committed
- *  BATADV_TT_SYNC_MASK flags of this client
+ *            %BATADV_TT_SYNC_MASK flags of this client
  * @cb_data: data passed to the filter function as argument
  *
- * Fills the tvlv buff with the tt entries from the specified hash. If valid_cb
- * is not provided then this becomes a no-op.
+ * Fills the tvlv buff with the tt entries from the specified @hash. If
+ * @valid_cb is not provided then this becomes a no-op.
  *
- * Return: Remaining unused length in tvlv_buff.
+ * Return: Remaining unused length in @tvlv_buff.
  */
 static u16 batadv_tt_tvlv_generate(struct batadv_priv *bat_priv,
 				   struct batadv_hashtable *hash,
@@ -3781,7 +3786,7 @@ static u16 batadv_tt_tvlv_generate(struct batadv_priv *bat_priv,
  * @tt_vlan: pointer to the first tvlv VLAN entry
  * @num_vlan: number of tvlv VLAN entries
  *
- * Return: true if all the received CRCs match the locally stored ones, false
+ * Return: %true if all the received CRCs match the locally stored ones, %false
  * otherwise
  */
 static bool batadv_tt_global_check_crc(struct batadv_orig_node *orig_node,
@@ -3850,7 +3855,8 @@ static void batadv_tt_local_update_crc(struct batadv_priv *bat_priv)
 }
 
 /**
- * batadv_tt_global_update_crc() - update all the global CRCs for this orig_node
+ * batadv_tt_global_update_crc() - update all the global CRCs for
+ *  this @orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: the orig_node for which the CRCs have to be updated
  */
@@ -3883,10 +3889,10 @@ static void batadv_tt_global_update_crc(struct batadv_priv *bat_priv,
  * @ttvn: the version number that the source of the message is looking for
  * @tt_vlan: pointer to the first tvlv VLAN object to request
  * @num_vlan: number of tvlv VLAN entries
- * @full_table: ask for the entire translation table if true, while only for the
- *  last TT diff otherwise
+ * @full_table: ask for the entire translation table if %true, while only for
+ *              the last TT diff otherwise
  *
- * Return: true if the TT Request was sent, false otherwise
+ * Return: %true if the TT Request was sent, %false otherwise
  */
 static bool batadv_send_tt_request(struct batadv_priv *bat_priv,
 				   struct batadv_orig_node *dst_orig_node,
@@ -3969,7 +3975,7 @@ out:
  * @req_src: mac address of tt request sender
  * @req_dst: mac address of tt request recipient
  *
- * Return: true if tt request reply was sent, false otherwise.
+ * Return: %true if tt request reply was sent, %false otherwise.
  */
 static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 					  struct batadv_tvlv_tt_data *tt_data,
@@ -4102,7 +4108,7 @@ out:
  * @tt_data: tt data containing the tt request information
  * @req_src: mac address of tt request sender
  *
- * Return: always true because the request was addressed to this node and must
+ * Return: always %true because the request was addressed to this node and must
  * not be re-routed.
  */
 static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
@@ -4222,8 +4228,8 @@ out:
  * @req_src: mac address of tt request sender
  * @req_dst: mac address of tt request recipient
  *
- * Return: true if tt request reply was sent or the request was addressed to
- * this node, false otherwise.
+ * Return: %true if tt request reply was sent or the request was addressed to
+ * this node, %false otherwise.
  */
 static bool batadv_send_tt_response(struct batadv_priv *bat_priv,
 				    struct batadv_tvlv_tt_data *tt_data,
@@ -4243,9 +4249,8 @@ static bool batadv_send_tt_response(struct batadv_priv *bat_priv,
  * @tt_num_changes: number of entries in @tt_change
  * @ttvn: TTVN of @orig_node corresponding to @tt_change
  *
- * Walk @tt_change and add/remove the announced clients in the global TT.
- * Abort early without marking the @orig_node TT as initialized if adding
- * an entry fails, so that the next TT request can re-sync the full table.
+ * The TT of @orig_node is not marked as initialized when adding an entry
+ * fails. The next TT request can then re-sync the full table.
  */
 static void _batadv_tt_update_changes(struct batadv_priv *bat_priv,
 				      struct batadv_orig_node *orig_node,
@@ -4359,7 +4364,7 @@ static void batadv_tt_update_changes(struct batadv_priv *bat_priv,
  * @addr: the mac address of the client to check
  * @vid: VLAN identifier
  *
- * Return: true if the client is served by this node, false otherwise.
+ * Return: %true if the client is served by this node, %false otherwise.
  */
 bool batadv_is_my_client(struct batadv_priv *bat_priv, const u8 *addr,
 			 unsigned short vid)
@@ -4387,7 +4392,7 @@ bool batadv_is_my_client(struct batadv_priv *bat_priv, const u8 *addr,
 /**
  * batadv_handle_tt_response() - process incoming tt reply
  * @bat_priv: the bat priv with all the mesh interface information
- * @tt_data: tt data containing the tt request information
+ * @tt_data: tt data containing the tt response information
  * @resp_src: mac address of tt reply sender
  * @num_entries: number of tt change entries appended to the tt data
  */
@@ -4492,7 +4497,7 @@ static void batadv_tt_roam_purge(struct batadv_priv *bat_priv)
  * maximum number of possible roaming phases. In this case the ROAMING_ADV
  * will not be sent.
  *
- * Return: true if the ROAMING_ADV can be sent, false otherwise
+ * Return: %true if the ROAMING_ADV can be sent, %false otherwise
  */
 static bool batadv_tt_check_roam_count(struct batadv_priv *bat_priv,
 				       const u8 *client, u16 vid)
@@ -4595,7 +4600,7 @@ out:
  *
  * Purge timed-out entries from the local and global TT, drop stale TT
  * requests and roaming clients, and reschedule the next run after
- * BATADV_TT_WORK_PERIOD milliseconds.
+ * %BATADV_TT_WORK_PERIOD milliseconds.
  */
 static void batadv_tt_purge(struct work_struct *work)
 {
@@ -4643,16 +4648,17 @@ void batadv_tt_free(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_local: the local TT entry to remove
  *
- * Only an entry which is marked as BATADV_TT_CLIENT_PENDING and whose DEL was
+ * Only an entry which is marked as %BATADV_TT_CLIENT_PENDING and whose DEL was
  * queued is removed. An entry which still waits for its DEL (del_unqueued) must
  * stay in the local table until batadv_tt_local_purge_list() was able to queue
  * it.
  *
- * The caller must hold the hash bucket list_lock and the flags_lock of the
- * entry. It must have checked that the entry is still part of the local table.
+ * Context: The caller must hold the hash bucket list_lock and the flags_lock of
+ * the entry. It must have checked that the entry is still part of the local
+ * table.
  *
- * Return: true if the entry was unhashed and the caller has to drop the
- * reference of the hash after it released the flags_lock, false otherwise.
+ * Return: %true if the entry was unhashed and the caller has to drop the
+ * reference of the hash after it released the flags_lock, %false otherwise.
  */
 static bool
 batadv_tt_local_unhash_pending(struct batadv_priv *bat_priv,
@@ -4686,22 +4692,21 @@ batadv_tt_local_unhash_pending(struct batadv_priv *bat_priv,
  * change set was taken stays in its current state until its own change is
  * committed with a later ttvn.
  *
- * An ADD finishes the BATADV_TT_CLIENT_NEW state of the entry and it is counted
- * as part of the local table from now on. Its sync flags are stored as the
- * ones known by the other nodes. A DEL removes the entry which is marked as
- * BATADV_TT_CLIENT_PENDING from the local table.
+ * An ADD finishes the %BATADV_TT_CLIENT_NEW state of the entry and it is
+ * counted as part of the local table from now on. Its sync flags are stored as
+ * the ones known by the other nodes. A DEL removes the entry which is marked as
+ * %BATADV_TT_CLIENT_PENDING from the local table.
  *
  * The entry is not protected by bat_priv->tt.commit_lock against a concurrent
  * refresh and removal. The client of a committed DEL can therefore be detected
  * again after the change set was taken. Its entry is then no longer
- * BATADV_TT_CLIENT_PENDING or it was marked for removal again without a queued
- * DEL (del_unqueued). Such an entry must stay hashed because its ADD is queued
- * for a later ttvn. But the other nodes remove the client with the new ttvn.
- * The entry is therefore brought back into the BATADV_TT_CLIENT_NEW state and
- * is not counted as part of the local table until its ADD is committed.
+ * %BATADV_TT_CLIENT_PENDING or it was marked for removal again without a queued
+ * DEL (&batadv_tt_local_entry.del_unqueued). Such an entry stays hashed for its
+ * ADD which is queued for a later ttvn. It is brought back into the
+ * %BATADV_TT_CLIENT_NEW state.
  *
- * The caller must hold tt->commit_lock. It is the one which took @change from
- * the queued changes of the new ttvn.
+ * Context: The caller must hold tt->commit_lock. It is the one which took
+ * @change from the queued changes of the new ttvn.
  */
 static void
 batadv_tt_local_commit_change(struct batadv_priv *bat_priv,
@@ -4793,14 +4798,14 @@ batadv_tt_local_commit_change(struct batadv_priv *bat_priv,
  *  clients
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Iterate over the local TT and physically remove every entry that has been
- * marked as BATADV_TT_CLIENT_PENDING and whose DEL was queued. An entry which
- * still waits for its DEL (del_unqueued) stays in the local table.
+ * Only an entry which is marked as %BATADV_TT_CLIENT_PENDING and whose DEL was
+ * queued is removed. An entry which still waits for its DEL
+ * (&batadv_tt_local_entry.del_unqueued) stays in the local table.
  *
- * The caller must hold tt->commit_lock and has to commit the queued changes
- * right away. The DEL of each removed entry is still queued because no commit
- * could have taken it since the entry was marked. All removals are therefore
- * announced with the next ttvn.
+ * Context: The caller must hold tt->commit_lock and has to commit the queued
+ * changes right away. The DEL of each removed entry is still queued because no
+ * commit could have taken it since the entry was marked. All removals are
+ * therefore announced with the next ttvn.
  */
 static void batadv_tt_local_purge_pending_clients(struct batadv_priv *bat_priv)
 	__must_hold(&bat_priv->tt.commit_lock)
@@ -4818,11 +4823,13 @@ static void batadv_tt_local_purge_pending_clients(struct batadv_priv *bat_priv)
 	if (!hash)
 		return;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(tt_common, node_tmp, head,
 					  hash_entry) {
 			bool unhashed;
@@ -4840,8 +4847,9 @@ static void batadv_tt_local_purge_pending_clients(struct batadv_priv *bat_priv)
 
 			batadv_tt_local_entry_put(tt_local);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 }
 
 /**
@@ -4849,7 +4857,7 @@ static void batadv_tt_local_purge_pending_clients(struct batadv_priv *bat_priv)
  *  which have been queued in the time since the last commit
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Caller must hold tt->commit_lock.
+ * Context: The caller must hold tt->commit_lock.
  */
 static void batadv_tt_local_commit_changes_nolock(struct batadv_priv *bat_priv)
 	__must_hold(&bat_priv->tt.commit_lock)
@@ -4915,7 +4923,8 @@ void batadv_tt_local_commit_changes(struct batadv_priv *bat_priv)
  * @dst: destination mac address of packet
  * @vid: vlan id of packet
  *
- * Return: true when src+dst(+vid) pair should be isolated, false otherwise
+ * Return: %true when @src + @dst (+ @vid) pair should be isolated, %false
+ * otherwise
  */
 bool batadv_is_ap_isolated(struct batadv_priv *bat_priv, const u8 *src,
 			   const u8 *dst, unsigned short vid)
@@ -5042,7 +5051,7 @@ request_table:
  * @addr: the mac address of the client to check
  * @vid: VLAN identifier
  *
- * Return: true if we know that the client has moved from its old originator
+ * Return: %true if we know that the client has moved from its old originator
  * to another one. This entry is still kept for consistency purposes and will be
  * deleted later by a DEL or because of timeout
  */
@@ -5069,7 +5078,7 @@ bool batadv_tt_global_client_is_roaming(struct batadv_priv *bat_priv,
  * @addr: the mac address of the local client to query
  * @vid: VLAN identifier
  *
- * Return: true if the local client is known to be roaming (it is not served by
+ * Return: %true if the local client is known to be roaming (it is not served by
  * this node anymore) or not. If yes, the client is still present in the table
  * to keep the latter consistent with the node TTVN
  */
@@ -5097,7 +5106,7 @@ bool batadv_tt_local_client_is_roaming(struct batadv_priv *bat_priv,
  * @addr: mac address of the client
  * @vid: VLAN id of the new temporary global translation table
  *
- * Return: true when temporary tt entry could be added, false otherwise
+ * Return: %true when temporary tt entry could be added, %false otherwise
  */
 bool batadv_tt_add_temporary_global_entry(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig_node,
@@ -5127,8 +5136,8 @@ bool batadv_tt_add_temporary_global_entry(struct batadv_priv *bat_priv,
  *  maximum packet size that can be transported through the mesh
  * @mesh_iface: netdev struct of the mesh interface
  *
- * Remove entries older than 'timeout' and half timeout if more entries need
- * to be removed.
+ * Remove entries older than half of %BATADV_TT_LOCAL_TIMEOUT and halve the
+ * timeout again if more entries need to be removed.
  */
 void batadv_tt_local_resize_to_mtu(struct net_device *mesh_iface)
 {
@@ -5170,8 +5179,8 @@ void batadv_tt_local_resize_to_mtu(struct net_device *mesh_iface)
  * batadv_tt_tvlv_ogm_handler_v1() - process incoming tt tvlv container
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
- * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
- * @tvlv_value: tvlv buffer containing the gateway data
+ * @flags: flags indicating the tvlv state (see &enum batadv_tvlv_handler_flags)
+ * @tvlv_value: tvlv buffer containing the tt data
  * @tvlv_value_len: tvlv buffer length
  */
 static void batadv_tt_tvlv_ogm_handler_v1(struct batadv_priv *bat_priv,
@@ -5214,7 +5223,7 @@ static void batadv_tt_tvlv_ogm_handler_v1(struct batadv_priv *bat_priv,
  * @tvlv_value: tvlv buffer containing the tt data
  * @tvlv_value_len: tvlv buffer length
  *
- * Return: NET_RX_DROP if the tt tvlv is to be re-routed, NET_RX_SUCCESS
+ * Return: %NET_RX_DROP if the tt tvlv is to be re-routed, %NET_RX_SUCCESS
  * otherwise.
  */
 static int batadv_tt_tvlv_unicast_handler_v1(struct batadv_priv *bat_priv,
@@ -5297,7 +5306,7 @@ static int batadv_tt_tvlv_unicast_handler_v1(struct batadv_priv *bat_priv,
  * @tvlv_value: tvlv buffer containing the tt data
  * @tvlv_value_len: tvlv buffer length
  *
- * Return: NET_RX_DROP if the tt roam tvlv is to be re-routed, NET_RX_SUCCESS
+ * Return: %NET_RX_DROP if the tt roam tvlv is to be re-routed, %NET_RX_SUCCESS
  * otherwise.
  */
 static int batadv_roam_tvlv_unicast_handler_v1(struct batadv_priv *bat_priv,
@@ -5342,7 +5351,7 @@ out:
  * batadv_tt_init() - initialise the translation table internals
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or negative error number in case of failure.
+ * Return: %0 on success or negative error number in case of failure.
  */
 int batadv_tt_init(struct batadv_priv *bat_priv)
 {
@@ -5382,7 +5391,7 @@ int batadv_tt_init(struct batadv_priv *bat_priv)
  * @addr: the mac address of the client
  * @vid: the identifier of the VLAN where this client is connected
  *
- * Return: true if the client is marked with the TT_CLIENT_ISOLA flag, false
+ * Return: %true if the client is marked with the TT_CLIENT_ISOLA flag, %false
  * otherwise
  */
 bool batadv_tt_global_is_isolated(struct batadv_priv *bat_priv,
@@ -5405,7 +5414,7 @@ bool batadv_tt_global_is_isolated(struct batadv_priv *bat_priv,
 /**
  * batadv_tt_cache_init() - Initialize tt memory object cache
  *
- * Return: 0 on success or negative error number in case of failure.
+ * Return: %0 on success or negative error number in case of failure.
  */
 int __init batadv_tt_cache_init(void)
 {

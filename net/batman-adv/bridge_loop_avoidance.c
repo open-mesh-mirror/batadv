@@ -8,6 +8,7 @@
 #include "main.h"
 
 #include <linux/atomic.h>
+#include <linux/bottom_half.h>
 #include <linux/bug.h>
 #include <linux/byteorder/generic.h>
 #include <linux/compiler.h>
@@ -98,7 +99,7 @@ static inline u32 batadv_choose_backbone_gw(const void *data, u32 size)
  * @node: list node of the backbone gateway to compare
  * @data2: &struct batadv_bla_backbone_gw_key to compare with
  *
- * Return: true if the backbone gateway has the given key, false otherwise
+ * Return: %true if the backbone gateway has the given key, %false otherwise
  */
 static bool batadv_compare_backbone_gw(const struct hlist_node *node,
 				       const void *data2)
@@ -122,7 +123,7 @@ static bool batadv_compare_backbone_gw(const struct hlist_node *node,
  * @node: list node of the claim to compare
  * @data2: &struct batadv_bla_claim_key to compare with
  *
- * Return: true if the claim has the given key, false otherwise
+ * Return: %true if the claim has the given key, %false otherwise
  */
 static bool batadv_compare_claim(const struct hlist_node *node,
 				 const void *data2)
@@ -142,8 +143,30 @@ static bool batadv_compare_claim(const struct hlist_node *node,
 }
 
 /**
- * batadv_backbone_gw_release() - release backbone gw from lists and queue for
- *  free after rcu grace period
+ * batadv_compare_claim_entry() - check if a hash node is a specific claim
+ * @node: list node of the claim stored in the bucket
+ * @data2: &batadv_bla_claim.key of the claim which is looked for
+ *
+ * Unlike batadv_compare_claim(), this only matches the very object which
+ * embeds the key passed as @data2 and not just any claim with the same key. It
+ * is meant for batadv_hash_remove() callers which must not unlink a claim they
+ * did not look up themselves.
+ *
+ * Return: %true if @node belongs to the claim of @data2, %false otherwise
+ */
+static bool batadv_compare_claim_entry(const struct hlist_node *node,
+				       const void *data2)
+{
+	const struct batadv_bla_claim *claim;
+
+	claim = container_of(data2, struct batadv_bla_claim, key);
+
+	return node == &claim->hash_entry;
+}
+
+/**
+ * batadv_backbone_gw_release() - release backbone gw and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the backbone gw
  */
 static void batadv_backbone_gw_release(struct kref *ref)
@@ -170,8 +193,8 @@ static void batadv_backbone_gw_put(struct batadv_bla_backbone_gw *backbone_gw)
 }
 
 /**
- * batadv_claim_release() - release claim from lists and queue for free after
- *  rcu grace period
+ * batadv_claim_release() - release claim and queue for free after rcu grace
+ *  period
  * @ref: kref pointer of the claim
  */
 static void batadv_claim_release(struct kref *ref)
@@ -212,7 +235,7 @@ static void batadv_claim_put(struct batadv_bla_claim *claim)
  * @bat_priv: the bat priv with all the mesh interface information
  * @key: key of the searched claim
  *
- * Return: claim if found or NULL otherwise.
+ * Return: claim if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_bla_claim * __must_check
@@ -253,7 +276,7 @@ batadv_claim_hash_find(struct batadv_priv *bat_priv,
  * @addr: the address of the originator
  * @vid: the VLAN ID
  *
- * Return: backbone gateway if found or NULL otherwise.
+ * Return: backbone gateway if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_bla_backbone_gw * __must_check
@@ -293,6 +316,27 @@ batadv_backbone_hash_find(struct batadv_priv *bat_priv, const u8 *addr,
 }
 
 /**
+ * batadv_bla_claim_has_backbone_gw() - check if claim belongs to a backbone gw
+ * @claim: claim to check
+ * @backbone_gw: backbone gateway to compare with
+ *
+ * Return: %true if @claim is currently assigned to @backbone_gw, %false
+ * otherwise
+ */
+static bool
+batadv_bla_claim_has_backbone_gw(struct batadv_bla_claim *claim,
+				 const struct batadv_bla_backbone_gw *backbone_gw)
+{
+	bool ret;
+
+	spin_lock_bh(&claim->backbone_lock);
+	ret = claim->backbone_gw == backbone_gw;
+	spin_unlock_bh(&claim->backbone_lock);
+
+	return ret;
+}
+
+/**
  * batadv_bla_del_backbone_claims() - delete all claims for a backbone
  * @backbone_gw: backbone gateway where the claims should be removed
  */
@@ -310,22 +354,26 @@ batadv_bla_del_backbone_claims(struct batadv_bla_backbone_gw *backbone_gw)
 	if (!hash)
 		return;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(claim, node_tmp,
 					  head, hash_entry) {
-			if (claim->backbone_gw != backbone_gw)
+			if (!batadv_bla_claim_has_backbone_gw(claim,
+							      backbone_gw))
 				continue;
 
 			hlist_del_rcu(&claim->hash_entry);
 			atomic_inc(&hash->generation);
 			batadv_claim_put(claim);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 }
 
 /**
@@ -481,7 +529,7 @@ static void batadv_bla_loopdetect_report(struct work_struct *work)
  * @vid: the VLAN ID
  * @own_backbone: set if the requested backbone is local
  *
- * Return: the (possibly created) backbone gateway or NULL on error.
+ * Return: the (possibly created) backbone gateway or %NULL on error.
  * The returned object has an increased refcounter.
  */
 static struct batadv_bla_backbone_gw * __must_check
@@ -581,7 +629,7 @@ batadv_bla_update_own_backbone_gw(struct batadv_priv *bat_priv,
 /**
  * batadv_bla_answer_request() - answer a bla request by sending own claims
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: interface where the request came on
+ * @primary_if: the selected primary interface
  * @vid: the vid where the request came on
  *
  * Repeat all of our own claims, and finally send an ANNOUNCE frame
@@ -614,7 +662,8 @@ static void batadv_bla_answer_request(struct batadv_priv *bat_priv,
 		rcu_read_lock();
 		hlist_for_each_entry_rcu(claim, head, hash_entry) {
 			/* only own claims are interesting */
-			if (claim->backbone_gw != backbone_gw)
+			if (!batadv_bla_claim_has_backbone_gw(claim,
+							      backbone_gw))
 				continue;
 
 			batadv_bla_send_claim(bat_priv, claim->key.addr,
@@ -808,41 +857,33 @@ batadv_bla_claim_get_backbone_gw(struct batadv_bla_claim *claim)
 /**
  * batadv_bla_del_claim() - delete a claim from the claim hash
  * @bat_priv: the bat priv with all the mesh interface information
- * @mac: mac address of the claim to be removed
- * @vid: VLAN id for the claim to be removed
+ * @claim: the claim to be removed
+ *
+ * Only this claim object is removed. A claim which was added with the same
+ * key after @claim was removed by another context stays in the hash.
+ *
+ * Return: %true if @claim was removed from the claim hash, %false if it was
+ * already removed by another context
  */
-static void batadv_bla_del_claim(struct batadv_priv *bat_priv,
-				 const u8 *mac, const unsigned short vid)
+static bool batadv_bla_del_claim(struct batadv_priv *bat_priv,
+				 struct batadv_bla_claim *claim)
 {
-	struct batadv_bla_claim *claim_removed_entry;
 	struct hlist_node *claim_removed_node;
-	struct batadv_bla_claim_key claim_key;
-	struct batadv_bla_claim *claim;
-
-	ether_addr_copy(claim_key.addr, mac);
-	claim_key.vid = vid;
-	claim = batadv_claim_hash_find(bat_priv, &claim_key);
-	if (!claim)
-		return;
 
 	batadv_dbg(BATADV_DBG_BLA, bat_priv, "%s(): %pM, vid %d\n", __func__,
-		   mac, batadv_print_vid(vid));
+		   claim->key.addr, batadv_print_vid(claim->key.vid));
 
 	claim_removed_node = batadv_hash_remove(bat_priv->bla.claim_hash,
-						batadv_compare_claim,
+						batadv_compare_claim_entry,
 						batadv_choose_claim,
 						&claim->key);
 	if (!claim_removed_node)
-		goto free_claim;
+		return false;
 
 	/* reference from the hash is gone */
-	claim_removed_entry = hlist_entry(claim_removed_node,
-					  struct batadv_bla_claim, hash_entry);
-	batadv_claim_put(claim_removed_entry);
-
-free_claim:
-	/* don't need the reference from hash_find() anymore */
 	batadv_claim_put(claim);
+
+	return true;
 }
 
 /**
@@ -852,7 +893,7 @@ free_claim:
  * @backbone_addr: originator address of the sender (Ethernet source MAC)
  * @vid: the VLAN ID of the frame
  *
- * Return: true if handled
+ * Return: %true if handled
  */
 static bool batadv_handle_announce(struct batadv_priv *bat_priv,
 				   const u8 *an_addr, const u8 *backbone_addr,
@@ -915,7 +956,7 @@ static bool batadv_handle_announce(struct batadv_priv *bat_priv,
  * @ethhdr: ethernet header of a packet
  * @vid: the VLAN ID of the frame
  *
- * Return: true if handled
+ * Return: %true if handled
  */
 static bool batadv_handle_request(struct batadv_priv *bat_priv,
 				  struct batadv_hard_iface *primary_if,
@@ -941,32 +982,63 @@ static bool batadv_handle_request(struct batadv_priv *bat_priv,
 }
 
 /**
+ * batadv_bla_unclaim() - delete a claim and announce it when it is our own
+ * @bat_priv: the bat priv with all the mesh interface information
+ * @primary_if: the primary hard interface of this batman mesh interface, may be
+ *              %NULL to suppress the UNCLAIM frame
+ * @backbone_addr: originator address of the backbone of the claim
+ * @claim: the claim to be removed
+ */
+static void batadv_bla_unclaim(struct batadv_priv *bat_priv,
+			       struct batadv_hard_iface *primary_if,
+			       const u8 *backbone_addr,
+			       struct batadv_bla_claim *claim)
+{
+	/* The UNCLAIM frame only contains the key. It must not be sent for an
+	 * already removed claim because it would delete a new claim with the
+	 * same key on the other backbone gateways.
+	 */
+	if (!batadv_bla_del_claim(bat_priv, claim))
+		return;
+
+	/* announce the removal if it is our own */
+	if (primary_if && batadv_compare_eth(backbone_addr,
+					     primary_if->net_dev->dev_addr))
+		batadv_bla_send_claim(bat_priv, claim->key.addr,
+				      claim->key.vid,
+				      BATADV_CLAIM_TYPE_UNCLAIM);
+}
+
+/**
  * batadv_handle_unclaim() - check for UNCLAIM frame
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: the primary hard interface of this batman mesh interface
  * @backbone_addr: originator address of the backbone (Ethernet source)
  * @claim_addr: Client to be unclaimed (ARP sender HW MAC)
  * @vid: the VLAN ID of the frame
  *
- * Return: true if handled
+ * Return: %true if handled
  */
 static bool batadv_handle_unclaim(struct batadv_priv *bat_priv,
-				  struct batadv_hard_iface *primary_if,
 				  const u8 *backbone_addr, const u8 *claim_addr,
 				  unsigned short vid)
 {
-	/* unclaim in any case if it is our own */
-	if (primary_if && batadv_compare_eth(backbone_addr,
-					     primary_if->net_dev->dev_addr))
-		batadv_bla_send_claim(bat_priv, claim_addr, vid,
-				      BATADV_CLAIM_TYPE_UNCLAIM);
+	struct batadv_bla_claim_key claim_key;
+	struct batadv_bla_claim *claim;
 
 	/* this must be an UNCLAIM frame */
 	batadv_dbg(BATADV_DBG_BLA, bat_priv,
 		   "%s(): UNCLAIM %pM on vid %d (sent by %pM)...\n", __func__,
 		   claim_addr, batadv_print_vid(vid), backbone_addr);
 
-	batadv_bla_del_claim(bat_priv, claim_addr, vid);
+	ether_addr_copy(claim_key.addr, claim_addr);
+	claim_key.vid = vid;
+	claim = batadv_claim_hash_find(bat_priv, &claim_key);
+	if (!claim)
+		return true;
+
+	batadv_bla_del_claim(bat_priv, claim);
+	batadv_claim_put(claim);
+
 	return true;
 }
 
@@ -974,11 +1046,11 @@ static bool batadv_handle_unclaim(struct batadv_priv *bat_priv,
  * batadv_handle_claim() - check for CLAIM frame
  * @bat_priv: the bat priv with all the mesh interface information
  * @primary_if: the primary hard interface of this batman mesh interface
- * @backbone_addr: originator address of the backbone (Ethernet Source)
- * @claim_addr: client mac address to be claimed (ARP sender HW MAC)
+ * @backbone_addr: originator address of the backbone (ARP sender HW MAC)
+ * @claim_addr: client mac address to be claimed (Ethernet Source)
  * @vid: the VLAN ID of the frame
  *
- * Return: true if handled
+ * Return: %true if handled
  */
 static bool batadv_handle_claim(struct batadv_priv *bat_priv,
 				struct batadv_hard_iface *primary_if,
@@ -1024,9 +1096,9 @@ static bool batadv_handle_claim(struct batadv_priv *bat_priv,
  * if it is in the same mesh.
  *
  * Return:
- *	2  - if it is a claim packet and on the same group
- *	1  - if is a claim packet from another group
- *	0  - if it is not a claim packet
+ * * %2 - if it is a claim packet and on the same group
+ * * %1 - if is a claim packet from another group
+ * * %0 - if it is not a claim packet
  */
 static int batadv_check_claim_group(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
@@ -1098,7 +1170,7 @@ static int batadv_check_claim_group(struct batadv_priv *bat_priv,
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: true if it was a claim frame, otherwise return false to
+ * Return: %true if it was a claim frame, otherwise return %false to
  * tell the caller that it can use the frame on its own.
  */
 static bool batadv_bla_process_claim(struct batadv_priv *bat_priv,
@@ -1213,8 +1285,8 @@ static bool batadv_bla_process_claim(struct batadv_priv *bat_priv,
 			return true;
 		break;
 	case BATADV_CLAIM_TYPE_UNCLAIM:
-		if (batadv_handle_unclaim(bat_priv, primary_if,
-					  ethhdr->h_source, hw_src, vid))
+		if (batadv_handle_unclaim(bat_priv, ethhdr->h_source, hw_src,
+					  vid))
 			return true;
 		break;
 
@@ -1244,7 +1316,7 @@ static bool batadv_bla_process_claim(struct batadv_priv *bat_priv,
  * @now: whether the whole hash shall be wiped now
  *
  * Check when we last heard from other nodes, and remove them in case of
- * a time out, or clean all backbone gws if now is set.
+ * a time out, or clean all backbone gws if @now is set.
  */
 static void batadv_bla_purge_backbone_gw(struct batadv_priv *bat_priv, int now)
 {
@@ -1314,11 +1386,11 @@ purge_now:
 /**
  * batadv_bla_purge_claims() - Remove claims after a timeout or immediately
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: the selected primary interface, may be NULL if now is set
+ * @primary_if: the selected primary interface, may be %NULL if @now is set
  * @now: whether the whole hash shall be wiped now
  *
  * Check when we heard last time from our own claims, and remove them in case of
- * a time out, or clean all claims if now is set
+ * a time out, or clean all claims if @now is set
  */
 static void batadv_bla_purge_claims(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
@@ -1366,9 +1438,8 @@ purge_now:
 				   "%s(): %pM, vid %d\n", __func__,
 				   claim->key.addr, claim->key.vid);
 
-			batadv_handle_unclaim(bat_priv, primary_if,
-					      backbone_gw->key.orig,
-					      claim->key.addr, claim->key.vid);
+			batadv_bla_unclaim(bat_priv, primary_if,
+					   backbone_gw->key.orig, claim);
 skip:
 			batadv_backbone_gw_put(backbone_gw);
 			batadv_claim_put(claim);
@@ -1378,59 +1449,38 @@ skip:
 }
 
 /**
- * batadv_bla_update_orig_address() - Update the backbone gateways when the own
+ * batadv_bla_update_orig_address() - Purge the bla state when the own
  *  originator address changes
  * @bat_priv: the bat priv with all the mesh interface information
  * @primary_if: the new selected primary_if
- * @oldif: the old primary interface, may be NULL
+ * @oldif: the old primary interface, may be %NULL
+ *
+ * The own backbone gateways are hashed by the originator address. They can't
+ * be kept when another interface becomes the primary interface. All claims and
+ * backbone gateways are dropped and have to be learned again.
  */
 void batadv_bla_update_orig_address(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
 				    struct batadv_hard_iface *oldif)
 {
-	struct batadv_bla_backbone_gw *backbone_gw;
-	struct batadv_hashtable *hash;
-	struct hlist_head *head;
+	bool purge = false;
 	__be16 group;
-	int i;
 
 	/* reset bridge loop avoidance group id */
 	group = htons(crc16(0, primary_if->net_dev->dev_addr, ETH_ALEN));
 	bat_priv->bla.claim_dest.group = group;
 
-	/* purge everything when bridge loop avoidance is turned off */
+	if (oldif != primary_if)
+		purge = true;
+
 	if (!READ_ONCE(bat_priv->bridge_loop_avoidance))
-		oldif = NULL;
+		purge = true;
 
-	if (!oldif) {
-		batadv_bla_purge_claims(bat_priv, NULL, 1);
-		batadv_bla_purge_backbone_gw(bat_priv, 1);
-		return;
-	}
-
-	hash = bat_priv->bla.backbone_hash;
-	if (!hash)
+	if (!purge)
 		return;
 
-	for (i = 0; i < hash->size; i++) {
-		head = &hash->table[i];
-
-		rcu_read_lock();
-		hlist_for_each_entry_rcu(backbone_gw, head, hash_entry) {
-			/* own orig still holds the old value. */
-			if (!batadv_compare_eth(backbone_gw->key.orig,
-						oldif->net_dev->dev_addr))
-				continue;
-
-			ether_addr_copy(backbone_gw->key.orig,
-					primary_if->net_dev->dev_addr);
-			/* send an announce frame so others will ask for our
-			 * claims and update their tables.
-			 */
-			batadv_bla_send_announce(bat_priv, backbone_gw);
-		}
-		rcu_read_unlock();
-	}
+	batadv_bla_purge_claims(bat_priv, NULL, 1);
+	batadv_bla_purge_backbone_gw(bat_priv, 1);
 }
 
 /**
@@ -1479,8 +1529,9 @@ void batadv_bla_status_update(struct net_device *net_dev)
  * @work: kernel work struct
  *
  * periodic work to do:
- *  * purge structures when they are too old
- *  * send announcements
+ *
+ * * purge structures when they are too old
+ * * send announcements
  */
 static void batadv_bla_periodic_work(struct work_struct *work)
 {
@@ -1589,7 +1640,7 @@ static struct lock_class_key batadv_backbone_hash_lock_class_key;
  * batadv_bla_init() - initialize all bla structures
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success, < 0 on error.
+ * Return: %0 on success, < %0 on error.
  */
 int batadv_bla_init(struct batadv_priv *bat_priv)
 {
@@ -1659,7 +1710,7 @@ int batadv_bla_init(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: contains the multicast packet to be checked
  * @payload_offset: offset in the skb, marking the start of the data to be CRC'ed
- * @orig: originator mac address, NULL if unknown
+ * @orig: originator mac address, %NULL if unknown
  *
  * Check if it is on our broadcast list. Another gateway might have sent the
  * same packet because it is connected to the same backbone, so we have to
@@ -1670,7 +1721,7 @@ int batadv_bla_init(struct batadv_priv *bat_priv)
  * sent by another host, drop it. We allow equal packets from
  * the same host however as this might be intended.
  *
- * Return: true if a packet is in the duplicate list, false otherwise.
+ * Return: %true if a packet is in the duplicate list, %false otherwise.
  */
 static bool batadv_bla_check_duplist(struct batadv_priv *bat_priv,
 				     struct sk_buff *skb, int payload_offset,
@@ -1754,13 +1805,13 @@ out:
  * batadv_bla_check_ucast_duplist() - Check if a frame is in the broadcast dup.
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: contains the multicast packet to be checked, decapsulated from a
- *  unicast_packet
+ *       unicast_packet
  *
  * Check if it is on our broadcast list. Another gateway might have sent the
  * same packet because it is connected to the same backbone, so we have to
  * remove this duplicate.
  *
- * Return: true if a packet is in the duplicate list, false otherwise.
+ * Return: %true if a packet is in the duplicate list, %false otherwise.
  */
 static bool batadv_bla_check_ucast_duplist(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb)
@@ -1777,7 +1828,7 @@ static bool batadv_bla_check_ucast_duplist(struct batadv_priv *bat_priv,
  * same packet because it is connected to the same backbone, so we have to
  * remove this duplicate.
  *
- * Return: true if a packet is in the duplicate list, false otherwise.
+ * Return: %true if a packet is in the duplicate list, %false otherwise.
  */
 bool batadv_bla_check_bcast_duplist(struct batadv_priv *bat_priv,
 				    struct sk_buff *skb)
@@ -1792,12 +1843,12 @@ bool batadv_bla_check_bcast_duplist(struct batadv_priv *bat_priv,
 
 /**
  * batadv_bla_is_backbone_gw_orig() - Check if the originator is a gateway for
- *  the VLAN identified by vid.
+ *  the VLAN identified by @vid.
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: originator mac address
  * @vid: VLAN identifier
  *
- * Return: true if orig is a backbone for this vid, false otherwise.
+ * Return: %true if @orig is a backbone for this @vid, %false otherwise.
  */
 bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
 				    const u8 *orig, unsigned short vid)
@@ -1834,15 +1885,15 @@ bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
  * batadv_bla_is_backbone_gw() - check if originator is a backbone gw for a VLAN
  * @skb: the frame to be checked
  * @orig_node: the orig_node of the frame
- * @hdr_size: maximum length of the frame
+ * @hdr_size: size of the batman-adv header preceding the ethernet header
  *
  * Warning: This function may reallocate the skb data buffer via
  * pskb_may_pull()/batadv_get_vid()/... Any pointer into the skb data (e.g.
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: true if the orig_node is also a gateway on the mesh interface,
- * otherwise it returns false.
+ * Return: %true if the @orig_node is also a gateway on the mesh interface,
+ * otherwise it returns %false.
  */
 bool batadv_bla_is_backbone_gw(struct sk_buff *skb,
 			       struct batadv_orig_node *orig_node, int hdr_size)
@@ -1899,13 +1950,13 @@ void batadv_bla_free(struct batadv_priv *bat_priv)
  * batadv_bla_loopdetect_check() - check and handle a detected loop
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the packet to check
- * @primary_if: interface where the request came on
+ * @primary_if: the selected primary interface
  * @vid: the VLAN ID of the frame
  *
  * Checks if this packet is a loop detect frame which has been sent by us,
  * throws an uevent and logs the event if that is the case.
  *
- * Return: true if it is a loop detect frame which is to be dropped, false
+ * Return: %true if it is a loop detect frame which is to be dropped, %false
  * otherwise.
  */
 static bool
@@ -1957,14 +2008,15 @@ batadv_bla_loopdetect_check(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @vid: the VLAN ID of the frame
  * @packet_type: the batman packet type this frame came in
  *
- * batadv_bla_rx avoidance checks if:
- *  * we have to race for a claim
- *  * if the frame is allowed on the LAN
+ * batadv_bla_rx() avoidance checks if:
+ *
+ * * we have to race for a claim
+ * * if the frame is allowed on the LAN
  *
  * The skb is never consumed by this function.
  *
- * Return: true if the skb has to be dropped, otherwise it returns false and the
- * caller shall further process the skb.
+ * Return: %true if the skb has to be dropped, otherwise it returns %false and
+ * the caller shall further process the skb.
  */
 bool batadv_bla_rx(struct batadv_priv *bat_priv, struct sk_buff *skb,
 		   unsigned short vid, int packet_type)
@@ -2089,9 +2141,10 @@ out:
  * @skb: the frame to be checked
  * @vid: the VLAN ID of the frame
  *
- * batadv_bla_tx checks if:
- *  * a claim was received which has to be processed
- *  * the frame is allowed on the mesh
+ * batadv_bla_tx() checks if:
+ *
+ * * a claim was received which has to be processed
+ * * the frame is allowed on the mesh
  *
  * The skb is never consumed by this function.
  *
@@ -2100,8 +2153,8 @@ out:
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: true if the skb has to be dropped, otherwise it returns false and the
- * caller shall further process the skb.
+ * Return: %true if the skb has to be dropped, otherwise it returns %false and
+ * the caller shall further process the skb.
  */
 bool batadv_bla_tx(struct batadv_priv *bat_priv, struct sk_buff *skb,
 		   unsigned short vid)
@@ -2157,9 +2210,9 @@ bool batadv_bla_tx(struct batadv_priv *bat_priv, struct sk_buff *skb,
 			 */
 			batadv_dbg(BATADV_DBG_BLA, bat_priv, "%s(): Roaming client %pM detected. Unclaim it.\n",
 				   __func__, ethhdr->h_source);
-			batadv_handle_unclaim(bat_priv, primary_if,
-					      primary_if->net_dev->dev_addr,
-					      ethhdr->h_source, vid);
+			batadv_bla_unclaim(bat_priv, primary_if,
+					   primary_if->net_dev->dev_addr,
+					   claim);
 			goto allow;
 		} else {
 			batadv_dbg(BATADV_DBG_BLA, bat_priv, "%s(): Race for claim %pM detected. Drop packet.\n",
@@ -2201,7 +2254,7 @@ out:
  * @primary_if: primary interface
  * @claim: entry to dump
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_bla_claim_dump_entry(struct sk_buff *msg, u32 portid,
@@ -2270,7 +2323,7 @@ out:
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_bla_claim_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -2364,7 +2417,7 @@ out:
  * @primary_if: primary interface
  * @backbone_gw: entry to dump
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_bla_backbone_dump_entry(struct sk_buff *msg, u32 portid,
@@ -2433,7 +2486,7 @@ out:
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_bla_backbone_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -2521,15 +2574,14 @@ out:
 #ifdef CONFIG_BATMAN_ADV_DAT
 /**
  * batadv_bla_check_claim() - check if address is claimed
- *
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: mac address of which the claim status is checked
  * @vid: the VLAN ID
  *
- * addr is checked if this address is claimed by the local device itself.
+ * @addr is checked if this address is claimed by the local device itself.
  *
- * Return: true if bla is disabled, the mac is not claimed or is claimed by the
- * device, false if the device addr is already claimed by another gateway
+ * Return: %true if bla is disabled, the mac is not claimed or is claimed by the
+ * device, %false if the device addr is already claimed by another gateway
  */
 bool batadv_bla_check_claim(struct batadv_priv *bat_priv,
 			    const u8 *addr, unsigned short vid)

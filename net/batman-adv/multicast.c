@@ -78,7 +78,7 @@ static void batadv_mcast_start_timer(struct batadv_priv *bat_priv)
  * If the given mesh interface has a bridge on top then the refcount
  * of the according net device is increased.
  *
- * Return: NULL if no such bridge exists. Otherwise the net device of the
+ * Return: %NULL if no such bridge exists. Otherwise the net device of the
  * bridge.
  * The returned object has an increased refcounter.
  */
@@ -105,9 +105,9 @@ batadv_mcast_get_bridge(struct net_device *mesh_iface)
  *
  * Checks the presence of an IPv4 multicast router on this node.
  *
- * Caller needs to hold rcu read lock.
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: BATADV_NO_FLAGS if present, BATADV_MCAST_WANT_NO_RTR4 otherwise.
+ * Return: %BATADV_NO_FLAGS if present, %BATADV_MCAST_WANT_NO_RTR4 otherwise.
  */
 static u8 batadv_mcast_mla_rtr_flags_meshif_get_ipv4(struct net_device *dev)
 	__must_hold_shared(RCU)
@@ -127,9 +127,9 @@ static u8 batadv_mcast_mla_rtr_flags_meshif_get_ipv4(struct net_device *dev)
  *
  * Checks the presence of an IPv6 multicast router on this node.
  *
- * Caller needs to hold rcu read lock.
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: BATADV_NO_FLAGS if present, BATADV_MCAST_WANT_NO_RTR6 otherwise.
+ * Return: %BATADV_NO_FLAGS if present, %BATADV_MCAST_WANT_NO_RTR6 otherwise.
  */
 #if IS_ENABLED(CONFIG_IPV6_MROUTE)
 static u8 batadv_mcast_mla_rtr_flags_meshif_get_ipv6(struct net_device *dev)
@@ -153,17 +153,17 @@ batadv_mcast_mla_rtr_flags_meshif_get_ipv6(struct net_device *dev)
 /**
  * batadv_mcast_mla_rtr_flags_meshif_get() - get mcast router flags from node
  * @bat_priv: the bat priv with all the mesh interface information
- * @bridge: bridge interface on top of the mesh_iface if present,
- *  otherwise pass NULL
+ * @bridge: bridge interface on top of the mesh_iface if present, otherwise pass
+ *          %NULL
  *
  * Checks the presence of IPv4 and IPv6 multicast routers on this
  * node.
  *
  * Return:
- *	BATADV_NO_FLAGS: Both an IPv4 and IPv6 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR4: No IPv4 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR6: No IPv6 multicast router is present
- *	The former two OR'd: no multicast router is present
+ * * %BATADV_NO_FLAGS - Both an IPv4 and IPv6 multicast router is present
+ * * %BATADV_MCAST_WANT_NO_RTR4 - No IPv4 multicast router is present
+ * * %BATADV_MCAST_WANT_NO_RTR6 - No IPv6 multicast router is present
+ * * The former two OR'd - no multicast router is present
  */
 static u8 batadv_mcast_mla_rtr_flags_meshif_get(struct batadv_priv *bat_priv,
 						struct net_device *bridge)
@@ -184,16 +184,16 @@ static u8 batadv_mcast_mla_rtr_flags_meshif_get(struct batadv_priv *bat_priv,
 /**
  * batadv_mcast_mla_rtr_flags_bridge_get() - get mcast router flags from bridge
  * @bat_priv: the bat priv with all the mesh interface information
- * @bridge: bridge interface on top of the mesh_iface if present,
- *  otherwise pass NULL
+ * @bridge: bridge interface on top of the mesh_iface if present, otherwise pass
+ *          %NULL
  *
  * Checks the presence of IPv4 and IPv6 multicast routers behind a bridge.
  *
  * Return:
- *	BATADV_NO_FLAGS: Both an IPv4 and IPv6 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR4: No IPv4 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR6: No IPv6 multicast router is present
- *	The former two OR'd: no multicast router is present
+ * * %BATADV_NO_FLAGS - Both an IPv4 and IPv6 multicast router is present
+ * * %BATADV_MCAST_WANT_NO_RTR4 - No IPv4 multicast router is present
+ * * %BATADV_MCAST_WANT_NO_RTR6 - No IPv6 multicast router is present
+ * * The former two OR'd - no multicast router is present
  */
 static u8 batadv_mcast_mla_rtr_flags_bridge_get(struct batadv_priv *bat_priv,
 						struct net_device *bridge)
@@ -215,17 +215,17 @@ static u8 batadv_mcast_mla_rtr_flags_bridge_get(struct batadv_priv *bat_priv,
 /**
  * batadv_mcast_mla_rtr_flags_get() - get multicast router flags
  * @bat_priv: the bat priv with all the mesh interface information
- * @bridge: bridge interface on top of the mesh_iface if present,
- *  otherwise pass NULL
+ * @bridge: bridge interface on top of the mesh_iface if present, otherwise pass
+ *          %NULL
  *
  * Checks the presence of IPv4 and IPv6 multicast routers on this
  * node or behind its bridge.
  *
  * Return:
- *	BATADV_NO_FLAGS: Both an IPv4 and IPv6 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR4: No IPv4 multicast router is present
- *	BATADV_MCAST_WANT_NO_RTR6: No IPv6 multicast router is present
- *	The former two OR'd: no multicast router is present
+ * * %BATADV_NO_FLAGS - Both an IPv4 and IPv6 multicast router is present
+ * * %BATADV_MCAST_WANT_NO_RTR4 - No IPv4 multicast router is present
+ * * %BATADV_MCAST_WANT_NO_RTR6 - No IPv6 multicast router is present
+ * * The former two OR'd - no multicast router is present
  */
 static u8 batadv_mcast_mla_rtr_flags_get(struct batadv_priv *bat_priv,
 					 struct net_device *bridge)
@@ -245,7 +245,7 @@ static u8 batadv_mcast_mla_rtr_flags_get(struct batadv_priv *bat_priv,
  * Checks if all active hard interfaces have an MTU larger or equal to 1280
  * bytes (IPv6 minimum MTU).
  *
- * Return: BATADV_MCAST_HAVE_MC_PTYPE_CAPA if yes, BATADV_NO_FLAGS otherwise.
+ * Return: %BATADV_MCAST_HAVE_MC_PTYPE_CAPA if yes, %BATADV_NO_FLAGS otherwise.
  */
 static u8 batadv_mcast_mla_forw_flags_get(struct batadv_priv *bat_priv)
 {
@@ -338,8 +338,8 @@ batadv_mcast_mla_flags_get(struct batadv_priv *bat_priv)
  * @mcast_addr: the multicast address to check
  * @mcast_list: the list with multicast addresses to search in
  *
- * Return: true if the given address is already in the given list.
- * Otherwise returns false.
+ * Return: %true if the given address is already in the given list.
+ * Otherwise returns %false.
  */
 static bool batadv_mcast_mla_is_duplicate(const u8 *mcast_addr,
 					  struct hlist_head *mcast_list)
@@ -360,12 +360,12 @@ static bool batadv_mcast_mla_is_duplicate(const u8 *mcast_addr,
  * @flags: flags indicating the new multicast state
  *
  * Collects multicast addresses of IPv4 multicast listeners residing
- * on this kernel on the given mesh interface, dev, in
- * the given mcast_list. In general, multicast listeners provided by
+ * on this kernel on the given mesh interface, @dev, in
+ * the given @mcast_list. In general, multicast listeners provided by
  * your multicast receiving applications run directly on this node.
  *
- * Return: -ENOMEM on memory allocation error or the number of
- * items added to the mcast_list otherwise.
+ * Return: %-ENOMEM on memory allocation error or the number of
+ * items added to the @mcast_list otherwise.
  */
 static int
 batadv_mcast_mla_meshif_get_ipv4(struct net_device *dev,
@@ -426,12 +426,12 @@ batadv_mcast_mla_meshif_get_ipv4(struct net_device *dev,
  * @flags: flags indicating the new multicast state
  *
  * Collects multicast addresses of IPv6 multicast listeners residing
- * on this kernel on the given mesh interface, dev, in
- * the given mcast_list. In general, multicast listeners provided by
+ * on this kernel on the given mesh interface, @dev, in
+ * the given @mcast_list. In general, multicast listeners provided by
  * your multicast receiving applications run directly on this node.
  *
- * Return: -ENOMEM on memory allocation error or the number of
- * items added to the mcast_list otherwise.
+ * Return: %-ENOMEM on memory allocation error or the number of
+ * items added to the @mcast_list otherwise.
  */
 #if IS_ENABLED(CONFIG_IPV6)
 static int
@@ -508,17 +508,17 @@ batadv_mcast_mla_meshif_get_ipv6(struct net_device *dev,
  * @flags: flags indicating the new multicast state
  *
  * Collects multicast addresses of multicast listeners residing
- * on this kernel on the given mesh interface, dev, in
- * the given mcast_list. In general, multicast listeners provided by
+ * on this kernel on the given mesh interface, @dev, in
+ * the given @mcast_list. In general, multicast listeners provided by
  * your multicast receiving applications run directly on this node.
  *
- * If there is a bridge interface on top of dev, collect from that one
+ * If there is a bridge interface on top of @dev, collect from that one
  * instead. Just like with IP addresses and routes, multicast listeners
  * will(/should) register to the bridge interface instead of an
  * enslaved bat0.
  *
- * Return: -ENOMEM on memory allocation error or the number of
- * items added to the mcast_list otherwise.
+ * Return: %-ENOMEM on memory allocation error or the number of
+ * items added to the @mcast_list otherwise.
  */
 static int
 batadv_mcast_mla_meshif_get(struct net_device *dev,
@@ -558,7 +558,7 @@ out:
  * destination buffer.
  *
  * Caller needs to make sure the destination buffer can hold
- * at least ETH_ALEN bytes.
+ * at least %ETH_ALEN bytes.
  */
 static void batadv_mcast_mla_br_addr_cpy(char *dst, const struct br_ip *src)
 {
@@ -580,10 +580,10 @@ static void batadv_mcast_mla_br_addr_cpy(char *dst, const struct br_ip *src)
  *
  * Collects multicast addresses of multicast listeners residing
  * on foreign, non-mesh devices which we gave access to our mesh via
- * a bridge on top of the given mesh interface, dev, in the given
- * mcast_list.
+ * a bridge on top of the given mesh interface, @dev, in the given
+ * @mcast_list.
  *
- * Return: -ENOMEM on memory allocation error or the number of
+ * Return: %-ENOMEM on memory allocation error or the number of
  * items reported by the bridge otherwise.
  */
 static int batadv_mcast_mla_bridge_get(struct net_device *dev,
@@ -662,7 +662,7 @@ out:
  * batadv_mcast_mla_list_free() - free a list of multicast addresses
  * @mcast_list: the list to free
  *
- * Removes and frees all items in the given mcast_list.
+ * Removes and frees all items in the given @mcast_list.
  */
 static void batadv_mcast_mla_list_free(struct hlist_head *mcast_list)
 {
@@ -681,9 +681,11 @@ static void batadv_mcast_mla_list_free(struct hlist_head *mcast_list)
  * @mcast_list: a list of addresses which should _not_ be removed
  *
  * Retracts the announcement of any multicast listener from the
- * translation table except the ones listed in the given mcast_list.
+ * translation table except the ones listed in the given @mcast_list.
  *
- * If mcast_list is NULL then all are retracted.
+ * If @mcast_list is %NULL then all are retracted.
+ *
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
 					struct hlist_head *mcast_list)
@@ -713,8 +715,10 @@ static void batadv_mcast_mla_tt_retract(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @mcast_list: a list of addresses which are going to get added
  *
- * Adds multicast listener announcements from the given mcast_list to the
+ * Adds multicast listener announcements from the given @mcast_list to the
  * translation table if they have not been added yet.
+ *
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_mla_tt_add(struct batadv_priv *bat_priv,
 				    struct hlist_head *mcast_list)
@@ -762,6 +766,8 @@ static void batadv_mcast_mla_tt_add(struct batadv_priv *bat_priv,
  *
  * This is only interesting for nodes with a bridge on top of their
  * mesh interface.
+ *
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_querier_log(struct batadv_priv *bat_priv, char *str_proto,
@@ -809,6 +815,8 @@ batadv_mcast_querier_log(struct batadv_priv *bat_priv, char *str_proto,
  * removed from a mesh interface. And when a bridge is present, it further
  * outputs information about the querier state which is relevant for the
  * multicast flags this node is going to set.
+ *
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_bridge_log(struct batadv_priv *bat_priv,
@@ -841,6 +849,8 @@ batadv_mcast_bridge_log(struct batadv_priv *bat_priv,
  *
  * Whenever the multicast TVLV flags this node announces change, this function
  * should be used to notify userspace about the change.
+ *
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void batadv_mcast_flags_log(struct batadv_priv *bat_priv, u8 flags)
 	__must_hold(&bat_priv->mcast.mla_lock)
@@ -875,6 +885,8 @@ static void batadv_mcast_flags_log(struct batadv_priv *bat_priv, u8 flags)
  *
  * Updates the own multicast tvlv with our current multicast related settings,
  * capabilities and inabilities.
+ *
+ * Context: The caller must hold bat_priv->mcast.mla_lock.
  */
 static void
 batadv_mcast_mla_flags_update(struct batadv_priv *bat_priv,
@@ -904,11 +916,6 @@ batadv_mcast_mla_flags_update(struct batadv_priv *bat_priv,
  *
  * Updates the own multicast listener announcements in the translation
  * table as well as the own, announced multicast tvlv container.
- *
- * Note that non-conflicting reads and writes to bat_priv->mcast.mla_list
- * in batadv_mcast_mla_tt_retract() and batadv_mcast_mla_tt_add() are
- * ensured by the non-parallel execution of the worker this function
- * belongs to.
  */
 static void __batadv_mcast_mla_update(struct batadv_priv *bat_priv)
 {
@@ -971,7 +978,7 @@ static void batadv_mcast_mla_update(struct work_struct *work)
  *
  * Checks whether the given frame is a valid IGMP report.
  *
- * Return: If so then true, otherwise false.
+ * Return: If so then %true, otherwise %false.
  */
 static bool batadv_mcast_is_report_ipv4(struct sk_buff *skb)
 {
@@ -993,13 +1000,13 @@ static bool batadv_mcast_is_report_ipv4(struct sk_buff *skb)
  *  potential
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the IPv4 packet to check
- * @is_unsnoopable: stores whether the destination is snoopable
- * @is_routable: stores ETH_P_IP when destination is routable
+ * @is_unsnoopable: stores whether the destination is unsnoopable
+ * @is_routable: stores %ETH_P_IP when destination is routable
  *
  * Checks whether the given IPv4 packet has the potential to be forwarded with a
  * mode more optimal than classic flooding.
  *
- * Return: If so then 0. Otherwise -EINVAL or -ENOMEM in case of memory
+ * Return: If so then %0. Otherwise %-EINVAL or %-ENOMEM in case of memory
  * allocation failure.
  */
 static int batadv_mcast_forw_mode_check_ipv4(struct batadv_priv *bat_priv,
@@ -1040,7 +1047,7 @@ static int batadv_mcast_forw_mode_check_ipv4(struct batadv_priv *bat_priv,
  *
  * Checks whether the given frame is a valid MLD report.
  *
- * Return: If so then true, otherwise false.
+ * Return: If so then %true, otherwise %false.
  */
 static bool batadv_mcast_is_report_ipv6(struct sk_buff *skb)
 {
@@ -1061,13 +1068,14 @@ static bool batadv_mcast_is_report_ipv6(struct sk_buff *skb)
  *  potential
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the IPv6 packet to check
- * @is_unsnoopable: stores whether the destination is snoopable
- * @is_routable: stores ETH_P_IPV6 when destination is routable
+ * @is_unsnoopable: stores whether the destination is unsnoopable
+ * @is_routable: stores %ETH_P_IPV6 when destination is routable
  *
  * Checks whether the given IPv6 packet has the potential to be forwarded with a
  * mode more optimal than classic flooding.
  *
- * Return: If so then 0. Otherwise -EINVAL is or -ENOMEM if we are out of memory
+ * Return: If so then %0. Otherwise %-EINVAL is or %-ENOMEM if we are out of
+ * memory
  */
 static int batadv_mcast_forw_mode_check_ipv6(struct batadv_priv *bat_priv,
 					     struct sk_buff *skb,
@@ -1103,14 +1111,15 @@ static int batadv_mcast_forw_mode_check_ipv6(struct batadv_priv *bat_priv,
  * batadv_mcast_forw_mode_check() - check for optimized forwarding potential
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the multicast frame to check
- * @is_unsnoopable: stores whether the destination is snoopable
- * @is_routable: stores the protocol (ETH_P_IP or ETH_P_IPV6) if the destination
- *  is routable
+ * @is_unsnoopable: stores whether the destination is unsnoopable
+ * @is_routable: stores the protocol (%ETH_P_IP or %ETH_P_IPV6) if the
+ *               destination is routable
  *
  * Checks whether the given multicast ethernet frame has the potential to be
  * forwarded with a mode more optimal than classic flooding.
  *
- * Return: If so then 0. Otherwise -EINVAL is or -ENOMEM if we are out of memory
+ * Return: If so then %0. Otherwise %-EINVAL is or %-ENOMEM if we are out of
+ * memory
  */
 static int batadv_mcast_forw_mode_check(struct batadv_priv *bat_priv,
 					struct sk_buff *skb,
@@ -1146,7 +1155,7 @@ static int batadv_mcast_forw_mode_check(struct batadv_priv *bat_priv,
  * @ethhdr: ethernet header of a packet
  *
  * Return: the number of nodes which want all IPv4 multicast traffic if the
- * given ethhdr is from an IPv4 packet or the number of nodes which want all
+ * given @ethhdr is from an IPv4 packet or the number of nodes which want all
  * IPv6 traffic if it matches an IPv6 packet.
  */
 static int batadv_mcast_forw_want_all_ip_count(struct batadv_priv *bat_priv,
@@ -1169,8 +1178,8 @@ static int batadv_mcast_forw_want_all_ip_count(struct batadv_priv *bat_priv,
  * @protocol: the ethernet protocol type to count multicast routers for
  *
  * Return: the number of nodes which want all routable IPv4 multicast traffic
- * if the protocol is ETH_P_IP or the number of nodes which want all routable
- * IPv6 traffic if the protocol is ETH_P_IPV6. Otherwise returns 0.
+ * if the protocol is %ETH_P_IP or the number of nodes which want all routable
+ * IPv6 traffic if the protocol is %ETH_P_IPV6. Otherwise returns %0.
  */
 
 static int batadv_mcast_forw_rtr_count(struct batadv_priv *bat_priv,
@@ -1191,25 +1200,25 @@ static int batadv_mcast_forw_rtr_count(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the multicast packet to check
  * @vid: the vlan identifier
- * @is_routable: 0 if the destination is not routable, otherwise the protocol
- *  (ETH_P_IP or ETH_P_IPV6) of the routable destination
+ * @is_routable: %0 if the destination is not routable, otherwise the protocol
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  * @count: the number of originators the multicast packet need to be sent to
  *
  * For a multicast packet with multiple destination originators, checks which
- * mode to use. For BATADV_FORW_MCAST it also encapsulates the packet with a
+ * mode to use. For %BATADV_FORW_MCAST it also encapsulates the packet with a
  * complete batman-adv multicast header.
  *
  * Return:
- *	BATADV_FORW_MCAST: If all nodes have multicast packet routing
- *	capabilities and an MTU >= 1280 on all hard interfaces (including us)
- *	and the encapsulated multicast packet with all destination addresses
- *	would still fit into an 1280 bytes batman-adv multicast packet
- *	(excluding the outer ethernet frame) and we could successfully push
- *	the full batman-adv multicast packet header.
- *	BATADV_FORW_UCASTS: If the packet cannot be sent in a batman-adv
- *	multicast packet and the amount of batman-adv unicast packets needed
- *	is smaller or equal to the configured multicast fanout.
- *	BATADV_FORW_BCAST: Otherwise.
+ * * %BATADV_FORW_MCAST - If all nodes have multicast packet routing
+ *   capabilities and an MTU >= 1280 on all hard interfaces (including us)
+ *   and the encapsulated multicast packet with all destination addresses
+ *   would still fit into an 1280 bytes batman-adv multicast packet
+ *   (excluding the outer ethernet frame) and we could successfully push
+ *   the full batman-adv multicast packet header.
+ * * %BATADV_FORW_UCASTS - If the packet cannot be sent in a batman-adv
+ *   multicast packet and the amount of batman-adv unicast packets needed
+ *   is smaller or equal to the configured multicast fanout.
+ * * %BATADV_FORW_BCAST - Otherwise.
  */
 static enum batadv_forw_mode
 batadv_mcast_forw_mode_by_count(struct batadv_priv *bat_priv,
@@ -1236,10 +1245,10 @@ batadv_mcast_forw_mode_by_count(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the multicast packet to check
  * @vid: the vlan identifier
- * @is_routable: stores the protocol (ETH_P_IP or ETH_P_IPV6) if the destination
- *  is routable
+ * @is_routable: stores the protocol (%ETH_P_IP or %ETH_P_IPV6) if the
+ *               destination is routable
  *
- * Return: The forwarding mode as enum batadv_forw_mode.
+ * Return: The forwarding mode as &enum batadv_forw_mode.
  */
 enum batadv_forw_mode
 batadv_mcast_forw_mode(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -1288,7 +1297,7 @@ batadv_mcast_forw_mode(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @vid: the vlan identifier
  * @orig_node: the originator to send the packet to
  *
- * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
  */
 static int batadv_mcast_forw_send_orig(struct batadv_priv *bat_priv,
 				       struct sk_buff *skb,
@@ -1320,7 +1329,7 @@ static int batadv_mcast_forw_send_orig(struct batadv_priv *bat_priv,
  * listener registered in the translation table. A transmission is performed
  * via a batman-adv unicast packet for each such destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure, NET_XMIT_SUCCESS
+ * Return: %NET_XMIT_DROP on memory allocation failure, %NET_XMIT_SUCCESS
  * otherwise.
  */
 static int
@@ -1363,10 +1372,10 @@ out:
  * @vid: the vlan identifier
  *
  * Sends copies of a frame with multicast destination to any node with a
- * BATADV_MCAST_WANT_ALL_IPV4 flag set. A transmission is performed via a
+ * %BATADV_MCAST_WANT_ALL_IPV4 flag set. A transmission is performed via a
  * batman-adv unicast packet for each such destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure, NET_XMIT_SUCCESS
+ * Return: %NET_XMIT_DROP on memory allocation failure, %NET_XMIT_SUCCESS
  * otherwise.
  */
 static int
@@ -1400,10 +1409,10 @@ batadv_mcast_forw_want_all_ipv4(struct batadv_priv *bat_priv,
  * @vid: the vlan identifier
  *
  * Sends copies of a frame with multicast destination to any node with a
- * BATADV_MCAST_WANT_ALL_IPV6 flag set. A transmission is performed via a
+ * %BATADV_MCAST_WANT_ALL_IPV6 flag set. A transmission is performed via a
  * batman-adv unicast packet for each such destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure, NET_XMIT_SUCCESS
+ * Return: %NET_XMIT_DROP on memory allocation failure, %NET_XMIT_SUCCESS
  * otherwise.
  */
 static int
@@ -1437,12 +1446,12 @@ batadv_mcast_forw_want_all_ipv6(struct batadv_priv *bat_priv,
  * @vid: the vlan identifier
  *
  * Sends copies of a frame with multicast destination to any node with a
- * BATADV_MCAST_WANT_ALL_IPV4 or BATADV_MCAST_WANT_ALL_IPV6 flag set. A
+ * %BATADV_MCAST_WANT_ALL_IPV4 or %BATADV_MCAST_WANT_ALL_IPV6 flag set. A
  * transmission is performed via a batman-adv unicast packet for each such
  * destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure or if the protocol family
- * is neither IPv4 nor IPv6. NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP on memory allocation failure or if the protocol family
+ * is neither IPv4 nor IPv6. %NET_XMIT_SUCCESS otherwise.
  */
 static int
 batadv_mcast_forw_want_all(struct batadv_priv *bat_priv,
@@ -1466,10 +1475,10 @@ batadv_mcast_forw_want_all(struct batadv_priv *bat_priv,
  * @vid: the vlan identifier
  *
  * Sends copies of a frame with multicast destination to any node with a
- * BATADV_MCAST_WANT_NO_RTR4 flag unset. A transmission is performed via a
+ * %BATADV_MCAST_WANT_NO_RTR4 flag unset. A transmission is performed via a
  * batman-adv unicast packet for each such destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure, NET_XMIT_SUCCESS
+ * Return: %NET_XMIT_DROP on memory allocation failure, %NET_XMIT_SUCCESS
  * otherwise.
  */
 static int
@@ -1503,10 +1512,10 @@ batadv_mcast_forw_want_all_rtr4(struct batadv_priv *bat_priv,
  * @vid: the vlan identifier
  *
  * Sends copies of a frame with multicast destination to any node with a
- * BATADV_MCAST_WANT_NO_RTR6 flag unset. A transmission is performed via a
+ * %BATADV_MCAST_WANT_NO_RTR6 flag unset. A transmission is performed via a
  * batman-adv unicast packet for each such destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure, NET_XMIT_SUCCESS
+ * Return: %NET_XMIT_DROP on memory allocation failure, %NET_XMIT_SUCCESS
  * otherwise.
  */
 static int
@@ -1540,12 +1549,12 @@ batadv_mcast_forw_want_all_rtr6(struct batadv_priv *bat_priv,
  * @vid: the vlan identifier
  *
  * Sends copies of a frame with multicast destination to any node with a
- * BATADV_MCAST_WANT_NO_RTR4 or BATADV_MCAST_WANT_NO_RTR6 flag unset. A
+ * %BATADV_MCAST_WANT_NO_RTR4 or %BATADV_MCAST_WANT_NO_RTR6 flag unset. A
  * transmission is performed via a batman-adv unicast packet for each such
  * destination node.
  *
- * Return: NET_XMIT_DROP on memory allocation failure or if the protocol family
- * is neither IPv4 nor IPv6. NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP on memory allocation failure or if the protocol family
+ * is neither IPv4 nor IPv6. %NET_XMIT_SUCCESS otherwise.
  */
 static int
 batadv_mcast_forw_want_rtr(struct batadv_priv *bat_priv,
@@ -1567,8 +1576,8 @@ batadv_mcast_forw_want_rtr(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the multicast packet to transmit
  * @vid: the vlan identifier
- * @is_routable: 0 if the destination is not routable, otherwise the protocol
- *  (ETH_P_IP or ETH_P_IPV6) of the routable destination
+ * @is_routable: %0 if the destination is not routable, otherwise the protocol
+ *               (%ETH_P_IP or %ETH_P_IPV6) of the routable destination
  *
  * Sends copies of a frame with multicast destination to any node that signaled
  * interest in it, that is either via the translation table or the according
@@ -1577,8 +1586,8 @@ batadv_mcast_forw_want_rtr(struct batadv_priv *bat_priv,
  *
  * The given skb is consumed/freed.
  *
- * Return: NET_XMIT_DROP on memory allocation failure or if the protocol family
- * is neither IPv4 nor IPv6. NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP on memory allocation failure or if the protocol family
+ * is neither IPv4 nor IPv6. %NET_XMIT_SUCCESS otherwise.
  */
 int batadv_mcast_forw_send(struct batadv_priv *bat_priv, struct sk_buff *skb,
 			   unsigned short vid, int is_routable)
@@ -1617,11 +1626,11 @@ skip_mc_router:
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the BATADV_MCAST_WANT_ALL_UNSNOOPABLES flag of this originator,
- * orig, has toggled then this method updates the counter and the list
+ * If the %BATADV_MCAST_WANT_ALL_UNSNOOPABLES flag of this originator,
+ * @orig, has toggled then this method updates the counter and the list
  * accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_unsnoop_update(struct batadv_priv *bat_priv,
 					     struct batadv_orig_node *orig,
@@ -1664,10 +1673,10 @@ static void batadv_mcast_want_unsnoop_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the BATADV_MCAST_WANT_ALL_IPV4 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_ALL_IPV4 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_ipv4_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1710,10 +1719,10 @@ static void batadv_mcast_want_ipv4_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the BATADV_MCAST_WANT_ALL_IPV6 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_ALL_IPV6 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_ipv6_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1756,10 +1765,10 @@ static void batadv_mcast_want_ipv6_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the BATADV_MCAST_WANT_NO_RTR4 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_NO_RTR4 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_rtr4_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1802,10 +1811,10 @@ static void batadv_mcast_want_rtr4_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the BATADV_MCAST_WANT_NO_RTR6 flag of this originator, orig, has
+ * If the %BATADV_MCAST_WANT_NO_RTR6 flag of this originator, @orig, has
  * toggled then this method updates the counter and the list accordingly.
  *
- * Caller needs to hold orig->mcast_handler_lock.
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_want_rtr6_update(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig,
@@ -1848,8 +1857,10 @@ static void batadv_mcast_want_rtr6_update(struct batadv_priv *bat_priv,
  * @orig: the orig_node which multicast state might have changed of
  * @mcast_flags: flags indicating the new multicast state
  *
- * If the BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag of this originator, orig, has
+ * If the %BATADV_MCAST_HAVE_MC_PTYPE_CAPA flag of this originator, @orig, has
  * toggled then this method updates the counter accordingly.
+ *
+ * Context: The caller must hold orig->mcast_handler_lock.
  */
 static void batadv_mcast_have_mc_ptype_update(struct batadv_priv *bat_priv,
 					      struct batadv_orig_node *orig,
@@ -1903,7 +1914,7 @@ batadv_mcast_tvlv_flags_get(bool enabled, void *tvlv_value, u16 tvlv_value_len)
  * batadv_mcast_tvlv_ogm_handler() - process incoming multicast tvlv container
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
- * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
+ * @flags: flags indicating the tvlv state (see &enum batadv_tvlv_handler_flags)
  * @tvlv_value: tvlv buffer containing the multicast data
  * @tvlv_value_len: tvlv buffer length
  */
@@ -1965,7 +1976,7 @@ void batadv_mcast_init(struct batadv_priv *bat_priv)
  * @msg: buffer for the message
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 int batadv_mcast_mesh_info_put(struct sk_buff *msg,
 			       struct batadv_priv *bat_priv)
@@ -2001,7 +2012,7 @@ int batadv_mcast_mesh_info_put(struct sk_buff *msg,
  * @cb: Control block containing additional options
  * @orig_node: originator to dump the multicast flags of
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_mcast_flags_dump_entry(struct sk_buff *msg, u32 portid,
@@ -2047,7 +2058,7 @@ batadv_mcast_flags_dump_entry(struct sk_buff *msg, u32 portid,
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_mcast_flags_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -2125,7 +2136,10 @@ __batadv_mcast_flags_dump(struct sk_buff *msg, u32 portid,
  * @cb: netlink callback structure
  * @primary_if: the primary interface pointer to return the result in
  *
- * Return: 0 or error code.
+ * On success, the interface stored in @primary_if has an increased
+ * refcounter.
+ *
+ * Return: %0 or error code.
  */
 static int
 batadv_mcast_netlink_get_primary(struct netlink_callback *cb,

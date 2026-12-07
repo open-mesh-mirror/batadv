@@ -35,8 +35,8 @@
 #include "tvlv.h"
 
 /**
- * batadv_tvlv_handler_release() - release tvlv handler from lists and queue for
- *  free after rcu grace period
+ * batadv_tvlv_handler_release() - release tvlv handler and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the tvlv
  */
 static void batadv_tvlv_handler_release(struct kref *ref)
@@ -62,12 +62,12 @@ static void batadv_tvlv_handler_put(struct batadv_tvlv_handler *tvlv_handler)
 
 /**
  * batadv_tvlv_handler_get() - retrieve tvlv handler from the tvlv handler list
- *  based on the provided type and version (both need to match)
+ *  based on the provided @type and @version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv handler type to look for
  * @version: tvlv handler version to look for
  *
- * Return: tvlv handler if found or NULL otherwise.
+ * Return: tvlv handler if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tvlv_handler * __must_check
@@ -97,7 +97,7 @@ batadv_tvlv_handler_get(struct batadv_priv *bat_priv, u8 type, u8 version)
 }
 
 /**
- * batadv_tvlv_container_release() - release tvlv from lists and free
+ * batadv_tvlv_container_release() - release tvlv and free
  * @ref: kref pointer of the tvlv
  */
 static void batadv_tvlv_container_release(struct kref *ref)
@@ -123,15 +123,14 @@ static void batadv_tvlv_container_put(struct batadv_tvlv_container *tvlv)
 
 /**
  * batadv_tvlv_container_get() - retrieve tvlv container from the tvlv container
- *  list based on the provided type and version (both need to match)
+ *  list based on the provided @type and @version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv container type to look for
  * @version: tvlv container version to look for
  *
- * Has to be called with the appropriate locks being acquired
- * (tvlv.container_list_lock).
+ * Context: The caller must hold bat_priv->tvlv.container_list_lock.
  *
- * Return: tvlv container if found or NULL otherwise.
+ * Return: tvlv container if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tvlv_container * __must_check
@@ -163,8 +162,7 @@ batadv_tvlv_container_get(struct batadv_priv *bat_priv, u8 type, u8 version)
  *  list entries
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Has to be called with the appropriate locks being acquired
- * (tvlv.container_list_lock).
+ * Context: The caller must hold bat_priv->tvlv.container_list_lock.
  *
  * Return: size of all currently registered tvlv containers in bytes.
  */
@@ -190,8 +188,7 @@ static size_t batadv_tvlv_container_list_size(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  * @tvlv: the to be removed tvlv container
  *
- * Has to be called with the appropriate locks being acquired
- * (tvlv.container_list_lock).
+ * Context: The caller must hold bat_priv->tvlv.container_list_lock.
  */
 static void batadv_tvlv_container_remove(struct batadv_priv *bat_priv,
 					 struct batadv_tvlv_container *tvlv)
@@ -211,10 +208,10 @@ static void batadv_tvlv_container_remove(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tvlv_container_unregister() - unregister tvlv container based on the
- *  provided type and version (both need to match)
+ *  provided @type and @version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv container type to unregister
- * @version: tvlv container type to unregister
+ * @version: tvlv container version to unregister
  */
 void batadv_tvlv_container_unregister(struct batadv_priv *bat_priv,
 				      u8 type, u8 version)
@@ -278,10 +275,10 @@ void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
  *  requested packet size
  * @ogm_buff: ogm packet buffer
  * @additional_packet_len: requested additional packet size on top of minimum
- *  size
+ *                         size
  *
- * Return: true if the packet buffer could be changed to the requested size,
- * false otherwise.
+ * Return: %true if the packet buffer could be changed to the requested size,
+ * %false otherwise.
  */
 static bool batadv_tvlv_realloc_packet_buff(struct batadv_ogm_buf *ogm_buff,
 					    size_t additional_packet_len)
@@ -391,8 +388,8 @@ end:
  * @tvlv_value: tvlv content
  * @tvlv_value_len: tvlv content length
  *
- * Return: NET_RX_SUCCESS if the handler was not found or the return value of
- * the handler callback. The latter is NET_RX_SUCCESS or NET_RX_DROP for the
+ * Return: %NET_RX_SUCCESS if the handler was not found or the return value of
+ * the handler callback. The latter is %NET_RX_SUCCESS or %NET_RX_DROP for the
  * unicast handler and additionally a negative errno code for the mcast handler.
  */
 static int batadv_tvlv_call_handler(struct batadv_priv *bat_priv,
@@ -458,16 +455,16 @@ static int batadv_tvlv_call_handler(struct batadv_priv *bat_priv,
 /**
  * batadv_tvlv_hdr_next() - move a tvlv buffer cursor to the next container
  * @tvlv_value: cursor into the tvlv buffer, advanced past the returned
- *  container's content on success
+ *              container's content on success
  * @tvlv_value_len: remaining length of the tvlv buffer, reduced by the returned
- *  container's size on success
+ *                  container's size on success
  *
  * Parses a single container header at the current cursor position and, if a
  * complete container is available, advances the cursor and remaining length
  * past it. The returned header stays valid; its content is located at
  * (returned header + 1) and is ntohs(hdr->len) bytes long.
  *
- * Return: pointer to the next tvlv container header, or NULL if no further
+ * Return: pointer to the next tvlv container header, or %NULL if no further
  * complete container is present in the buffer or its content length is odd.
  */
 static struct batadv_tvlv_hdr *batadv_tvlv_hdr_next(void **tvlv_value, u16 *tvlv_value_len)
@@ -510,8 +507,8 @@ static struct batadv_tvlv_hdr *batadv_tvlv_hdr_next(void **tvlv_value, u16 *tvlv
  * @type: tvlv container type to look for
  * @version: tvlv container version to look for
  *
- * Return: true if a container of the given type and version is present in the
- * tvlv buffer, false otherwise.
+ * Return: %true if a container of the given @type and @version is present in
+ * the tvlv buffer, %false otherwise.
  */
 static bool batadv_tvlv_containers_contain(void *tvlv_value,
 					   u16 tvlv_value_len, u8 type,
@@ -537,9 +534,9 @@ static bool batadv_tvlv_containers_contain(void *tvlv_value,
  * @tvlv_value: tvlv content
  * @tvlv_value_len: tvlv content length
  *
- * Return: NET_RX_SUCCESS when processing an OGM or the combined return value of
- * all called handler callbacks. The latter is NET_RX_SUCCESS, NET_RX_DROP or,
- * for BATADV_MCAST packets, a negative errno code.
+ * Return: %NET_RX_SUCCESS when processing an OGM or the combined return value
+ * of all called handler callbacks. The latter is %NET_RX_SUCCESS, %NET_RX_DROP
+ * or, for %BATADV_MCAST packets, a negative errno code.
  */
 int batadv_tvlv_containers_process(struct batadv_priv *bat_priv,
 				   u8 packet_type,
@@ -632,18 +629,18 @@ void batadv_tvlv_ogm_receive(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tvlv_handler_register() - register tvlv handler based on the provided
- *  type and version (both need to match) for ogm tvlv payload and/or unicast
+ *  @type and @version (both need to match) for ogm tvlv payload and/or unicast
  *  payload
  * @bat_priv: the bat priv with all the mesh interface information
  * @optr: ogm tvlv handler callback function. This function receives the orig
- *  node, flags and the tvlv content as argument to process.
+ *        node, flags and the tvlv content as argument to process.
  * @uptr: unicast tvlv handler callback function. This function receives the
- *  source & destination of the unicast packet as well as the tvlv content
- *  to process.
+ *        source & destination of the unicast packet as well as the tvlv content
+ *        to process.
  * @mptr: multicast packet tvlv handler callback function. This function
- *  receives the full skb to process, with the skb network header pointing
- *  to the current tvlv and the skb transport header pointing to the first
- *  byte after the current tvlv.
+ *        receives the full skb to process, with the skb network header pointing
+ *        to the current tvlv and the skb transport header pointing to the first
+ *        byte after the current tvlv.
  * @type: tvlv handler type to be registered
  * @version: tvlv handler version to be registered
  * @flags: flags to enable or disable TVLV API behavior
@@ -698,7 +695,7 @@ void batadv_tvlv_handler_register(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tvlv_handler_unregister() - unregister tvlv handler based on the
- *  provided type and version (both need to match)
+ *  provided @type and @version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv handler type to be unregistered
  * @version: tvlv handler version to be unregistered

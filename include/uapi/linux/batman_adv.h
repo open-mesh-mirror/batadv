@@ -31,45 +31,49 @@ enum batadv_tt_client_flags {
 
 	/**
 	 * @BATADV_TT_CLIENT_ROAM: the client roamed to/from another node and
-	 * the new update telling its new real location has not been
-	 * received/sent yet
+	 *                         the new update telling its new real location
+	 *                         has not been received/sent yet
 	 */
 	BATADV_TT_CLIENT_ROAM    = (1 << 1),
 
 	/**
 	 * @BATADV_TT_CLIENT_WIFI: this client is connected through a wifi
-	 * interface. This information is used by the "AP Isolation" feature
+	 *                         interface. This information is used by the
+	 *                         "AP Isolation" feature
 	 */
 	BATADV_TT_CLIENT_WIFI    = (1 << 4),
 
 	/**
 	 * @BATADV_TT_CLIENT_ISOLA: this client is considered "isolated". This
-	 * information is used by the Extended Isolation feature
+	 *                          information is used by the Extended
+	 *                          Isolation feature
 	 */
 	BATADV_TT_CLIENT_ISOLA	 = (1 << 5),
 
 	/**
 	 * @BATADV_TT_CLIENT_NOPURGE: this client should never be removed from
-	 * the table
+	 *                            the table
 	 */
 	BATADV_TT_CLIENT_NOPURGE = (1 << 8),
 
 	/**
 	 * @BATADV_TT_CLIENT_NEW: this client has been added to the local table
-	 * but has not been announced yet
+	 *                        but has not been announced yet
 	 */
 	BATADV_TT_CLIENT_NEW     = (1 << 9),
 
 	/**
 	 * @BATADV_TT_CLIENT_PENDING: this client is marked for removal but it
-	 * is kept in the table for one more originator interval for consistency
-	 * purposes
+	 *                            is kept in the table for one more
+	 *                            originator interval for consistency
+	 *                            purposes
 	 */
 	BATADV_TT_CLIENT_PENDING = (1 << 10),
 
 	/**
 	 * @BATADV_TT_CLIENT_TEMP: this global client has been detected to be
-	 * part of the network but no node has already announced it
+	 *                         part of the network but no node has already
+	 *                         announced it
 	 */
 	BATADV_TT_CLIENT_TEMP	 = (1 << 11),
 };
@@ -82,41 +86,43 @@ enum batadv_tt_client_flags {
  * mesh.
  *
  * Those attributes are used to determine the public multicast flags this
- * originator is going to announce via TT.
+ * originator is going to announce via the multicast TVLV.
  *
- * For netlink, if BATADV_MCAST_FLAGS_BRIDGED is unset then all querier
+ * For netlink, if @BATADV_MCAST_FLAGS_BRIDGED is unset then all querier
  * related flags are undefined.
  */
 enum batadv_mcast_flags_priv {
 	/**
 	 * @BATADV_MCAST_FLAGS_BRIDGED: There is a bridge on top of the mesh
-	 * interface.
+	 *                              interface.
 	 */
 	BATADV_MCAST_FLAGS_BRIDGED			= (1 << 0),
 
 	/**
-	 * @BATADV_MCAST_FLAGS_QUERIER_IPV4_EXISTS: Whether an IGMP querier
-	 * exists in the mesh
+	 * @BATADV_MCAST_FLAGS_QUERIER_IPV4_EXISTS:
+	 *	Whether an IGMP querier exists in the mesh
 	 */
 	BATADV_MCAST_FLAGS_QUERIER_IPV4_EXISTS		= (1 << 1),
 
 	/**
-	 * @BATADV_MCAST_FLAGS_QUERIER_IPV6_EXISTS: Whether an MLD querier
-	 * exists in the mesh
+	 * @BATADV_MCAST_FLAGS_QUERIER_IPV6_EXISTS:
+	 *	Whether an MLD querier exists in the mesh
 	 */
 	BATADV_MCAST_FLAGS_QUERIER_IPV6_EXISTS		= (1 << 2),
 
 	/**
-	 * @BATADV_MCAST_FLAGS_QUERIER_IPV4_SHADOWING: If an IGMP querier
-	 * exists, whether it is potentially shadowing multicast listeners
-	 * (i.e. querier is behind our own bridge segment)
+	 * @BATADV_MCAST_FLAGS_QUERIER_IPV4_SHADOWING:
+	 *	If an IGMP querier exists, whether it is potentially shadowing
+	 *	multicast listeners (i.e. querier is behind our own bridge
+	 *	segment)
 	 */
 	BATADV_MCAST_FLAGS_QUERIER_IPV4_SHADOWING	= (1 << 3),
 
 	/**
-	 * @BATADV_MCAST_FLAGS_QUERIER_IPV6_SHADOWING: If an MLD querier
-	 * exists, whether it is potentially shadowing multicast listeners
-	 * (i.e. querier is behind our own bridge segment)
+	 * @BATADV_MCAST_FLAGS_QUERIER_IPV6_SHADOWING:
+	 *	If an MLD querier exists, whether it is potentially shadowing
+	 *	multicast listeners (i.e. querier is behind our own bridge
+	 *	segment)
 	 */
 	BATADV_MCAST_FLAGS_QUERIER_IPV6_SHADOWING	= (1 << 4),
 };
@@ -181,7 +187,7 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_HARD_ADDRESS: mac address of the non-batman-adv
-	 * interface
+	 *                            interface
 	 */
 	BATADV_ATTR_HARD_ADDRESS,
 
@@ -191,8 +197,8 @@ enum batadv_nl_attrs {
 	BATADV_ATTR_ORIG_ADDRESS,
 
 	/**
-	 * @BATADV_ATTR_TPMETER_RESULT: result of run (see
-	 * batadv_tp_meter_status)
+	 * @BATADV_ATTR_TPMETER_RESULT: result of run (see &enum
+	 *                              batadv_tp_meter_reason)
 	 */
 	BATADV_ATTR_TPMETER_RESULT,
 
@@ -347,137 +353,149 @@ enum batadv_nl_attrs {
 	BATADV_ATTR_VLANID,
 
 	/**
-	 * @BATADV_ATTR_AGGREGATED_OGMS_ENABLED: whether the batman protocol
-	 *  messages of the mesh interface shall be aggregated or not.
+	 * @BATADV_ATTR_AGGREGATED_OGMS_ENABLED:
+	 *	whether the batman protocol messages of the mesh interface shall
+	 *	be aggregated or not.
 	 */
 	BATADV_ATTR_AGGREGATED_OGMS_ENABLED,
 
 	/**
-	 * @BATADV_ATTR_AP_ISOLATION_ENABLED: whether the data traffic going
-	 *  from a wireless client to another wireless client will be silently
-	 *  dropped.
+	 * @BATADV_ATTR_AP_ISOLATION_ENABLED:
+	 *	whether the data traffic going from a wireless client to another
+	 *	wireless client will be silently dropped.
 	 */
 	BATADV_ATTR_AP_ISOLATION_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_ISOLATION_MARK: the isolation mark which is used to
-	 *  classify clients as "isolated" by the Extended Isolation feature.
+	 *                              classify clients as "isolated" by the
+	 *                              Extended Isolation feature.
 	 */
 	BATADV_ATTR_ISOLATION_MARK,
 
 	/**
 	 * @BATADV_ATTR_ISOLATION_MASK: the isolation (bit)mask which is used to
-	 *  classify clients as "isolated" by the Extended Isolation feature.
+	 *                              classify clients as "isolated" by the
+	 *                              Extended Isolation feature.
 	 */
 	BATADV_ATTR_ISOLATION_MASK,
 
 	/**
-	 * @BATADV_ATTR_BONDING_ENABLED: whether the data traffic going through
-	 *  the mesh will be sent using multiple interfaces at the same time.
+	 * @BATADV_ATTR_BONDING_ENABLED:
+	 *	whether the data traffic going through the mesh will be sent
+	 *	using multiple interfaces at the same time.
 	 */
 	BATADV_ATTR_BONDING_ENABLED,
 
 	/**
-	 * @BATADV_ATTR_BRIDGE_LOOP_AVOIDANCE_ENABLED: whether the bridge loop
-	 *  avoidance feature is enabled. This feature detects and avoids loops
-	 *  between the mesh and devices bridged with the mesh interface
+	 * @BATADV_ATTR_BRIDGE_LOOP_AVOIDANCE_ENABLED:
+	 *	whether the bridge loop avoidance feature is enabled. This
+	 *	feature detects and avoids loops between the mesh and devices
+	 *	bridged with the mesh interface
 	 */
 	BATADV_ATTR_BRIDGE_LOOP_AVOIDANCE_ENABLED,
 
 	/**
-	 * @BATADV_ATTR_DISTRIBUTED_ARP_TABLE_ENABLED: whether the distributed
-	 *  arp table feature is enabled. This feature uses a distributed hash
-	 *  table to answer ARP requests without flooding the request through
-	 *  the whole mesh.
+	 * @BATADV_ATTR_DISTRIBUTED_ARP_TABLE_ENABLED:
+	 *	whether the distributed arp table feature is enabled. This
+	 *	feature uses a distributed hash table to answer ARP requests
+	 *	without flooding the request through the whole mesh.
 	 */
 	BATADV_ATTR_DISTRIBUTED_ARP_TABLE_ENABLED,
 
 	/**
-	 * @BATADV_ATTR_FRAGMENTATION_ENABLED: whether the data traffic going
-	 *  through the mesh will be fragmented or silently discarded if the
-	 *  packet size exceeds the outgoing interface MTU.
+	 * @BATADV_ATTR_FRAGMENTATION_ENABLED:
+	 *	whether the data traffic going through the mesh will be
+	 *	fragmented or silently discarded if the packet size exceeds the
+	 *	outgoing interface MTU.
 	 */
 	BATADV_ATTR_FRAGMENTATION_ENABLED,
 
 	/**
-	 * @BATADV_ATTR_GW_BANDWIDTH_DOWN: defines the download bandwidth which
-	 *  is propagated by this node if %BATADV_ATTR_GW_BANDWIDTH_MODE was set
-	 *  to 'server'.
+	 * @BATADV_ATTR_GW_BANDWIDTH_DOWN:
+	 *	defines the download bandwidth which is propagated by this node
+	 *	if @BATADV_ATTR_GW_MODE was set to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_DOWN,
 
 	/**
-	 * @BATADV_ATTR_GW_BANDWIDTH_UP: defines the upload bandwidth which
-	 *  is propagated by this node if %BATADV_ATTR_GW_BANDWIDTH_MODE was set
-	 *  to 'server'.
+	 * @BATADV_ATTR_GW_BANDWIDTH_UP:
+	 *	defines the upload bandwidth which is propagated by this node if
+	 *	@BATADV_ATTR_GW_MODE was set to 'server'.
 	 */
 	BATADV_ATTR_GW_BANDWIDTH_UP,
 
 	/**
 	 * @BATADV_ATTR_GW_MODE: defines the state of the gateway features.
-	 * Possible values are specified in enum batadv_gw_modes
+	 *                       Possible values are specified in &enum
+	 *                       batadv_gw_modes
 	 */
 	BATADV_ATTR_GW_MODE,
 
 	/**
 	 * @BATADV_ATTR_GW_SEL_CLASS: defines the selection criteria this node
-	 *  will use to choose a gateway if gw_mode was set to 'client'.
+	 *                            will use to choose a gateway if gw_mode
+	 *                            was set to 'client'.
 	 */
 	BATADV_ATTR_GW_SEL_CLASS,
 
 	/**
 	 * @BATADV_ATTR_HOP_PENALTY: defines the penalty which will be applied
-	 *  to an originator message's tq-field on every hop and/or per
-	 *  hard interface
+	 *                           to an originator message's tq-field on
+	 *                           every hop and/or per hard interface
 	 */
 	BATADV_ATTR_HOP_PENALTY,
 
 	/**
 	 * @BATADV_ATTR_LOG_LEVEL: bitmask with to define which debug messages
-	 *  should be send to the debug log/trace ring buffer
+	 *                         should be send to the debug log/trace ring
+	 *                         buffer
 	 */
 	BATADV_ATTR_LOG_LEVEL,
 
 	/**
-	 * @BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED: whether multicast
-	 *  optimizations should be replaced by simple broadcast-like flooding
-	 *  of multicast packets. If set to non-zero then all nodes in the mesh
-	 *  are going to use classic flooding for any multicast packet with no
-	 *  optimizations.
+	 * @BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED:
+	 *	whether multicast optimizations should be replaced by simple
+	 *	broadcast-like flooding of multicast packets. If set to non-zero
+	 *	then this node is going to use classic flooding for any
+	 *	multicast packet with no optimizations.
 	 */
 	BATADV_ATTR_MULTICAST_FORCEFLOOD_ENABLED,
 
 	/**
-	 * @BATADV_ATTR_NETWORK_CODING_ENABLED: whether Network Coding (using
-	 *  some magic to send fewer wifi packets but still the same content) is
-	 *  enabled or not.
+	 * @BATADV_ATTR_NETWORK_CODING_ENABLED:
+	 *	whether Network Coding (using some magic to send fewer wifi
+	 *	packets but still the same content) is enabled or not.
 	 */
 	BATADV_ATTR_NETWORK_CODING_ENABLED,
 
 	/**
 	 * @BATADV_ATTR_ORIG_INTERVAL: defines the interval in milliseconds in
-	 *  which batman sends its protocol messages.
+	 *                             which batman sends its protocol messages.
 	 */
 	BATADV_ATTR_ORIG_INTERVAL,
 
 	/**
 	 * @BATADV_ATTR_ELP_INTERVAL: defines the interval in milliseconds in
-	 *  which batman emits probing packets for neighbor sensing (ELP).
+	 *                            which batman emits probing packets for
+	 *                            neighbor sensing (ELP).
 	 */
 	BATADV_ATTR_ELP_INTERVAL,
 
 	/**
-	 * @BATADV_ATTR_THROUGHPUT_OVERRIDE: defines the throughput value to be
-	 *  used by B.A.T.M.A.N. V when estimating the link throughput using
-	 *  this interface. If the value is set to 0 then batman-adv will try to
-	 *  estimate the throughput by itself.
+	 * @BATADV_ATTR_THROUGHPUT_OVERRIDE:
+	 *	defines the throughput value to be used by B.A.T.M.A.N. V when
+	 *	estimating the link throughput using this interface. If the
+	 *	value is set to %0 then batman-adv will try to estimate the
+	 *	throughput by itself.
 	 */
 	BATADV_ATTR_THROUGHPUT_OVERRIDE,
 
 	/**
-	 * @BATADV_ATTR_MULTICAST_FANOUT: defines the maximum number of packet
-	 * copies that may be generated for a multicast-to-unicast conversion.
-	 * Once this limit is exceeded distribution will fall back to broadcast.
+	 * @BATADV_ATTR_MULTICAST_FANOUT:
+	 *	defines the maximum number of packet copies that may be
+	 *	generated for a multicast-to-unicast conversion. Once this limit
+	 *	is exceeded distribution will fall back to broadcast.
 	 */
 	BATADV_ATTR_MULTICAST_FANOUT,
 
@@ -489,7 +507,7 @@ enum batadv_nl_attrs {
 	__BATADV_ATTR_AFTER_LAST,
 
 	/**
-	 * @NUM_BATADV_ATTR: total number of batadv_nl_attrs available
+	 * @NUM_BATADV_ATTR: total number of &enum batadv_nl_attrs available
 	 */
 	NUM_BATADV_ATTR = __BATADV_ATTR_AFTER_LAST,
 
@@ -534,8 +552,8 @@ enum batadv_nl_commands {
 	BATADV_CMD_GET_ROUTING_ALGOS,
 
 	/**
-	 * @BATADV_CMD_GET_HARDIF: Get attributes from a hardif of the
-	 *  current mesh(if)
+	 * @BATADV_CMD_GET_HARDIF: Get attributes from a hardif of the current
+	 *                         mesh(if)
 	 */
 	BATADV_CMD_GET_HARDIF,
 
@@ -575,8 +593,8 @@ enum batadv_nl_commands {
 	BATADV_CMD_GET_BLA_CLAIM,
 
 	/**
-	 * @BATADV_CMD_GET_BLA_BACKBONE: Query list of bridge loop avoidance
-	 * backbones
+	 * @BATADV_CMD_GET_BLA_BACKBONE:
+	 *	Query list of bridge loop avoidance backbones
 	 */
 	BATADV_CMD_GET_BLA_BACKBONE,
 
@@ -596,20 +614,19 @@ enum batadv_nl_commands {
 	BATADV_CMD_SET_MESH,
 
 	/**
-	 * @BATADV_CMD_SET_HARDIF: Set attributes for hardif of the
-	 *  current mesh(if)
+	 * @BATADV_CMD_SET_HARDIF: Set attributes for hardif of the current
+	 *                         mesh(if)
 	 */
 	BATADV_CMD_SET_HARDIF,
 
 	/**
-	 * @BATADV_CMD_GET_VLAN: Get attributes from a VLAN of the
-	 *  current mesh(if)
+	 * @BATADV_CMD_GET_VLAN: Get attributes from a VLAN of the current
+	 *                       mesh(if)
 	 */
 	BATADV_CMD_GET_VLAN,
 
 	/**
-	 * @BATADV_CMD_SET_VLAN: Set attributes for VLAN of the
-	 *  current mesh(if)
+	 * @BATADV_CMD_SET_VLAN: Set attributes for VLAN of the current mesh(if)
 	 */
 	BATADV_CMD_SET_VLAN,
 
@@ -643,8 +660,8 @@ enum batadv_tp_meter_reason {
 	/* error status >= 128 */
 
 	/**
-	 * @BATADV_TP_REASON_DST_UNREACHABLE: receiver could not be reached or
-	 * didn't answer
+	 * @BATADV_TP_REASON_DST_UNREACHABLE:
+	 *	receiver could not be reached or didn't answer
 	 */
 	BATADV_TP_REASON_DST_UNREACHABLE	= 128,
 
@@ -654,8 +671,8 @@ enum batadv_tp_meter_reason {
 	BATADV_TP_REASON_RESEND_LIMIT		= 129,
 
 	/**
-	 * @BATADV_TP_REASON_ALREADY_ONGOING: test to or from the same node
-	 * already ongoing
+	 * @BATADV_TP_REASON_ALREADY_ONGOING:
+	 *	test to or from the same node already ongoing
 	 */
 	BATADV_TP_REASON_ALREADY_ONGOING	= 130,
 
@@ -681,13 +698,13 @@ enum batadv_tp_meter_reason {
 enum batadv_ifla_attrs {
 	/**
 	 * @IFLA_BATADV_UNSPEC: unspecified attribute which is not parsed by
-	 *  rtnetlink
+	 *                      rtnetlink
 	 */
 	IFLA_BATADV_UNSPEC,
 
 	/**
-	 * @IFLA_BATADV_ALGO_NAME: routing algorithm (name) which should be
-	 *  used by the newly registered batadv net_device.
+	 * @IFLA_BATADV_ALGO_NAME: routing algorithm (name) which should be used
+	 *                         by the newly registered batadv net_device.
 	 */
 	IFLA_BATADV_ALGO_NAME,
 

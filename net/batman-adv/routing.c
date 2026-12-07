@@ -135,16 +135,16 @@ out:
  *  protection time.
  * @bat_priv: the bat priv with all the mesh interface information
  * @seq_num_diff: difference between the current/received sequence number and
- *  the last sequence number
+ *                the last sequence number
  * @seq_old_max_diff: maximum age of sequence number not considered as restart
  * @last_reset: jiffies timestamp of the last reset, will be updated when reset
- *  is detected
- * @protection_started: is set to true if the protection window was started,
- *   doesn't change otherwise.
+ *              is detected
+ * @protection_started: is set to %true if the protection window was started,
+ *                      doesn't change otherwise.
  *
  * Return:
- *  false if the packet is to be accepted.
- *  true if the packet is to be ignored.
+ * * %false - if the packet is to be accepted.
+ * * %true - if the packet is to be ignored.
  */
 bool batadv_window_protected(struct batadv_priv *bat_priv, s32 seq_num_diff,
 			     s32 seq_old_max_diff, unsigned long *last_reset,
@@ -177,7 +177,7 @@ bool batadv_window_protected(struct batadv_priv *bat_priv, s32 seq_num_diff,
  * obtained from skb->data or eth_hdr()) before this call must be
  * considered invalid afterwards and has to be reacquired.
  *
- * Return: true when management preconditions are met, false otherwise
+ * Return: %true when management preconditions are met, %false otherwise
  */
 bool batadv_check_management_packet(struct sk_buff *skb,
 				    struct batadv_hard_iface *hard_iface,
@@ -216,21 +216,21 @@ bool batadv_check_management_packet(struct sk_buff *skb,
  *
  * Supports the following packet types, all of which carry the TTL at offset 2:
  *
- * - batadv_ogm_packet
- * - batadv_ogm2_packet
- * - batadv_icmp_header
- * - batadv_icmp_packet
- * - batadv_icmp_tp_packet
- * - batadv_icmp_packet_rr
- * - batadv_unicast_packet
- * - batadv_frag_packet
- * - batadv_bcast_packet
- * - batadv_mcast_packet
- * - batadv_coded_packet
- * - batadv_unicast_tvlv_packet
+ * - &struct batadv_ogm_packet
+ * - &struct batadv_ogm2_packet
+ * - &struct batadv_icmp_header
+ * - &struct batadv_icmp_packet
+ * - &struct batadv_icmp_tp_packet
+ * - &struct batadv_icmp_packet_rr
+ * - &struct batadv_unicast_packet
+ * - &struct batadv_frag_packet
+ * - &struct batadv_bcast_packet
+ * - &struct batadv_mcast_packet
+ * - &struct batadv_coded_packet
+ * - &struct batadv_unicast_tvlv_packet
  *
- * Return: true if the packet may be forwarded (ttl decremented),
- *  false if it must be dropped (ttl would expire)
+ * Return: %true if the packet may be forwarded (ttl decremented),
+ *  %false if it must be dropped (ttl would expire)
  */
 static bool batadv_skb_decrement_ttl(struct sk_buff *skb)
 {
@@ -268,7 +268,7 @@ static bool batadv_skb_decrement_ttl(struct sk_buff *skb)
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: icmp packet to process
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 static int batadv_recv_my_icmp_packet(struct batadv_priv *bat_priv,
 				      struct sk_buff *skb)
@@ -341,7 +341,7 @@ out:
  * For traceroute-style ICMP echo requests, send a TTL exceeded reply back to
  * the source. Other ICMP types are simply dropped.
  *
- * Return: NET_RX_SUCCESS if the reply was queued, NET_RX_DROP otherwise
+ * Return: %NET_RX_SUCCESS if the reply was queued, %NET_RX_DROP otherwise
  */
 static int batadv_recv_icmp_ttl_exceeded(struct batadv_priv *bat_priv,
 					 struct sk_buff *skb)
@@ -402,7 +402,7 @@ out:
  * @skb: incoming packet buffer
  * @recv_if: incoming hard interface
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 int batadv_recv_icmp_packet(struct sk_buff *skb,
 			    struct batadv_hard_iface *recv_if)
@@ -504,9 +504,9 @@ free_skb:
  *
  * Checks for short header and bad addresses in the given packet.
  *
- * Return: negative value when check fails and 0 otherwise. The negative value
- * depends on the reason: -ENODATA for bad header, -EBADR for broadcast
- * destination or source, and -EREMOTE for non-local (other host) destination.
+ * Return: negative value when check fails and %0 otherwise. The negative value
+ * depends on the reason: %-ENODATA for bad header, %-EBADR for broadcast
+ * destination or source, and %-EREMOTE for non-local (other host) destination.
  */
 static int batadv_check_unicast_packet(struct batadv_priv *bat_priv,
 				       struct sk_buff *skb, int hdr_size)
@@ -535,10 +535,10 @@ static int batadv_check_unicast_packet(struct batadv_priv *bat_priv,
 }
 
 /**
- * batadv_last_bonding_get() - Get last_bonding_candidate of orig_node
+ * batadv_last_bonding_get() - Get last_bonding_candidate of @orig_node
  * @orig_node: originator node whose last bonding candidate should be retrieved
  *
- * Return: last bonding candidate of router or NULL if not found.
+ * Return: last bonding candidate of router or %NULL if not found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_orig_ifinfo * __must_check
@@ -557,9 +557,9 @@ batadv_last_bonding_get(struct batadv_orig_node *orig_node)
 }
 
 /**
- * batadv_last_bonding_replace() - Replace last_bonding_candidate of orig_node
+ * batadv_last_bonding_replace() - Replace last_bonding_candidate of @orig_node
  * @orig_node: originator node whose bonding candidates should be replaced
- * @new_candidate: new bonding candidate or NULL
+ * @new_candidate: new bonding candidate or %NULL
  */
 static void
 batadv_last_bonding_replace(struct batadv_orig_node *orig_node,
@@ -584,8 +584,8 @@ batadv_last_bonding_replace(struct batadv_orig_node *orig_node,
  * @orig_node: the destination node
  * @recv_if: pointer to interface this packet was received on
  *
- * Return: the router which should be used for this orig_node on
- * this interface, or NULL if not available.
+ * Return: the router which should be used for this @orig_node on
+ * this interface, or %NULL if not available.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -731,11 +731,7 @@ next:
  * @skb: the received unicast packet
  * @recv_if: interface on which the packet was received
  *
- * Decrement the TTL, look up the originator for the destination address and
- * hand the packet over to batadv_send_skb_to_orig() for transmission. Drop
- * the packet when the TTL is exhausted or no route exists.
- *
- * Return: NET_RX_SUCCESS if the packet was forwarded, NET_RX_DROP otherwise
+ * Return: %NET_RX_SUCCESS if the packet was forwarded, %NET_RX_DROP otherwise
  */
 static int batadv_route_unicast_packet(struct sk_buff *skb,
 				       struct batadv_hard_iface *recv_if)
@@ -819,11 +815,11 @@ free_skb:
  * @dst_addr: the payload destination
  * @vid: VLAN identifier
  *
- * Search the translation table for dst_addr and update the unicast header with
+ * Search the translation table for @dst_addr and update the unicast header with
  * the new corresponding information (originator address where the destination
  * client currently is and its known TTVN)
  *
- * Return: true if the packet header has been updated, false otherwise
+ * Return: %true if the packet header has been updated, %false otherwise
  */
 static bool
 batadv_reroute_unicast_packet(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -880,7 +876,7 @@ out:
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: true if the packet may be processed further, false if has to be
+ * Return: %true if the packet may be processed further, %false if has to be
  * dropped by the caller
  */
 static bool batadv_check_unicast_ttvn(struct batadv_priv *bat_priv,
@@ -1000,10 +996,10 @@ static bool batadv_check_unicast_ttvn(struct batadv_priv *bat_priv,
 /**
  * batadv_recv_unhandled_unicast_packet() - receive and process packets which
  *	are in the unicast number space but not yet known to the implementation
- * @skb: unicast tvlv packet to process
+ * @skb: unicast packet to process
  * @recv_if: pointer to interface this packet was received on
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 int batadv_recv_unhandled_unicast_packet(struct sk_buff *skb,
 					 struct batadv_hard_iface *recv_if)
@@ -1034,7 +1030,7 @@ free_skb:
  * @skb: incoming packet buffer
  * @recv_if: incoming hard interface
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 int batadv_recv_unicast_packet(struct sk_buff *skb,
 			       struct batadv_hard_iface *recv_if)
@@ -1142,7 +1138,7 @@ free_skb:
  * @skb: unicast tvlv packet to process
  * @recv_if: pointer to interface this packet was received on
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 int batadv_recv_unicast_tvlv(struct sk_buff *skb,
 			     struct batadv_hard_iface *recv_if)
@@ -1198,7 +1194,7 @@ free_skb:
  * the assembled packet will exceed our MTU; 2) Buffer fragment, if we still
  * lack further fragments; 3) Merge fragments, if we have all needed parts.
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 int batadv_recv_frag_packet(struct sk_buff *skb,
 			    struct batadv_hard_iface *recv_if)
@@ -1264,7 +1260,7 @@ free_skb:
  * @skb: incoming packet buffer
  * @recv_if: incoming hard interface
  *
- * Return: NET_RX_SUCCESS on success or NET_RX_DROP in case of failure
+ * Return: %NET_RX_SUCCESS on success or %NET_RX_DROP in case of failure
  */
 int batadv_recv_bcast_packet(struct sk_buff *skb,
 			     struct batadv_hard_iface *recv_if)
@@ -1392,9 +1388,9 @@ out:
  * contents of its TVLV forwards it and/or decapsulates it to hand it to the
  * mesh interface.
  *
- * Return: NET_RX_SUCCESS if the skb was locally received, NET_RX_DROP otherwise
- * or a negative errno code when the multicast tracker TVLV could not be
- * processed
+ * Return: %NET_RX_SUCCESS if the skb was locally received, %NET_RX_DROP
+ * otherwise or a negative errno code when the multicast tracker TVLV could not
+ * be processed
  */
 int batadv_recv_mcast_packet(struct sk_buff *skb,
 			     struct batadv_hard_iface *recv_if)

@@ -23,7 +23,7 @@
 enum batadv_hard_if_state {
 	/**
 	 * @BATADV_IF_TO_BE_REMOVED: interface will be removed from mesh
-	 * interface
+	 *                           interface
 	 */
 	BATADV_IF_TO_BE_REMOVED,
 
@@ -45,14 +45,14 @@ enum batadv_hard_if_bcast {
 	BATADV_HARDIF_BCAST_OK = 0,
 
 	/**
-	 * @BATADV_HARDIF_BCAST_NORECIPIENT: Broadcast not needed, there is no
-	 *  recipient
+	 * @BATADV_HARDIF_BCAST_NORECIPIENT:
+	 *	Broadcast not needed, there is no recipient
 	 */
 	BATADV_HARDIF_BCAST_NORECIPIENT,
 
 	/**
 	 * @BATADV_HARDIF_BCAST_DUPFWD: There is just the neighbor we got it
-	 *  from
+	 *                              from
 	 */
 	BATADV_HARDIF_BCAST_DUPFWD,
 
@@ -99,7 +99,7 @@ static inline void batadv_hardif_put(struct batadv_hard_iface *hard_iface)
  * batadv_primary_if_get_selected() - Get reference to primary interface
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: primary interface, otherwise NULL.
+ * Return: primary interface, otherwise %NULL.
  * The returned object has an increased refcounter.
  */
 static inline struct batadv_hard_iface * __must_check
@@ -123,9 +123,9 @@ out:
 /**
  * batadv_is_cfg80211() - check if the given hardif is a cfg80211
  *  wifi interface
- * @wifi_flags: extracted batadv_hard_iface_wifi_flags of a net_device
+ * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
- * Return: true if the net device is a cfg80211 wireless device, false
+ * Return: %true if the net device is a cfg80211 wireless device, %false
  *  otherwise.
  */
 static inline bool batadv_is_cfg80211(u32 wifi_flags)
@@ -140,9 +140,10 @@ static inline bool batadv_is_cfg80211(u32 wifi_flags)
 
 /**
  * batadv_is_wifi() - check if flags belong to wifi interface
- * @wifi_flags: extracted batadv_hard_iface_wifi_flags of a net_device
+ * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
- * Return: true if the net device is a 802.11 wireless device, false otherwise.
+ * Return: %true if the net device is a 802.11 wireless device, %false
+ * otherwise.
  */
 static inline bool batadv_is_wifi(u32 wifi_flags)
 {
