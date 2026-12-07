@@ -361,9 +361,9 @@ batadv_tp_list_find_sender_session(struct batadv_priv *bat_priv, const u8 *dst,
 }
 
 /**
- * batadv_tp_sender_release() - release &struct batadv_tp_sender
+ * batadv_tp_sender_release() - release batadv_tp_sender
  *  and queue for free after rcu grace period
- * @ref: kref pointer of the &struct batadv_tp_sender
+ * @ref: kref pointer of the batadv_tp_sender
  */
 static void batadv_tp_sender_release(struct kref *ref)
 {
@@ -374,7 +374,7 @@ static void batadv_tp_sender_release(struct kref *ref)
 }
 
 /**
- * batadv_tp_sender_put() - decrement the &struct batadv_tp_sender
+ * batadv_tp_sender_put() - decrement the batadv_tp_sender
  *  refcounter and possibly release it
  * @tp_vars: the private data of the current TP meter session to be free'd
  */
@@ -1243,9 +1243,9 @@ batadv_tp_list_find_receiver_session(struct batadv_priv *bat_priv, const u8 *dst
 }
 
 /**
- * batadv_tp_receiver_release() - release &struct batadv_tp_receiver
+ * batadv_tp_receiver_release() - release batadv_tp_receiver
  *  and queue for free after rcu grace period
- * @ref: kref pointer of the &struct batadv_tp_receiver
+ * @ref: kref pointer of the batadv_tp_receiver
  */
 static void batadv_tp_receiver_release(struct kref *ref)
 {
@@ -1270,7 +1270,7 @@ static void batadv_tp_receiver_release(struct kref *ref)
 }
 
 /**
- * batadv_tp_receiver_put() - decrement the &struct batadv_tp_receiver
+ * batadv_tp_receiver_put() - decrement the batadv_tp_receiver
  *  refcounter and possibly release it
  * @tp_vars: the private data of the current TP meter session to be free'd
  */

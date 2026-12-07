@@ -1246,7 +1246,7 @@ batadv_mcast_forw_mode_by_count(struct batadv_priv *bat_priv,
  * @is_routable: stores the protocol (ETH_P_IP or ETH_P_IPV6) if the destination
  *  is routable
  *
- * Return: The forwarding mode as &enum batadv_forw_mode.
+ * Return: The forwarding mode as enum batadv_forw_mode.
  */
 enum batadv_forw_mode
 batadv_mcast_forw_mode(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -1912,7 +1912,7 @@ batadv_mcast_tvlv_flags_get(bool enabled, void *tvlv_value, u16 tvlv_value_len)
  * batadv_mcast_tvlv_ogm_handler() - process incoming multicast tvlv container
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
- * @flags: flags indicating the tvlv state (see &enum batadv_tvlv_handler_flags)
+ * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
  * @tvlv_value: tvlv buffer containing the multicast data
  * @tvlv_value_len: tvlv buffer length
  */

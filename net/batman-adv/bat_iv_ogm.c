@@ -288,7 +288,7 @@ unlock:
 
 /**
  * batadv_iv_ogm_primary_iface_set() - apply primary interface state to
- *  a &struct batadv_hard_iface
+ *  a batadv_hard_iface
  * @hard_iface: interface which just became the primary
  *
  * The primary interface uses the full TTL for its own OGMs, so adjust the TTL
@@ -1388,7 +1388,7 @@ out:
  * @if_incoming: interface on which the OGM packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  *
- * Return: duplicate status as &enum batadv_dup_status
+ * Return: duplicate status as enum batadv_dup_status
  */
 static enum batadv_dup_status
 batadv_iv_ogm_update_seqnos(const struct ethhdr *ethhdr,

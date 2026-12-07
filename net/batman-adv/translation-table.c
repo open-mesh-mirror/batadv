@@ -418,7 +418,7 @@ void batadv_tt_local_unreserve_vlan(struct batadv_priv *bat_priv)
 /**
  * batadv_tt_local_entry_release() - release tt_local_entry and queue for free
  *  after rcu grace period
- * @ref: kref pointer of the &struct batadv_tt_local_entry
+ * @ref: kref pointer of the batadv_tt_local_entry
  */
 static void batadv_tt_local_entry_release(struct kref *ref)
 {
@@ -451,7 +451,7 @@ batadv_tt_local_entry_put(struct batadv_tt_local_entry *tt_local_entry)
 /**
  * batadv_tt_global_entry_release() - release tt_global_entry from lists and
  *  queue for free after rcu grace period
- * @ref: kref pointer of the &struct batadv_tt_global_entry
+ * @ref: kref pointer of the batadv_tt_global_entry
  */
 void batadv_tt_global_entry_release(struct kref *ref)
 {
@@ -518,9 +518,8 @@ static void batadv_tt_local_size_mod(struct batadv_priv *bat_priv,
  * @vid: the VLAN identifier
  *
  * It must only be called when removing the NEW flag of a
- * &struct batadv_tt_local_entry while it is still part of the
- * bat_priv->tt.local_hash. It must therefore be checked under the specific
- * list_locks[i].
+ * batadv_tt_local_entry while it is still part of the bat_priv->tt.local_hash.
+ * It must therefore be checked under the specific list_locks[i].
  */
 static void batadv_tt_local_size_inc(struct batadv_priv *bat_priv,
 				     unsigned short vid)
@@ -534,7 +533,7 @@ static void batadv_tt_local_size_inc(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the VLAN identifier
  *
- * It must only be called after a &struct batadv_tt_local_entry without NEW flag
+ * It must only be called after a batadv_tt_local_entry without NEW flag
  * was removed from bat_priv->tt.local_hash (under the specific
  * list_locks[i]) or when it is ensured that it is not accessible
  * in this list.
@@ -2188,7 +2187,7 @@ static void batadv_tt_changes_list_free(struct batadv_priv *bat_priv)
  * @orig_node: the originator for which the orig_list_entry has to be found
  *
  * retrieve the orig_tt_list_entry belonging to orig_node from the
- * &struct batadv_tt_global_entry list
+ * batadv_tt_global_entry list
  *
  * Return: found entry on success, NULL if not found.
  * The returned object has an increased refcounter.
@@ -5173,7 +5172,7 @@ void batadv_tt_local_resize_to_mtu(struct net_device *mesh_iface)
  * batadv_tt_tvlv_ogm_handler_v1() - process incoming tt tvlv container
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
- * @flags: flags indicating the tvlv state (see &enum batadv_tvlv_handler_flags)
+ * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
  * @tvlv_value: tvlv buffer containing the tt data
  * @tvlv_value_len: tvlv buffer length
  */

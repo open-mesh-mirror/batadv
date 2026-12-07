@@ -75,7 +75,7 @@ void batadv_hardif_release(struct kref *ref)
  *
  * Caller must hold the rtnl lock.
  *
- * Return: &struct batadv_hard_iface of net_dev, NULL on errors.
+ * Return: batadv_hard_iface of net_dev, NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_hard_iface *
@@ -351,7 +351,7 @@ static bool batadv_is_cfg80211_netdev(struct net_device *net_device)
  * batadv_wifi_flags_evaluate() - calculate wifi flags for net_device
  * @net_device: the device to check
  *
- * Return: &enum batadv_hard_iface_wifi_flags flags of the device
+ * Return: batadv_hard_iface_wifi_flags flags of the device
  */
 static u32 batadv_wifi_flags_evaluate(struct net_device *net_device)
 {
@@ -386,7 +386,7 @@ out:
  * batadv_netdev_get_wifi_flags() - retrieve wifi flags for net_device
  * @net_dev: the device to check
  *
- * Return: &enum batadv_hard_iface_wifi_flags flags of the device
+ * Return: batadv_hard_iface_wifi_flags flags of the device
  */
 u32 batadv_netdev_get_wifi_flags(struct net_device *net_dev)
 {
@@ -408,7 +408,7 @@ u32 batadv_netdev_get_wifi_flags(struct net_device *net_dev)
  * batadv_hardif_get_wifi_flags() - retrieve wifi flags for hard_iface
  * @hard_iface: the device to check
  *
- * Return: &enum batadv_hard_iface_wifi_flags flags of the device
+ * Return: batadv_hard_iface_wifi_flags flags of the device
  */
 u32 batadv_hardif_get_wifi_flags(struct batadv_hard_iface *hard_iface)
 {
@@ -978,7 +978,7 @@ static int batadv_hard_if_event_meshif(unsigned long event,
 /**
  * batadv_wifi_net_device_insert() - save information about wifi net_device
  * @net_dev: net_device to add to batadv_wifi_net_devices
- * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
+ * @wifi_flags: extracted batadv_hard_iface_wifi_flags of a net_device
  *
  * Return: 0 on success, negative value on error
  */
@@ -1080,7 +1080,7 @@ batadv_wifi_net_device_unregister(struct net_device *net_dev)
 
 /**
  * batadv_wifi_net_device_event() - handle network events for batadv_wifi_net_devices
- * @event: &enum netdev_cmd event to handle
+ * @event: enum netdev_cmd event to handle
  * @net_dev: net_device to update in batadv_wifi_net_devices
  */
 static void batadv_wifi_net_device_event(unsigned long event,

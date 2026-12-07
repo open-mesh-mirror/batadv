@@ -366,13 +366,13 @@ static inline void batadv_add_counter(struct batadv_priv *bat_priv, size_t idx,
 #define batadv_inc_counter(b, i) batadv_add_counter(b, i, 1)
 
 /**
- * BATADV_SKB_CB() - Get &struct batadv_skb_cb from skb control buffer
+ * BATADV_SKB_CB() - Get batadv_skb_cb from skb control buffer
  * @__skb: skb holding the control buffer
  *
- * The members of the control buffer are defined in &struct batadv_skb_cb in
+ * The members of the control buffer are defined in struct batadv_skb_cb in
  * types.h. The macro is inspired by the similar macro TCP_SKB_CB() in tcp.h.
  *
- * Return: pointer to the &struct batadv_skb_cb of the skb
+ * Return: pointer to the batadv_skb_cb of the skb
  */
 #define BATADV_SKB_CB(__skb)       ((struct batadv_skb_cb *)&((__skb)->cb[0]))
 

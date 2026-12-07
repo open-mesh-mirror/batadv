@@ -611,7 +611,7 @@ static void batadv_recv_handler_init(void)
 
 /**
  * batadv_recv_handler_register() - Register handler for batman-adv packet type
- * @packet_type: &enum batadv_packettype which should be handled
+ * @packet_type: batadv_packettype which should be handled
  * @recv_handler: receive handler for the packet type
  *
  * Return: 0 on success or negative error number in case of failure
@@ -635,7 +635,7 @@ batadv_recv_handler_register(u8 packet_type,
 
 /**
  * batadv_recv_handler_unregister() - Unregister handler for packet type
- * @packet_type: &enum batadv_packettype which should no longer be handled
+ * @packet_type: batadv_packettype which should no longer be handled
  */
 void batadv_recv_handler_unregister(u8 packet_type)
 {

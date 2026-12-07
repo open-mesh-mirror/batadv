@@ -192,7 +192,7 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_TPMETER_RESULT: result of run (see
-	 * &enum batadv_tp_meter_reason)
+	 * batadv_tp_meter_reason)
 	 */
 	BATADV_ATTR_TPMETER_RESULT,
 
@@ -415,7 +415,7 @@ enum batadv_nl_attrs {
 
 	/**
 	 * @BATADV_ATTR_GW_MODE: defines the state of the gateway features.
-	 * Possible values are specified in &enum batadv_gw_modes
+	 * Possible values are specified in enum batadv_gw_modes
 	 */
 	BATADV_ATTR_GW_MODE,
 
@@ -488,7 +488,7 @@ enum batadv_nl_attrs {
 	__BATADV_ATTR_AFTER_LAST,
 
 	/**
-	 * @NUM_BATADV_ATTR: total number of &enum batadv_nl_attrs available
+	 * @NUM_BATADV_ATTR: total number of batadv_nl_attrs available
 	 */
 	NUM_BATADV_ATTR = __BATADV_ATTR_AFTER_LAST,
 
