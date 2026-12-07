@@ -4060,13 +4060,13 @@ static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 						    req_dst_orig_node);
 	}
 
-	/* Don't send the response, if larger than fragmented packet. */
+	/* Don't send the response if it exceeds the maximum TT response size */
 	tt_len = sizeof(struct batadv_unicast_tvlv_packet);
 	tt_len += sizeof(struct batadv_tvlv_hdr);
 	tt_len += tvlv_len;
 	if (tt_len > batadv_tt_transmit_size_max(bat_priv)) {
 		net_ratelimited_function(batadv_info, bat_priv->mesh_iface,
-					 "Ignoring TT_REQUEST from %pM; Response size exceeds max packet size.\n",
+					 "Ignoring TT_REQUEST from %pM; Response size exceeds maximum table response size.\n",
 					 res_dst_orig_node->orig);
 		goto out;
 	}
