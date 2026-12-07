@@ -51,46 +51,44 @@
 #include "send.h"
 
 /**
- * define BATADV_TP_DEF_TEST_LENGTH - Default test length if not specified by
- *  the user in milliseconds
+ * BATADV_TP_DEF_TEST_LENGTH - Default test length if not specified by the user
+ *  in milliseconds
  */
 #define BATADV_TP_DEF_TEST_LENGTH 10000
 
 /**
- * define BATADV_TP_AWND - Advertised window by the receiver (in bytes)
+ * BATADV_TP_AWND - Advertised window by the receiver (in bytes)
  */
 #define BATADV_TP_AWND 0x20000000
 
 /**
- * define BATADV_TP_RECV_TIMEOUT - Receiver activity timeout. If the receiver
- *  does not get anything for such amount of milliseconds, the connection is
- *  killed
+ * BATADV_TP_RECV_TIMEOUT - Receiver activity timeout. If the receiver does not
+ *  get anything for such amount of milliseconds, the connection is killed
  */
 #define BATADV_TP_RECV_TIMEOUT 1000
 
 /**
- * define BATADV_TP_MAX_RTO - Maximum sender timeout. If the sender RTO gets
- *  beyond such amount of milliseconds, the receiver is considered unreachable
- *  and the connection is killed
+ * BATADV_TP_MAX_RTO - Maximum sender timeout. If the sender RTO gets beyond
+ * such amount of milliseconds, the receiver is considered unreachable and the
+ * connection is killed
  */
 #define BATADV_TP_MAX_RTO 30000
 
 /**
- * define BATADV_TP_FIRST_SEQ - First seqno of each session. The number is
- *  rather high in order to immediately trigger a wrap around (test purposes)
+ * BATADV_TP_FIRST_SEQ - First seqno of each session. The number is rather high
+ *  in order to immediately trigger a wrap around (test purposes)
  */
 #define BATADV_TP_FIRST_SEQ ((u32)-1 - 2000)
 
 /**
- * define BATADV_TP_PLEN - length of the payload (data after the batadv_unicast
- *  header) to simulate
+ * BATADV_TP_PLEN - length of the payload (data after the batadv_unicast header)
+ *  to simulate
  */
 #define BATADV_TP_PLEN (BATADV_TP_PACKET_LEN - ETH_HLEN - \
 			sizeof(struct batadv_unicast_packet))
 
 /**
- * define BATADV_TP_MAX_UNACKED - maximum number of packets a receiver didn't
- *  yet ack
+ * BATADV_TP_MAX_UNACKED - maximum number of packets a receiver didn't yet ack
  */
 #define BATADV_TP_MAX_UNACKED 100
 

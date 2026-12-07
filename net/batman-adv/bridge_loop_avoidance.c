@@ -2574,6 +2574,7 @@ out:
 #ifdef CONFIG_BATMAN_ADV_DAT
 /**
  * batadv_bla_check_claim() - check if address is claimed
+ *
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: mac address of which the claim status is checked
  * @vid: the VLAN ID
