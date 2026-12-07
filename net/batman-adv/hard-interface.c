@@ -75,7 +75,7 @@ void batadv_hardif_release(struct kref *ref)
  *
  * Caller must hold the rtnl lock.
  *
- * Return: &struct batadv_hard_iface of @net_dev, %NULL on errors.
+ * Return: &struct batadv_hard_iface of net_dev, %NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_hard_iface *
@@ -348,7 +348,7 @@ static bool batadv_is_cfg80211_netdev(struct net_device *net_device)
 }
 
 /**
- * batadv_wifi_flags_evaluate() - calculate wifi flags for @net_device
+ * batadv_wifi_flags_evaluate() - calculate wifi flags for net_device
  * @net_device: the device to check
  *
  * Return: &enum batadv_hard_iface_wifi_flags flags of the device
@@ -405,7 +405,7 @@ u32 batadv_netdev_get_wifi_flags(struct net_device *net_dev)
 }
 
 /**
- * batadv_hardif_get_wifi_flags() - retrieve wifi flags for @hard_iface
+ * batadv_hardif_get_wifi_flags() - retrieve wifi flags for hard_iface
  * @hard_iface: the device to check
  *
  * Return: &enum batadv_hard_iface_wifi_flags flags of the device

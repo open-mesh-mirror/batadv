@@ -1316,7 +1316,7 @@ static bool batadv_bla_process_claim(struct batadv_priv *bat_priv,
  * @now: whether the whole hash shall be wiped now
  *
  * Check when we last heard from other nodes, and remove them in case of
- * a time out, or clean all backbone gws if @now is set.
+ * a time out, or clean all backbone gws if now is set.
  */
 static void batadv_bla_purge_backbone_gw(struct batadv_priv *bat_priv, int now)
 {
@@ -1386,11 +1386,11 @@ purge_now:
 /**
  * batadv_bla_purge_claims() - Remove claims after a timeout or immediately
  * @bat_priv: the bat priv with all the mesh interface information
- * @primary_if: the selected primary interface, may be %NULL if @now is set
+ * @primary_if: the selected primary interface, may be %NULL if now is set
  * @now: whether the whole hash shall be wiped now
  *
  * Check when we heard last time from our own claims, and remove them in case of
- * a time out, or clean all claims if @now is set
+ * a time out, or clean all claims if now is set
  */
 static void batadv_bla_purge_claims(struct batadv_priv *bat_priv,
 				    struct batadv_hard_iface *primary_if,
@@ -1843,12 +1843,12 @@ bool batadv_bla_check_bcast_duplist(struct batadv_priv *bat_priv,
 
 /**
  * batadv_bla_is_backbone_gw_orig() - Check if the originator is a gateway for
- *  the VLAN identified by @vid.
+ *  the VLAN identified by vid.
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: originator mac address
  * @vid: VLAN identifier
  *
- * Return: %true if @orig is a backbone for this @vid, %false otherwise.
+ * Return: %true if orig is a backbone for this vid, %false otherwise.
  */
 bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
 				    const u8 *orig, unsigned short vid)
@@ -1892,7 +1892,7 @@ bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if the @orig_node is also a gateway on the mesh interface,
+ * Return: %true if the orig_node is also a gateway on the mesh interface,
  * otherwise it returns %false.
  */
 bool batadv_bla_is_backbone_gw(struct sk_buff *skb,
@@ -2579,7 +2579,7 @@ out:
  * @addr: mac address of which the claim status is checked
  * @vid: the VLAN ID
  *
- * @addr is checked if this address is claimed by the local device itself.
+ * addr is checked if this address is claimed by the local device itself.
  *
  * Return: %true if bla is disabled, the mac is not claimed or is claimed by the
  * device, %false if the device addr is already claimed by another gateway

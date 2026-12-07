@@ -85,7 +85,7 @@ int batadv_skb_head_push(struct sk_buff *skb, unsigned int len)
 }
 
 /**
- * batadv_sum_counter() - Sum the cpu-local counters for index @idx
+ * batadv_sum_counter() - Sum the cpu-local counters for index 'idx'
  * @bat_priv: the bat priv with all the mesh interface information
  * @idx: index of counter to sum up
  *
@@ -578,7 +578,7 @@ void batadv_meshif_vlan_release(struct kref *ref)
  * @bat_priv: the bat priv with all the mesh interface information
  * @vid: the identifier of the vlan object to retrieve
  *
- * Return: the private data of the vlan matching the @vid passed as argument or
+ * Return: the private data of the vlan matching the vid passed as argument or
  * %NULL otherwise. The refcounter of the returned object is incremented by 1.
  */
 struct batadv_meshif_vlan *batadv_meshif_vlan_get(struct batadv_priv *bat_priv,
@@ -735,8 +735,8 @@ static int batadv_interface_add_vid(struct net_device *dev, __be16 proto,
  * @proto: protocol of the vlan id
  * @vid: identifier of the deleted vlan
  *
- * Destroy all the internal structures used to handle the vlan identified by
- * @vid on top of the mesh interface
+ * Destroy all the internal structures used to handle the vlan identified by vid
+ * on top of the mesh interface
  *
  * Return: %0 on success, %-EINVAL if the specified prototype is not
  * %ETH_P_8021Q or %-ENOENT if the specified vlan id wasn't registered.
@@ -1195,7 +1195,7 @@ static void batadv_meshif_destroy_netlink(struct net_device *mesh_iface,
  * batadv_meshif_is_valid() - Check whether device is a batadv mesh interface
  * @net_dev: device which should be checked
  *
- * Return: %true when @net_dev is a batman-adv interface, %false otherwise
+ * Return: %true when net_dev is a batman-adv interface, %false otherwise
  */
 bool batadv_meshif_is_valid(const struct net_device *net_dev)
 {

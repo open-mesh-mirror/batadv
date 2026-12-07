@@ -162,7 +162,7 @@ int batadv_send_unicast_skb(struct sk_buff *skb,
  *
  * Looks up the best next-hop towards the passed originator and passes the
  * skb on for preparation of MAC header. If the packet originated from this
- * host, %NULL can be passed as @recv_if and no interface alternating is
+ * host, %NULL can be passed as recv_if and no interface alternating is
  * attempted.
  *
  * The skb is always consumed by this function.
@@ -314,7 +314,7 @@ out:
  *
  * Wrap the given skb into a batman-adv unicast or unicast-4addr header
  * depending on whether %BATADV_UNICAST or %BATADV_UNICAST_4ADDR was supplied
- * as @packet_type. Then send this frame to the given @orig_node.
+ * as packet_type. Then send this frame to the given orig_node.
  *
  * The skb is always consumed by this function.
  *
@@ -391,7 +391,7 @@ out:
  * Look up the recipient node for the destination address in the ethernet
  * header via the translation table. Wrap the given skb into a batman-adv
  * unicast or unicast-4addr header depending on whether %BATADV_UNICAST or
- * %BATADV_UNICAST_4ADDR was supplied as @packet_type. Then send this frame
+ * %BATADV_UNICAST_4ADDR was supplied as packet_type. Then send this frame
  * to the according destination node.
  *
  * The skb is always consumed by this function.
@@ -487,8 +487,8 @@ void batadv_forw_packet_free(struct batadv_forw_packet *forw_packet,
  * @skb: The raw packet this forwarding packet shall contain
  *
  * Allocates a forwarding packet and tries to get a reference to the
- * (optional) @if_incoming, @if_outgoing and @queue_left. If @queue_left
- * is %NULL then @bat_priv is optional, too.
+ * (optional) if_incoming, if_outgoing and queue_left. If queue_left
+ * is %NULL then bat_priv is optional, too.
  *
  * The skb is always consumed: on success, it is owned by the returned
  * forwarding packet, on failure it is freed.
@@ -569,7 +569,7 @@ batadv_forw_packet_was_stolen(struct batadv_forw_packet *forw_packet)
  * @forw_packet: the forwarding packet to steal
  * @lock: a key to the store to steal from (e.g. forw_{bat,bcast}_list_lock)
  *
- * This function tries to steal a specific @forw_packet from global
+ * This function tries to steal a specific forw_packet from global
  * visibility for the purpose of getting it for free(). That means
  * the caller is *not* allowed to requeue it afterwards.
  *
@@ -602,10 +602,10 @@ bool batadv_forw_packet_steal(struct batadv_forw_packet *forw_packet,
  * @hard_iface: the interface to steal forward packets from
  *
  * This function claims responsibility to free any forw_packet queued on the
- * given @hard_iface. If @hard_iface is %NULL forwarding packets on all hard
+ * given hard_iface. If hard_iface is %NULL forwarding packets on all hard
  * interfaces will be claimed.
  *
- * The packets are being moved from the @forw_list to the @cleanup_list. This
+ * The packets are being moved from the forw_list to the cleanup_list. This
  * makes it possible for already running threads to notice the claim.
  */
 static void
@@ -1093,7 +1093,7 @@ out:
  * @hard_iface: the hard interface to cancel and purge bcast/ogm packets on
  *
  * This method cancels and purges any broadcast and OGMv1 packet on the given
- * @hard_iface. If @hard_iface is %NULL, broadcast and OGMv1 packets on all hard
+ * hard_iface. If hard_iface is %NULL, broadcast and OGMv1 packets on all hard
  * interfaces will be canceled and purged.
  *
  * This function might sleep.

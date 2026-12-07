@@ -62,7 +62,7 @@ static void batadv_tvlv_handler_put(struct batadv_tvlv_handler *tvlv_handler)
 
 /**
  * batadv_tvlv_handler_get() - retrieve tvlv handler from the tvlv handler list
- *  based on the provided @type and @version (both need to match)
+ *  based on the provided type and version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv handler type to look for
  * @version: tvlv handler version to look for
@@ -123,7 +123,7 @@ static void batadv_tvlv_container_put(struct batadv_tvlv_container *tvlv)
 
 /**
  * batadv_tvlv_container_get() - retrieve tvlv container from the tvlv container
- *  list based on the provided @type and @version (both need to match)
+ *  list based on the provided type and version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv container type to look for
  * @version: tvlv container version to look for
@@ -211,7 +211,7 @@ static void batadv_tvlv_container_remove(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tvlv_container_unregister() - unregister tvlv container based on the
- *  provided @type and @version (both need to match)
+ *  provided type and version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv container type to unregister
  * @version: tvlv container version to unregister
@@ -510,8 +510,8 @@ static struct batadv_tvlv_hdr *batadv_tvlv_hdr_next(void **tvlv_value, u16 *tvlv
  * @type: tvlv container type to look for
  * @version: tvlv container version to look for
  *
- * Return: %true if a container of the given @type and @version is present in
- * the tvlv buffer, %false otherwise.
+ * Return: %true if a container of the given type and version is present in the
+ * tvlv buffer, %false otherwise.
  */
 static bool batadv_tvlv_containers_contain(void *tvlv_value,
 					   u16 tvlv_value_len, u8 type,
@@ -632,7 +632,7 @@ void batadv_tvlv_ogm_receive(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tvlv_handler_register() - register tvlv handler based on the provided
- *  @type and @version (both need to match) for ogm tvlv payload and/or unicast
+ *  type and version (both need to match) for ogm tvlv payload and/or unicast
  *  payload
  * @bat_priv: the bat priv with all the mesh interface information
  * @optr: ogm tvlv handler callback function. This function receives the orig
@@ -698,7 +698,7 @@ void batadv_tvlv_handler_register(struct batadv_priv *bat_priv,
 
 /**
  * batadv_tvlv_handler_unregister() - unregister tvlv handler based on the
- *  provided @type and @version (both need to match)
+ *  provided type and version (both need to match)
  * @bat_priv: the bat priv with all the mesh interface information
  * @type: tvlv handler type to be unregistered
  * @version: tvlv handler version to be unregistered
