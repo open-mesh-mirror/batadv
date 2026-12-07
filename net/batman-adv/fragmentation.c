@@ -348,8 +348,8 @@ static bool batadv_skb_is_frag(struct sk_buff *skb)
  * Add fragment to buffer and merge fragments if possible.
  *
  * There are three possible outcomes: 1) Packet is merged: Return %true and
- * set *skb to merged packet; 2) Packet is buffered: Return %true and set *skb
- * to %NULL; 3) Error: Return %false and free skb.
+ * set ``*skb`` to merged packet; 2) Packet is buffered: Return %true and set
+ * ``*skb`` to %NULL; 3) Error: Return %false and free skb.
  *
  * Return: %true when the packet is merged or buffered, %false when skb is not
  * used.
