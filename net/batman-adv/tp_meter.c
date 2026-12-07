@@ -143,9 +143,9 @@ static u32 batadv_tp_cwnd(u32 base, u32 increment, u32 min)
  * @mss: maximum segment size of transmission
  *
  * 1) if the session is in Slow Start, the CWND has to be increased by 1
- *    MSS every unique received ACK
+ * MSS every unique received ACK
  * 2) if the session is in Congestion Avoidance, the CWND has to be
- *    increased by MSS * MSS / CWND for every unique received ACK
+ * increased by MSS * MSS / CWND for every unique received ACK
  *
  * Caller must hold tp_vars->cc_lock.
  */

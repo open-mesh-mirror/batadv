@@ -786,9 +786,9 @@ static int batadv_mcast_forw_shrink_pack_dests(struct sk_buff *skb)
  * adjust the TVLV padding after the change in destination nodes.
  *
  * Return:
- * * 0 - If no change to padding is needed.
- * * 2 - If padding needs to be removed.
- * * -2 - If padding needs to be added.
+ *	0: If no change to padding is needed.
+ *	2: If padding needs to be removed.
+ *	-2: If padding needs to be added.
  */
 static short
 batadv_mcast_forw_shrink_align_offset(unsigned int num_dests_old,

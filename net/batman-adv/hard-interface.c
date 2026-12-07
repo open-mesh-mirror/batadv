@@ -441,10 +441,10 @@ bool batadv_is_wifi_hardif(struct batadv_hard_iface *hard_iface)
  * Checks whether a packet needs to be (re)broadcasted on the given interface.
  *
  * Return:
- * * BATADV_HARDIF_BCAST_NORECIPIENT - No neighbor on interface
- * * BATADV_HARDIF_BCAST_DUPFWD - Just one neighbor, but it is the forwarder
- * * BATADV_HARDIF_BCAST_DUPORIG - Just one neighbor, but it is the originator
- * * BATADV_HARDIF_BCAST_OK - Several neighbors, must broadcast
+ *	BATADV_HARDIF_BCAST_NORECIPIENT: No neighbor on interface
+ *	BATADV_HARDIF_BCAST_DUPFWD: Just one neighbor, but it is the forwarder
+ *	BATADV_HARDIF_BCAST_DUPORIG: Just one neighbor, but it is the originator
+ *	BATADV_HARDIF_BCAST_OK: Several neighbors, must broadcast
  */
 int batadv_hardif_no_broadcast(struct batadv_hard_iface *if_outgoing,
 			       const u8 *orig_addr, const u8 *orig_neigh)

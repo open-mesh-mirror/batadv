@@ -565,10 +565,10 @@ out:
  * invalid afterwards and has to be reacquired.
  *
  * Return:
- * * BATADV_DHCP_NO - if the packet is not a dhcp message or if there was an
- *   error while parsing it
- * * BATADV_DHCP_TO_SERVER - if this is a message going to the DHCP server
- * * BATADV_DHCP_TO_CLIENT - if this is a message going to a DHCP client
+ * - BATADV_DHCP_NO if the packet is not a dhcp message or if there was an error
+ *   while parsing it
+ * - BATADV_DHCP_TO_SERVER if this is a message going to the DHCP server
+ * - BATADV_DHCP_TO_CLIENT if this is a message going to a DHCP client
  */
 enum batadv_dhcp_recipient
 batadv_gw_dhcp_recipient_get(struct sk_buff *skb, unsigned int *header_len,
