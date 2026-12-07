@@ -204,7 +204,7 @@ batadv_v_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
  * @hard_iface: The hard interface to be dumped
  * @idx_s: Entries to be skipped
  *
- * Context: The caller must hold rcu_read_lock().
+ * This function assumes the caller holds rcu_read_lock().
  *
  * Return: Error code, or %0 on success
  */
@@ -361,7 +361,7 @@ batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @orig_node: Originator to dump
  * @sub_s: Number of sub entries to skip
  *
- * Context: The caller must hold rcu_read_lock().
+ * This function assumes the caller holds rcu_read_lock().
  *
  * Return: Error code, or %0 on success
  */

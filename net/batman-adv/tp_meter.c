@@ -147,7 +147,7 @@ static u32 batadv_tp_cwnd(u32 base, u32 increment, u32 min)
  * 2) if the session is in Congestion Avoidance, the CWND has to be
  *    increased by MSS * MSS / CWND for every unique received ACK
  *
- * Context: The caller must hold tp_vars->cc_lock.
+ * Caller must hold tp_vars->cc_lock.
  */
 static void batadv_tp_update_cwnd(struct batadv_tp_sender *tp_vars, u32 mss)
 	__must_hold(&tp_vars->cc_lock)
@@ -177,7 +177,7 @@ static void batadv_tp_update_cwnd(struct batadv_tp_sender *tp_vars, u32 mss)
  * @tp_vars: the private data of the current TP meter session
  * @new_rtt: new roundtrip time in msec
  *
- * Context: The caller must hold tp_vars->cc_lock.
+ * Caller must hold tp_vars->cc_lock.
  */
 static void batadv_tp_update_rto(struct batadv_tp_sender *tp_vars,
 				 u32 new_rtt)
@@ -297,7 +297,7 @@ batadv_tp_list_find_sender(struct batadv_priv *bat_priv, const u8 *dst)
  * @bat_priv: the bat priv with all the mesh interface information
  * @dst: the other endpoint MAC address to look for
  *
- * Context: The caller must hold bat_priv->tp_list_lock.
+ * Caller must hold bat_priv->tp_list_lock.
  *
  * Return: %true if a matching session with @dst was found, %false otherwise
  */
@@ -688,7 +688,7 @@ enum batadv_tp_ack_reaction {
  * @recv_ack: received ACK seqno
  * @mss: maximum segment size for transmission
  *
- * Context: The caller must hold tp_vars->cc_lock.
+ * Caller must hold tp_vars->cc_lock.
  *
  * Return: expected reaction to this ack
  */
@@ -1419,7 +1419,7 @@ out:
  * packets are kept in this list so that they can be ACKed at once as soon as
  * all the previous packets have been received
  *
- * Context: The caller must hold tp_vars->ack_seqno_lock.
+ * Caller must hold tp_vars->ack_seqno_lock.
  *
  * Return: %true if the packet has been successfully processed, %false otherwise
  */
@@ -1535,7 +1535,7 @@ static bool batadv_tp_handle_out_of_order(struct batadv_tp_receiver *tp_vars,
  *  without gaps
  * @tp_vars: the private data of the current TP meter session
  *
- * Context: The caller must hold tp_vars->ack_seqno_lock.
+ * Caller must hold tp_vars->ack_seqno_lock.
  */
 static void batadv_tp_ack_unordered(struct batadv_tp_receiver *tp_vars)
 	__must_hold(&tp_vars->ack_seqno_lock)

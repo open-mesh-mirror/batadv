@@ -157,7 +157,7 @@ static unsigned int batadv_v_ogm_len(struct sk_buff *skb)
  * @skb: the OGM to check
  * @hard_iface: the interface to use to send the OGM
  *
- * Context: The caller must hold the hard_iface->bat_v.aggr_list.lock.
+ * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
  *
  * Return: %true, if the given OGMv2 packet still fits, %false otherwise.
  */
@@ -180,7 +180,7 @@ static bool batadv_v_ogm_queue_left(struct sk_buff *skb,
  *
  * Empties the OGMv2 aggregation queue and frees all the skbs it contains.
  *
- * Context: The caller must hold the hard_iface->bat_v.aggr_list.lock.
+ * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
  */
 static void batadv_v_ogm_aggr_list_free(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_v.aggr_list.lock)
@@ -200,7 +200,7 @@ static void batadv_v_ogm_aggr_list_free(struct batadv_hard_iface *hard_iface)
  *
  * The aggregation queue is empty after this call.
  *
- * Context: The caller must hold the hard_iface->bat_v.aggr_list.lock.
+ * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
  */
 static void batadv_v_ogm_aggr_send(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_v.aggr_list.lock)
@@ -271,7 +271,7 @@ unlock:
  * batadv_v_ogm_send_meshif() - broadcast the own OGM
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Context: The caller must hold the bat_priv->bat_v.ogm_buff_mutex.
+ * Caller needs to hold the bat_priv->bat_v.ogm_buff_mutex.
  */
 static void batadv_v_ogm_send_meshif(struct batadv_priv *bat_priv)
 	__must_hold(&bat_priv->bat_v.ogm_buff_mutex)

@@ -896,7 +896,7 @@ batadv_iv_ogm_slide_own_bcast_window(struct batadv_hard_iface *hard_iface)
  * batadv_iv_ogm_schedule_buff() - schedule submission of hardif ogm buffer
  * @hard_iface: interface whose ogm buffer should be transmitted
  *
- * Context: The caller must hold the hard_iface->bat_iv.ogm_buff_mutex.
+ * Caller needs to hold the hard_iface->bat_iv.ogm_buff_mutex.
  */
 static void batadv_iv_ogm_schedule_buff(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_iv.ogm_buff_mutex)
@@ -2104,7 +2104,7 @@ batadv_iv_ogm_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @orig_node: Originator to dump
  * @sub_s: Number of sub entries to skip
  *
- * Context: The caller must hold rcu_read_lock().
+ * This function assumes the caller holds rcu_read_lock().
  *
  * Return: Error code, or %0 on success
  */
@@ -2333,7 +2333,7 @@ batadv_iv_ogm_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
  * @hard_iface: Hard interface to dump the neighbours for
  * @idx_s: Number of entries to skip
  *
- * Context: The caller must hold rcu_read_lock().
+ * This function assumes the caller holds rcu_read_lock().
  *
  * Return: Error code, or %0 on success
  */
