@@ -2580,8 +2580,9 @@ out:
  *
  * @addr is checked if this address is claimed by the local device itself.
  *
- * Return: %true if bla is disabled, the mac is not claimed or is claimed by the
- * device, %false if the device addr is already claimed by another gateway
+ * Return: %true if bla is disabled, no primary interface is selected, the mac
+ * is not claimed or is claimed by the device, %false if the mac is claimed by
+ * another gateway
  */
 bool batadv_bla_check_claim(struct batadv_priv *bat_priv,
 			    const u8 *addr, unsigned short vid)
