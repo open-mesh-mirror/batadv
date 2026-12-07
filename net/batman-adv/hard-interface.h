@@ -125,7 +125,7 @@ out:
  *  wifi interface
  * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
- * Return: %true if the net device is a cfg80211 wireless device, %false
+ * Return: true if the net device is a cfg80211 wireless device, false
  *  otherwise.
  */
 static inline bool batadv_is_cfg80211(u32 wifi_flags)
@@ -142,8 +142,7 @@ static inline bool batadv_is_cfg80211(u32 wifi_flags)
  * batadv_is_wifi() - check if flags belong to wifi interface
  * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
- * Return: %true if the net device is a 802.11 wireless device, %false
- * otherwise.
+ * Return: true if the net device is a 802.11 wireless device, false otherwise.
  */
 static inline bool batadv_is_wifi(u32 wifi_flags)
 {

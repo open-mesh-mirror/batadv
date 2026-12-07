@@ -251,7 +251,7 @@ void batadv_recv_handler_unregister(u8 packet_type);
  *
  * note: can't use ether_addr_equal() as it requires aligned memory
  *
- * Return: %true if they are the same ethernet addr
+ * Return: true if they are the same ethernet addr
  */
 static inline bool batadv_compare_eth(const void *data1, const void *data2)
 {
@@ -264,7 +264,7 @@ static inline bool batadv_compare_eth(const void *data1, const void *data2)
  * @timestamp:		base value to compare with (in jiffies)
  * @timeout:		added to base value before comparing (in milliseconds)
  *
- * Return: %true if current time is after timestamp + timeout
+ * Return: true if current time is after timestamp + timeout
  */
 static inline bool batadv_has_timed_out(unsigned long timestamp,
 					unsigned int timeout)
@@ -305,7 +305,7 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
  * * when adding 128 - it is neither a predecessor nor a successor,
  * * after adding more than 127 to the starting value - it is a successor
  *
- * Return: %true when x is a predecessor of y, %false otherwise
+ * Return: true when x is a predecessor of y, false otherwise
  */
 #define batadv_seq_before(x, y) ({ \
 	typeof(x)_d1 = (x); \
@@ -331,7 +331,7 @@ static inline bool batadv_has_timed_out(unsigned long timestamp,
  * * when adding 128 - it is neither a predecessor nor a successor,
  * * after adding more than 127 to the starting value - it is a successor
  *
- * Return: %true when x is a successor of y, %false otherwise
+ * Return: true when x is a successor of y, false otherwise
  */
 #define batadv_seq_after(x, y) batadv_seq_before(y, x)
 

@@ -99,7 +99,7 @@ static inline u32 batadv_choose_backbone_gw(const void *data, u32 size)
  * @node: list node of the backbone gateway to compare
  * @data2: &struct batadv_bla_backbone_gw_key to compare with
  *
- * Return: %true if the backbone gateway has the given key, %false otherwise
+ * Return: true if the backbone gateway has the given key, false otherwise
  */
 static bool batadv_compare_backbone_gw(const struct hlist_node *node,
 				       const void *data2)
@@ -123,7 +123,7 @@ static bool batadv_compare_backbone_gw(const struct hlist_node *node,
  * @node: list node of the claim to compare
  * @data2: &struct batadv_bla_claim_key to compare with
  *
- * Return: %true if the claim has the given key, %false otherwise
+ * Return: true if the claim has the given key, false otherwise
  */
 static bool batadv_compare_claim(const struct hlist_node *node,
 				 const void *data2)
@@ -152,7 +152,7 @@ static bool batadv_compare_claim(const struct hlist_node *node,
  * is meant for batadv_hash_remove() callers which must not unlink a claim they
  * did not look up themselves.
  *
- * Return: %true if @node belongs to the claim of @data2, %false otherwise
+ * Return: true if @node belongs to the claim of @data2, false otherwise
  */
 static bool batadv_compare_claim_entry(const struct hlist_node *node,
 				       const void *data2)
@@ -320,8 +320,7 @@ batadv_backbone_hash_find(struct batadv_priv *bat_priv, const u8 *addr,
  * @claim: claim to check
  * @backbone_gw: backbone gateway to compare with
  *
- * Return: %true if @claim is currently assigned to @backbone_gw, %false
- * otherwise
+ * Return: true if @claim is currently assigned to @backbone_gw, false otherwise
  */
 static bool
 batadv_bla_claim_has_backbone_gw(struct batadv_bla_claim *claim,
@@ -862,7 +861,7 @@ batadv_bla_claim_get_backbone_gw(struct batadv_bla_claim *claim)
  * Only this claim object is removed. A claim which was added with the same
  * key after @claim was removed by another context stays in the hash.
  *
- * Return: %true if @claim was removed from the claim hash, %false if it was
+ * Return: true if @claim was removed from the claim hash, false if it was
  * already removed by another context
  */
 static bool batadv_bla_del_claim(struct batadv_priv *bat_priv,
@@ -893,7 +892,7 @@ static bool batadv_bla_del_claim(struct batadv_priv *bat_priv,
  * @backbone_addr: originator address of the sender (Ethernet source MAC)
  * @vid: the VLAN ID of the frame
  *
- * Return: %true if handled
+ * Return: true if handled
  */
 static bool batadv_handle_announce(struct batadv_priv *bat_priv,
 				   const u8 *an_addr, const u8 *backbone_addr,
@@ -956,7 +955,7 @@ static bool batadv_handle_announce(struct batadv_priv *bat_priv,
  * @ethhdr: ethernet header of a packet
  * @vid: the VLAN ID of the frame
  *
- * Return: %true if handled
+ * Return: true if handled
  */
 static bool batadv_handle_request(struct batadv_priv *bat_priv,
 				  struct batadv_hard_iface *primary_if,
@@ -1016,7 +1015,7 @@ static void batadv_bla_unclaim(struct batadv_priv *bat_priv,
  * @claim_addr: Client to be unclaimed (ARP sender HW MAC)
  * @vid: the VLAN ID of the frame
  *
- * Return: %true if handled
+ * Return: true if handled
  */
 static bool batadv_handle_unclaim(struct batadv_priv *bat_priv,
 				  const u8 *backbone_addr, const u8 *claim_addr,
@@ -1050,7 +1049,7 @@ static bool batadv_handle_unclaim(struct batadv_priv *bat_priv,
  * @claim_addr: client mac address to be claimed (Ethernet Source)
  * @vid: the VLAN ID of the frame
  *
- * Return: %true if handled
+ * Return: true if handled
  */
 static bool batadv_handle_claim(struct batadv_priv *bat_priv,
 				struct batadv_hard_iface *primary_if,
@@ -1170,7 +1169,7 @@ static int batadv_check_claim_group(struct batadv_priv *bat_priv,
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if it was a claim frame, otherwise return %false to
+ * Return: true if it was a claim frame, otherwise return false to
  * tell the caller that it can use the frame on its own.
  */
 static bool batadv_bla_process_claim(struct batadv_priv *bat_priv,
@@ -1721,7 +1720,7 @@ int batadv_bla_init(struct batadv_priv *bat_priv)
  * sent by another host, drop it. We allow equal packets from
  * the same host however as this might be intended.
  *
- * Return: %true if a packet is in the duplicate list, %false otherwise.
+ * Return: true if a packet is in the duplicate list, false otherwise.
  */
 static bool batadv_bla_check_duplist(struct batadv_priv *bat_priv,
 				     struct sk_buff *skb, int payload_offset,
@@ -1811,7 +1810,7 @@ out:
  * same packet because it is connected to the same backbone, so we have to
  * remove this duplicate.
  *
- * Return: %true if a packet is in the duplicate list, %false otherwise.
+ * Return: true if a packet is in the duplicate list, false otherwise.
  */
 static bool batadv_bla_check_ucast_duplist(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb)
@@ -1828,7 +1827,7 @@ static bool batadv_bla_check_ucast_duplist(struct batadv_priv *bat_priv,
  * same packet because it is connected to the same backbone, so we have to
  * remove this duplicate.
  *
- * Return: %true if a packet is in the duplicate list, %false otherwise.
+ * Return: true if a packet is in the duplicate list, false otherwise.
  */
 bool batadv_bla_check_bcast_duplist(struct batadv_priv *bat_priv,
 				    struct sk_buff *skb)
@@ -1848,7 +1847,7 @@ bool batadv_bla_check_bcast_duplist(struct batadv_priv *bat_priv,
  * @orig: originator mac address
  * @vid: VLAN identifier
  *
- * Return: %true if orig is a backbone for this vid, %false otherwise.
+ * Return: true if orig is a backbone for this vid, false otherwise.
  */
 bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
 				    const u8 *orig, unsigned short vid)
@@ -1892,8 +1891,8 @@ bool batadv_bla_is_backbone_gw_orig(struct batadv_priv *bat_priv,
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if the orig_node is also a gateway on the mesh interface,
- * otherwise it returns %false.
+ * Return: true if the orig_node is also a gateway on the mesh interface,
+ * otherwise it returns false.
  */
 bool batadv_bla_is_backbone_gw(struct sk_buff *skb,
 			       struct batadv_orig_node *orig_node, int hdr_size)
@@ -1956,7 +1955,7 @@ void batadv_bla_free(struct batadv_priv *bat_priv)
  * Checks if this packet is a loop detect frame which has been sent by us,
  * throws an uevent and logs the event if that is the case.
  *
- * Return: %true if it is a loop detect frame which is to be dropped, %false
+ * Return: true if it is a loop detect frame which is to be dropped, false
  * otherwise.
  */
 static bool
@@ -2015,8 +2014,8 @@ batadv_bla_loopdetect_check(struct batadv_priv *bat_priv, struct sk_buff *skb,
  *
  * The skb is never consumed by this function.
  *
- * Return: %true if the skb has to be dropped, otherwise it returns %false and
- * the caller shall further process the skb.
+ * Return: true if the skb has to be dropped, otherwise it returns false and the
+ * caller shall further process the skb.
  */
 bool batadv_bla_rx(struct batadv_priv *bat_priv, struct sk_buff *skb,
 		   unsigned short vid, int packet_type)
@@ -2153,8 +2152,8 @@ out:
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if the skb has to be dropped, otherwise it returns %false and
- * the caller shall further process the skb.
+ * Return: true if the skb has to be dropped, otherwise it returns false and the
+ * caller shall further process the skb.
  */
 bool batadv_bla_tx(struct batadv_priv *bat_priv, struct sk_buff *skb,
 		   unsigned short vid)
@@ -2581,8 +2580,8 @@ out:
  *
  * addr is checked if this address is claimed by the local device itself.
  *
- * Return: %true if bla is disabled, the mac is not claimed or is claimed by the
- * device, %false if the device addr is already claimed by another gateway
+ * Return: true if bla is disabled, the mac is not claimed or is claimed by the
+ * device, false if the device addr is already claimed by another gateway
  */
 bool batadv_bla_check_claim(struct batadv_priv *bat_priv,
 			    const u8 *addr, unsigned short vid)

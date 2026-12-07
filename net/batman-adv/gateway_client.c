@@ -693,8 +693,8 @@ batadv_gw_dhcp_recipient_get(struct sk_buff *skb, unsigned int *header_len,
  *
  * Must be invoked only when the DHCP packet is going TO a DHCP SERVER.
  *
- * Return: %true if the packet destination is unicast and it is not the best gw,
- * %false otherwise.
+ * Return: true if the packet destination is unicast and it is not the best gw,
+ * false otherwise.
  */
 bool batadv_gw_out_of_range(struct batadv_priv *bat_priv,
 			    struct sk_buff *skb)

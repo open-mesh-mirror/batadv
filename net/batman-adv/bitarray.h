@@ -21,8 +21,8 @@
  * @last_seqno: latest sequence number in seq_bits
  * @curr_seqno: sequence number to test for
  *
- * Return: %true if the corresponding bit in the given seq_bits is set
- * and curr_seqno is within range of last_seqno. Otherwise returns %false.
+ * Return: true if the corresponding bit in the given seq_bits indicates true
+ * and curr_seqno is within range of last_seqno. Otherwise returns false.
  */
 static inline bool batadv_test_bit(const unsigned long *seq_bits,
 				   u32 last_seqno, u32 curr_seqno)

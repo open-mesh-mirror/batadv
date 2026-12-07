@@ -102,7 +102,7 @@ static size_t batadv_frag_size_limit(void)
  *
  * Caller must hold chain->lock.
  *
- * Return: %true if chain is empty and the caller can just insert the new
+ * Return: true if chain is empty and the caller can just insert the new
  * fragment without searching for the right position.
  */
 static bool batadv_frag_init_chain(struct batadv_frag_table_entry *chain,
@@ -134,7 +134,7 @@ static bool batadv_frag_init_chain(struct batadv_frag_table_entry *chain,
  *
  * The skb is always consumed by this function.
  *
- * Return: %true if skb is buffered, %false on error. If the chain has all the
+ * Return: true if skb is buffered, false on error. If the chain has all the
  * fragments needed to merge the packet, the chain is moved to the passed head
  * to avoid locking the chain in the table.
  */
@@ -315,7 +315,7 @@ free:
  * batadv_skb_is_frag() - check if newly merged skb contains unicast fragment
  * @skb: newly merged skb
  *
- * Return: %true if the newly merged skb is of type %BATADV_UNICAST_FRAG, %false
+ * Return: true if the newly merged skb is of type %BATADV_UNICAST_FRAG, false
  *  otherwise
  */
 static bool batadv_skb_is_frag(struct sk_buff *skb)
@@ -344,11 +344,11 @@ static bool batadv_skb_is_frag(struct sk_buff *skb)
  *
  * Add fragment to buffer and merge fragments if possible.
  *
- * There are three possible outcomes: 1) Packet is merged: Return %true and
- * set *skb to merged packet; 2) Packet is buffered: Return %true and set *skb
- * to %NULL; 3) Error: Return %false and free skb.
+ * There are three possible outcomes: 1) Packet is merged: Return true and
+ * set *skb to merged packet; 2) Packet is buffered: Return true and set *skb
+ * to %NULL; 3) Error: Return false and free skb.
  *
- * Return: %true when the packet is merged or buffered, %false when skb is not
+ * Return: true when the packet is merged or buffered, false when skb is not
  * used.
  */
 bool batadv_frag_skb_buffer(struct sk_buff **skb,

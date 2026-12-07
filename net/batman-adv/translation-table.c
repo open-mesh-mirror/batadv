@@ -88,7 +88,7 @@ static void batadv_tt_global_del(struct batadv_priv *bat_priv,
  *
  * Compare the MAC address and the VLAN ID of the TT entry with the key and
  * check if they are the same TT client.
- * Return: %true if the TT entry has the given key, %false otherwise
+ * Return: true if the TT entry has the given key, false otherwise
  */
 static bool batadv_compare_tt(const struct hlist_node *node, const void *data2)
 {
@@ -111,7 +111,7 @@ static bool batadv_compare_tt(const struct hlist_node *node, const void *data2)
  * meant for batadv_hash_remove() callers which must not unlink an entry they
  * did not look up themselves.
  *
- * Return: %true if @node belongs to the entry of @data2, %false otherwise
+ * Return: true if @node belongs to the entry of @data2, false otherwise
  */
 static bool batadv_compare_tt_entry(const struct hlist_node *node,
 				    const void *data2)
@@ -307,7 +307,7 @@ static int batadv_tt_transmit_size_max(struct batadv_priv *bat_priv)
  * A granted reservation must be returned via batadv_tt_local_unreserve() when
  * the related object is released or was never created.
  *
- * Return: %true when the reservation was granted, %false otherwise.
+ * Return: true when the reservation was granted, false otherwise.
  */
 static bool batadv_tt_local_reserve(struct batadv_priv *bat_priv, u16 num_vlan,
 				    u16 num_entries, int *table_size)
@@ -351,7 +351,7 @@ static void batadv_tt_local_unreserve(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: the mac address of the client to add
  *
- * Return: %true when the reservation was granted, %false otherwise.
+ * Return: true when the reservation was granted, false otherwise.
  */
 static bool batadv_tt_local_reserve_entry(struct batadv_priv *bat_priv,
 					  const u8 *addr)
@@ -387,7 +387,7 @@ static void batadv_tt_local_unreserve_entry(struct batadv_priv *bat_priv)
  * Each VLAN adds a per VLAN header to the full table response and therefore
  * has to be reserved before batadv_meshif_create_vlan() allocates it.
  *
- * Return: %true when the reservation was granted, %false otherwise.
+ * Return: true when the reservation was granted, false otherwise.
  */
 bool batadv_tt_local_reserve_vlan(struct batadv_priv *bat_priv,
 				  unsigned short vid)
@@ -668,7 +668,7 @@ static u16 batadv_tt_flags_get(struct batadv_tt_common_entry *common)
  * The caller must hold the flags_lock of @common. The events of an entry are
  * then queued in the same order in which its flags were modified.
  *
- * Return: %true if the event was stored, %false if the memory for it could not
+ * Return: true if the event was stored, false if the memory for it could not
  * be allocated.
  */
 static bool __batadv_tt_local_event(struct batadv_priv *bat_priv,
@@ -889,7 +889,7 @@ static void batadv_tt_local_add_roam(struct batadv_priv *bat_priv,
  * @net: namespace to search the incoming interface in
  * @ifindex: index of the interface where the client is connected to
  *
- * Return: %true if @ifindex refers to a wifi interface, %false otherwise (which
+ * Return: true if @ifindex refers to a wifi interface, false otherwise (which
  * includes the case of an unknown or missing incoming interface).
  */
 static bool batadv_tt_iif_is_wifi(struct net *net, int ifindex)
@@ -1030,8 +1030,8 @@ static u16 batadv_tt_local_dynamic_flags(struct batadv_priv *bat_priv,
  * already announced client with unchanged flags, it is enough to refresh the
  * last_seen timestamp.
  *
- * Return: %true if the slow path of batadv_tt_local_refresh() is required,
- * %false otherwise.
+ * Return: true if the slow path of batadv_tt_local_refresh() is required,
+ * false otherwise.
  */
 static bool
 batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
@@ -1058,7 +1058,7 @@ batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
  * @dynamic_flags: the dynamic flags the entry has to carry
  * @announce: whether an ADD event has to be queued even when no announced
  *  flag was modified
- * @roamed_back: set to %true when the client returned to its original location
+ * @roamed_back: set to true when the client returned to its original location
  *
  * A pending removal of the entry is cancelled and its dynamic flags are
  * updated. An ADD event is queued when @announce is set, the pending removal
@@ -1073,7 +1073,7 @@ batadv_tt_local_refresh_needed(struct batadv_tt_local_entry *tt_local,
  * checked that the entry is still part of the local table or is inserting it
  * under this list_lock.
  *
- * Return: %true if the entry was refreshed, %false if the required ADD event
+ * Return: true if the entry was refreshed, false if the required ADD event
  * could not be queued.
  */
 static bool
@@ -1168,7 +1168,7 @@ batadv_tt_local_refresh_locked(struct batadv_priv *bat_priv,
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
  *  any)
- * @roamed_back: set to %true when the client returned to its original location
+ * @roamed_back: set to true when the client returned to its original location
  *
  * The hash bucket list_lock is only taken when the entry has to be modified or
  * announced.
@@ -1225,7 +1225,7 @@ batadv_tt_local_refresh(struct batadv_priv *bat_priv,
  * @iif_is_wifi: whether the client is connected via a wifi interface
  * @mark: the value contained in the skb->mark field of the received packet (if
  *  any)
- * @roamed_back: set to %true when the client returned to its original location
+ * @roamed_back: set to true when the client returned to its original location
  *
  * The initial ADD event is queued and the entry is inserted into the local
  * hash under the same hash bucket list_lock. A concurrent
@@ -1236,7 +1236,7 @@ batadv_tt_local_refresh(struct batadv_priv *bat_priv,
  * The entry is not inserted when its ADD could not be queued. The other nodes
  * would otherwise never be informed about the new client.
  *
- * Return: %true if the entry was added, %false if the client already has an
+ * Return: true if the entry was added, false if the client already has an
  * entry in the local table or the ADD event could not be queued.
  */
 static bool batadv_tt_local_insert(struct batadv_priv *bat_priv,
@@ -1297,7 +1297,7 @@ static bool batadv_tt_local_insert(struct batadv_priv *bat_priv,
  * @mark: the value contained in the skb->mark field of the received packet (if
  *  any)
  *
- * Return: %true if the client was successfully added, %false otherwise.
+ * Return: true if the client was successfully added, false otherwise.
  */
 bool batadv_tt_local_add(struct net_device *mesh_iface, const u8 *addr,
 			 unsigned short vid, int ifindex, u32 mark)
@@ -1928,7 +1928,7 @@ batadv_tt_local_set_pending(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @tt_local_entry: local TT entry to remove
  * @message: message to append to the log on deletion
- * @roaming: %true if the deletion is due to a roaming event
+ * @roaming: true if the deletion is due to a roaming event
  * @curr_flags: pointer to store the flags of the entry before it was removed
  *
  * The (roamed) DEL change is queued and the entry is marked as
@@ -1995,7 +1995,7 @@ batadv_tt_local_remove_entry(struct batadv_priv *bat_priv,
  * @addr: the MAC address of the client to remove
  * @vid: VLAN identifier
  * @message: message to append to the log on deletion
- * @roaming: %true if the deletion is due to a roaming event
+ * @roaming: true if the deletion is due to a roaming event
  *
  * Return: the flags assigned to the local entry before being deleted
  */
@@ -2228,7 +2228,7 @@ batadv_tt_global_orig_entry_find(const struct batadv_tt_global_entry *entry,
  *
  * find out if an orig_node is already in the list of a tt_global_entry.
  *
- * Return: %true if found, %false otherwise
+ * Return: true if found, false otherwise
  */
 static bool
 batadv_tt_global_entry_has_orig(const struct batadv_tt_global_entry *entry,
@@ -2374,8 +2374,8 @@ batadv_tt_global_purge_local(struct batadv_priv *bat_priv,
  * @tt_global_entry: the global TT entry to update
  * @flags: TT flags announced for this non-mesh client
  *
- * Return: %true if the originator list of @tt_global_entry has to be purged
- * before the announced originator is added, %false otherwise.
+ * Return: true if the originator list of @tt_global_entry has to be purged
+ * before the announced originator is added, false otherwise.
  */
 static bool
 batadv_tt_global_merge_flags(struct batadv_tt_global_entry *tt_global_entry,
@@ -2487,8 +2487,8 @@ batadv_tt_global_create(const unsigned char *tt_addr, unsigned short vid,
  *
  * The caller must hold the orig_node refcount.
  *
- * Return: %true if the entry has been added, updated or ignored because it
- * is announced by a backbone gateway, %false otherwise
+ * Return: true if the entry has been added, updated or ignored because it
+ * is announced by a backbone gateway, false otherwise
  */
 static bool batadv_tt_global_add(struct batadv_priv *bat_priv,
 				 struct batadv_orig_node *orig_node,
@@ -2987,7 +2987,7 @@ batadv_tt_global_del_roaming(struct batadv_priv *bat_priv,
  * @vid: VLAN identifier
  * @message: a message explaining the reason for deleting the client to print
  *  for debugging purpose
- * @roaming: %true if the deletion has been triggered by a roaming event
+ * @roaming: true if the deletion has been triggered by a roaming event
  */
 static void batadv_tt_global_del(struct batadv_priv *bat_priv,
 				 struct batadv_orig_node *orig_node,
@@ -3112,8 +3112,8 @@ void batadv_tt_global_del_orig(struct batadv_priv *bat_priv,
  * @tt_global: global TT entry under consideration
  * @msg: storage for a pointer to a human readable reason on return
  *
- * Return: %true if the entry should be purged because its roaming or temporary
- *  timer has elapsed; %false otherwise
+ * Return: true if the entry should be purged because its roaming or temporary
+ *  timer has elapsed; false otherwise
  */
 static bool batadv_tt_global_to_purge(struct batadv_tt_global_entry *tt_global,
 				      char **msg)
@@ -3236,8 +3236,8 @@ static void batadv_tt_global_table_free(struct batadv_priv *bat_priv)
  * @tt_local_entry: local TT entry of one local client
  * @tt_global_entry: global TT entry of the remote client
  *
- * Return: %true if traffic between the two clients should be dropped because
- *  either both are WiFi clients or both carry the ISOLATION flag; %false
+ * Return: true if traffic between the two clients should be dropped because
+ *  either both are WiFi clients or both carry the ISOLATION flag; false
  *  otherwise
  */
 static bool
@@ -3439,7 +3439,7 @@ static u32 batadv_tt_global_crc(struct batadv_priv *bat_priv,
  * queued ADD is committed. The CRC and the full table responses must therefore
  * use the flags of the last committed ADD and not the current ones.
  *
- * Return: %true if the entry is part of the announced local table, %false if it
+ * Return: true if the entry is part of the announced local table, false if it
  * is still waiting for the commit of its ADD.
  */
 static bool batadv_tt_local_announced(struct batadv_tt_common_entry *tt_common,
@@ -3665,7 +3665,7 @@ unlock:
  * Checks the validity of the given local TT entry. If it is, then the provided
  * flags pointer is updated.
  *
- * Return: %true if the entry is a valid, %false otherwise.
+ * Return: true if the entry is a valid, false otherwise.
  */
 static bool batadv_tt_local_valid(void *entry_ptr,
 				  const void *data_ptr,
@@ -3685,7 +3685,7 @@ static bool batadv_tt_local_valid(void *entry_ptr,
  * Checks the validity of the given global TT entry. If it is, then the provided
  * flags pointer is updated with the per originator TT flags of @data_ptr.
  *
- * Return: %true if the entry is valid and announced by @data_ptr, %false
+ * Return: true if the entry is valid and announced by @data_ptr, false
  * otherwise.
  */
 static bool batadv_tt_global_valid(void *entry_ptr,
@@ -3784,7 +3784,7 @@ static u16 batadv_tt_tvlv_generate(struct batadv_priv *bat_priv,
  * @tt_vlan: pointer to the first tvlv VLAN entry
  * @num_vlan: number of tvlv VLAN entries
  *
- * Return: %true if all the received CRCs match the locally stored ones, %false
+ * Return: true if all the received CRCs match the locally stored ones, false
  * otherwise
  */
 static bool batadv_tt_global_check_crc(struct batadv_orig_node *orig_node,
@@ -3886,10 +3886,10 @@ static void batadv_tt_global_update_crc(struct batadv_priv *bat_priv,
  * @ttvn: the version number that the source of the message is looking for
  * @tt_vlan: pointer to the first tvlv VLAN object to request
  * @num_vlan: number of tvlv VLAN entries
- * @full_table: ask for the entire translation table if %true, while only for
- *  the last TT diff otherwise
+ * @full_table: ask for the entire translation table if true, while only for the
+ *  last TT diff otherwise
  *
- * Return: %true if the TT Request was sent, %false otherwise
+ * Return: true if the TT Request was sent, false otherwise
  */
 static bool batadv_send_tt_request(struct batadv_priv *bat_priv,
 				   struct batadv_orig_node *dst_orig_node,
@@ -3972,7 +3972,7 @@ out:
  * @req_src: mac address of tt request sender
  * @req_dst: mac address of tt request recipient
  *
- * Return: %true if tt request reply was sent, %false otherwise.
+ * Return: true if tt request reply was sent, false otherwise.
  */
 static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 					  struct batadv_tvlv_tt_data *tt_data,
@@ -4105,7 +4105,7 @@ out:
  * @tt_data: tt data containing the tt request information
  * @req_src: mac address of tt request sender
  *
- * Return: always %true because the request was addressed to this node and must
+ * Return: always true because the request was addressed to this node and must
  * not be re-routed.
  */
 static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
@@ -4225,8 +4225,8 @@ out:
  * @req_src: mac address of tt request sender
  * @req_dst: mac address of tt request recipient
  *
- * Return: %true if tt request reply was sent or the request was addressed to
- * this node, %false otherwise.
+ * Return: true if tt request reply was sent or the request was addressed to
+ * this node, false otherwise.
  */
 static bool batadv_send_tt_response(struct batadv_priv *bat_priv,
 				    struct batadv_tvlv_tt_data *tt_data,
@@ -4361,7 +4361,7 @@ static void batadv_tt_update_changes(struct batadv_priv *bat_priv,
  * @addr: the mac address of the client to check
  * @vid: VLAN identifier
  *
- * Return: %true if the client is served by this node, %false otherwise.
+ * Return: true if the client is served by this node, false otherwise.
  */
 bool batadv_is_my_client(struct batadv_priv *bat_priv, const u8 *addr,
 			 unsigned short vid)
@@ -4494,7 +4494,7 @@ static void batadv_tt_roam_purge(struct batadv_priv *bat_priv)
  * maximum number of possible roaming phases. In this case the ROAMING_ADV
  * will not be sent.
  *
- * Return: %true if the ROAMING_ADV can be sent, %false otherwise
+ * Return: true if the ROAMING_ADV can be sent, false otherwise
  */
 static bool batadv_tt_check_roam_count(struct batadv_priv *bat_priv,
 				       const u8 *client, u16 vid)
@@ -4653,8 +4653,8 @@ void batadv_tt_free(struct batadv_priv *bat_priv)
  * The caller must hold the hash bucket list_lock and the flags_lock of the
  * entry. It must have checked that the entry is still part of the local table.
  *
- * Return: %true if the entry was unhashed and the caller has to drop the
- * reference of the hash after it released the flags_lock, %false otherwise.
+ * Return: true if the entry was unhashed and the caller has to drop the
+ * reference of the hash after it released the flags_lock, false otherwise.
  */
 static bool
 batadv_tt_local_unhash_pending(struct batadv_priv *bat_priv,
@@ -4919,7 +4919,7 @@ void batadv_tt_local_commit_changes(struct batadv_priv *bat_priv)
  * @dst: destination mac address of packet
  * @vid: vlan id of packet
  *
- * Return: %true when src+dst(+vid) pair should be isolated, %false otherwise
+ * Return: true when src+dst(+vid) pair should be isolated, false otherwise
  */
 bool batadv_is_ap_isolated(struct batadv_priv *bat_priv, const u8 *src,
 			   const u8 *dst, unsigned short vid)
@@ -5046,7 +5046,7 @@ request_table:
  * @addr: the mac address of the client to check
  * @vid: VLAN identifier
  *
- * Return: %true if we know that the client has moved from its old originator
+ * Return: true if we know that the client has moved from its old originator
  * to another one. This entry is still kept for consistency purposes and will be
  * deleted later by a DEL or because of timeout
  */
@@ -5073,7 +5073,7 @@ bool batadv_tt_global_client_is_roaming(struct batadv_priv *bat_priv,
  * @addr: the mac address of the local client to query
  * @vid: VLAN identifier
  *
- * Return: %true if the local client is known to be roaming (it is not served by
+ * Return: true if the local client is known to be roaming (it is not served by
  * this node anymore) or not. If yes, the client is still present in the table
  * to keep the latter consistent with the node TTVN
  */
@@ -5101,7 +5101,7 @@ bool batadv_tt_local_client_is_roaming(struct batadv_priv *bat_priv,
  * @addr: mac address of the client
  * @vid: VLAN id of the new temporary global translation table
  *
- * Return: %true when temporary tt entry could be added, %false otherwise
+ * Return: true when temporary tt entry could be added, false otherwise
  */
 bool batadv_tt_add_temporary_global_entry(struct batadv_priv *bat_priv,
 					  struct batadv_orig_node *orig_node,
@@ -5386,7 +5386,7 @@ int batadv_tt_init(struct batadv_priv *bat_priv)
  * @addr: the mac address of the client
  * @vid: the identifier of the VLAN where this client is connected
  *
- * Return: %true if the client is marked with the TT_CLIENT_ISOLA flag, %false
+ * Return: true if the client is marked with the TT_CLIENT_ISOLA flag, false
  * otherwise
  */
 bool batadv_tt_global_is_isolated(struct batadv_priv *bat_priv,

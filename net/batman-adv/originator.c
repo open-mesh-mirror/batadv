@@ -96,7 +96,7 @@ static void batadv_purge_orig(struct work_struct *work);
  * @node: node in the local table
  * @data2: mac address of the originator to compare the node to
  *
- * Return: %true if the node is the originator with the given address
+ * Return: true if the node is the originator with the given address
  */
 bool batadv_compare_orig(const struct hlist_node *node, const void *data2)
 {
@@ -144,8 +144,8 @@ batadv_orig_node_vlan_get(struct batadv_orig_node *orig_node,
  * batadv_vlan_id_valid() - check if vlan id is in valid batman-adv encoding
  * @vid: the VLAN identifier
  *
- * Return: %true when either no vlan is set or if VLAN is in correct range,
- *  %false otherwise
+ * Return: true when either no vlan is set or if VLAN is in correct range,
+ *  false otherwise
  */
 static bool batadv_vlan_id_valid(unsigned short vid)
 {
@@ -1070,7 +1070,7 @@ batadv_purge_neigh_ifinfo(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
  *
- * Return: %true if any ifinfo entry was purged, %false otherwise.
+ * Return: true if any ifinfo entry was purged, false otherwise.
  */
 static bool
 batadv_purge_orig_ifinfo(struct batadv_priv *bat_priv,
@@ -1121,7 +1121,7 @@ batadv_purge_orig_ifinfo(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
  *
- * Return: %true if any neighbor was purged, %false otherwise
+ * Return: true if any neighbor was purged, false otherwise
  */
 static bool
 batadv_purge_orig_neighbors(struct batadv_priv *bat_priv,
@@ -1218,7 +1218,7 @@ batadv_find_best_neighbor(struct batadv_priv *bat_priv,
  * This function checks if the orig_node or substructures of it have become
  * obsolete, and purges this information if that's the case.
  *
- * Return: %true if the orig_node is to be removed, %false otherwise.
+ * Return: true if the orig_node is to be removed, false otherwise.
  */
 static bool batadv_purge_orig_node(struct batadv_priv *bat_priv,
 				   struct batadv_orig_node *orig_node,

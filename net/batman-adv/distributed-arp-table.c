@@ -204,7 +204,7 @@ static void batadv_dat_entry_put(struct batadv_dat_entry *dat_entry)
  * batadv_dat_to_purge() - check whether a dat_entry has to be purged or not
  * @dat_entry: the entry to check
  *
- * Return: %true if the entry has to be purged now, %false otherwise.
+ * Return: true if the entry has to be purged now, false otherwise.
  */
 static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
 {
@@ -217,11 +217,11 @@ static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
  * @bat_priv: the bat priv with all the mesh interface information
  * @to_purge: function in charge to decide whether an entry has to be purged or
  *	      not. This function takes the dat_entry as argument and has to
- *	      returns a boolean value: %true is the entry has to be deleted,
- *	      %false otherwise. %NULL deletes all entries
+ *	      returns a boolean value: true is the entry has to be deleted,
+ *	      false otherwise. %NULL deletes all entries
  *
  * Loops over each entry in the DAT local storage and deletes it if and only if
- * the to_purge function passed as argument returns %true.
+ * the to_purge function passed as argument returns true.
  */
 static void __batadv_dat_purge(struct batadv_priv *bat_priv,
 			       bool (*to_purge)(struct batadv_dat_entry *))
@@ -283,7 +283,7 @@ static void batadv_dat_purge(struct work_struct *work)
  * @node: node in the local table
  * @data2: &struct batadv_dat_entry_key to compare the node to
  *
- * Return: %true if the entry has the given key, %false otherwise.
+ * Return: true if the entry has the given key, false otherwise.
  */
 static bool batadv_compare_dat(const struct hlist_node *node, const void *data2)
 {
@@ -587,7 +587,7 @@ static void batadv_dbg_arp(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @candidate: orig_node under evaluation
  * @max_orig_node: current round max candidate
  *
- * Return: %true if the node has been elected as next candidate or %false
+ * Return: true if the node has been elected as next candidate or false
  * otherwise.
  */
 static bool batadv_is_orig_node_eligible(struct batadv_dat_candidate *res,
@@ -755,7 +755,7 @@ batadv_dat_select_candidates(struct batadv_priv *bat_priv, __be32 ip_dst,
  * This function copies the skb with pskb_copy_for_clone() and is sent as a
  * unicast packet to each of the selected candidates.
  *
- * Return: %true if the packet is sent to at least one candidate, %false
+ * Return: true if the packet is sent to at least one candidate, false
  * otherwise.
  */
 static bool batadv_dat_forward_data(struct batadv_priv *bat_priv,
@@ -1234,8 +1234,8 @@ batadv_dat_arp_create_reply(struct batadv_priv *bat_priv, __be32 ip_src,
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if the request was answered locally, needs no DAT answer or
- * has been sent to the dht candidates, %false otherwise. In case of a positive
+ * Return: true if the request was answered locally, needs no DAT answer or
+ * has been sent to the dht candidates, false otherwise. In case of a positive
  * return value the message has to be enqueued to permit the fallback.
  */
 bool batadv_dat_snoop_outgoing_arp_request(struct batadv_priv *bat_priv,
@@ -1347,7 +1347,7 @@ out:
  *
  * The skb is never consumed by this function.
  *
- * Return: %true if the request has been answered, %false otherwise.
+ * Return: true if the request has been answered, false otherwise.
  */
 bool batadv_dat_snoop_incoming_arp_request(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb, int hdr_size)
@@ -1476,7 +1476,7 @@ void batadv_dat_snoop_outgoing_arp_reply(struct batadv_priv *bat_priv,
  *
  * The skb is never consumed by this function.
  *
- * Return: %true if the packet was snooped and has to be dropped. %false if the
+ * Return: true if the packet was snooped and has to be dropped. False if the
  * packet has to be delivered to the interface
  */
 bool batadv_dat_snoop_incoming_arp_reply(struct batadv_priv *bat_priv,
@@ -1580,7 +1580,7 @@ out:
  * message from a DHCP server. And if so, stores the IPv4 source address in
  * the provided buffer.
  *
- * Return: %true if valid, %false otherwise.
+ * Return: True if valid, false otherwise.
  */
 static bool
 batadv_dat_check_dhcp_ipudp(struct sk_buff *skb, __be32 *ip_src)
@@ -1714,7 +1714,7 @@ static int batadv_dat_get_dhcp_message_type(struct sk_buff *skb)
  * Caller needs to ensure that the given skb is a valid DHCP packet and
  * that the skb transport header is set correctly.
  *
- * Return: %true on success, %false otherwise.
+ * Return: True on success, false otherwise.
  */
 static bool batadv_dat_dhcp_get_yiaddr(struct sk_buff *skb, __be32 *buf)
 {
@@ -1741,7 +1741,7 @@ static bool batadv_dat_dhcp_get_yiaddr(struct sk_buff *skb, __be32 *buf)
  * Caller needs to ensure that the given skb is a valid DHCP packet and
  * that the skb transport header is set correctly.
  *
- * Return: %true on success, %false otherwise
+ * Return: True on success, false otherwise
  */
 static bool batadv_dat_get_dhcp_chaddr(struct sk_buff *skb, u8 *buf)
 {
@@ -1821,7 +1821,7 @@ static void batadv_dat_put_dhcp(struct batadv_priv *bat_priv, const u8 *chaddr,
  *
  * Caller needs to ensure that the skb network header is set correctly.
  *
- * Return: %true if the skb is a valid DHCPACK. %false otherwise.
+ * Return: True if the skb is a valid DHCPACK. False otherwise.
  */
 static bool
 batadv_dat_check_dhcp_ack(struct sk_buff *skb, __be16 proto, __be32 *ip_src,
@@ -1960,7 +1960,7 @@ void batadv_dat_snoop_incoming_dhcp_ack(struct batadv_priv *bat_priv,
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if the node can drop the packet, %false otherwise.
+ * Return: true if the node can drop the packet, false otherwise.
  */
 bool batadv_dat_drop_broadcast_packet(struct batadv_priv *bat_priv,
 				      struct batadv_forw_packet *forw_packet)

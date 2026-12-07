@@ -139,12 +139,12 @@ out:
  * @seq_old_max_diff: maximum age of sequence number not considered as restart
  * @last_reset: jiffies timestamp of the last reset, will be updated when reset
  *  is detected
- * @protection_started: is set to %true if the protection window was started,
+ * @protection_started: is set to true if the protection window was started,
  *   doesn't change otherwise.
  *
  * Return:
- * * %false - if the packet is to be accepted.
- * * %true - if the packet is to be ignored.
+ * * false - if the packet is to be accepted.
+ * * true - if the packet is to be ignored.
  */
 bool batadv_window_protected(struct batadv_priv *bat_priv, s32 seq_num_diff,
 			     s32 seq_old_max_diff, unsigned long *last_reset,
@@ -177,7 +177,7 @@ bool batadv_window_protected(struct batadv_priv *bat_priv, s32 seq_num_diff,
  * obtained from skb->data or eth_hdr()) before this call must be
  * considered invalid afterwards and has to be reacquired.
  *
- * Return: %true when management preconditions are met, %false otherwise
+ * Return: true when management preconditions are met, false otherwise
  */
 bool batadv_check_management_packet(struct sk_buff *skb,
 				    struct batadv_hard_iface *hard_iface,
@@ -229,8 +229,8 @@ bool batadv_check_management_packet(struct sk_buff *skb,
  * - &struct batadv_coded_packet
  * - &struct batadv_unicast_tvlv_packet
  *
- * Return: %true if the packet may be forwarded (ttl decremented),
- *  %false if it must be dropped (ttl would expire)
+ * Return: true if the packet may be forwarded (ttl decremented),
+ *  false if it must be dropped (ttl would expire)
  */
 static bool batadv_skb_decrement_ttl(struct sk_buff *skb)
 {
@@ -819,7 +819,7 @@ free_skb:
  * the new corresponding information (originator address where the destination
  * client currently is and its known TTVN)
  *
- * Return: %true if the packet header has been updated, %false otherwise
+ * Return: true if the packet header has been updated, false otherwise
  */
 static bool
 batadv_reroute_unicast_packet(struct batadv_priv *bat_priv, struct sk_buff *skb,
@@ -876,7 +876,7 @@ out:
  * obtained from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: %true if the packet may be processed further, %false if has to be
+ * Return: true if the packet may be processed further, false if has to be
  * dropped by the caller
  */
 static bool batadv_check_unicast_ttvn(struct batadv_priv *bat_priv,

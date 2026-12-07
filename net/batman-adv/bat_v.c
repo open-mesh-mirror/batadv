@@ -533,7 +533,7 @@ err_ifinfo1:
  * @reference: the second neighbor object of the comparison
  * @if_outgoing_ref: outgoing interface for the @reference neighbor
  *
- * Return: %true if the throughput of @candidate is more than 3/4 of the
+ * Return: true if the throughput of @candidate is more than 3/4 of the
  *  @reference throughput
  */
 static bool batadv_v_neigh_is_sob(struct batadv_neigh_node *candidate,
@@ -663,7 +663,7 @@ next:
  * @curr_gw_orig: originator representing the currently selected GW
  * @orig_node: the originator representing the new candidate
  *
- * Return: %true if orig_node can be selected as current GW, %false otherwise
+ * Return: true if orig_node can be selected as current GW, false otherwise
  */
 static bool batadv_v_gw_is_eligible(struct batadv_priv *bat_priv,
 				    struct batadv_orig_node *curr_gw_orig,

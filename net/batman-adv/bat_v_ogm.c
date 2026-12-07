@@ -159,7 +159,7 @@ static unsigned int batadv_v_ogm_len(struct sk_buff *skb)
  *
  * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
  *
- * Return: %true, if the given OGMv2 packet still fits, %false otherwise.
+ * Return: True, if the given OGMv2 packet still fits, false otherwise.
  */
 static bool batadv_v_ogm_queue_left(struct sk_buff *skb,
 				    struct batadv_hard_iface *hard_iface)
@@ -807,7 +807,7 @@ batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
  * @packet_len: total length of the skb
  * @ogm2_packet: potential OGM2 in buffer
  *
- * Return: %true if there is enough space for another OGM, %false otherwise.
+ * Return: true if there is enough space for another OGM, false otherwise.
  */
 static bool
 batadv_v_ogm_aggr_packet(int buff_pos, int packet_len,

@@ -76,7 +76,7 @@ static void batadv_v_elp_start_timer(struct batadv_hard_iface *hard_iface)
  * @pthroughput: calculated throughput towards the given neighbour in multiples
  *  of 100kbps (a value of '1' equals 0.1Mbps, '10' equals 1Mbps, etc).
  *
- * Return: %true when value behind @pthroughput was set
+ * Return: true when value behind @pthroughput was set
  */
 static bool batadv_v_elp_get_throughput(struct batadv_hardif_neigh_node *neigh,
 					u32 *pthroughput)
@@ -224,7 +224,7 @@ batadv_v_elp_throughput_metric_update(struct batadv_hardif_neigh_node *neigh)
  * Packets are sent only if there is not enough payload unicast traffic towards
  * this neighbour..
  *
- * Return: %true on success and %false in case of error during skb preparation.
+ * Return: True on success and false in case of error during skb preparation.
  */
 static bool
 batadv_v_elp_wifi_neigh_probe(struct batadv_hardif_neigh_node *neigh)
