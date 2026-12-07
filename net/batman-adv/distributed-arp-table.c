@@ -1235,8 +1235,8 @@ batadv_dat_arp_create_reply(struct batadv_priv *bat_priv, __be32 ip_src,
  * invalid afterwards and has to be reacquired.
  *
  * Return: %true if the request was answered locally, needs no DAT answer or
- * has been sent to the dht candidates, %false otherwise. In case of a positive
- * return value the message has to be enqueued to permit the fallback.
+ * has been sent to the dht candidates, %false otherwise. A broadcast request
+ * must still be sent with a delay as fallback when %true is returned.
  */
 bool batadv_dat_snoop_outgoing_arp_request(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb)
