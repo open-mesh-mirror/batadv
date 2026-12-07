@@ -15,8 +15,8 @@
 /**
  * enum batadv_tt_client_flags - TT client specific flags
  *
- * Bits from 0 to 7 are called _remote flags_ because they are sent on the wire.
- * Bits from 8 to 15 are called _local flags_ because they are used for local
+ * Bits from 0 to 7 are called *remote flags* because they are sent on the wire.
+ * Bits from 8 to 15 are called *local flags* because they are used for local
  * computations only.
  *
  * Bits from 4 to 7 - a subset of remote flags - are ensured to be in sync with
