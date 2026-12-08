@@ -10,6 +10,7 @@
 #include <linux/atomic.h>
 #include <linux/bitmap.h>
 #include <linux/bitops.h>
+#include <linux/bottom_half.h>
 #include <linux/bug.h>
 #include <linux/byteorder/generic.h>
 #include <linux/cache.h>
@@ -70,7 +71,7 @@ enum batadv_dup_status {
 
 	/**
 	 * @BATADV_ORIG_DUP: OGM is a duplicate in the originator (but not for
-	 *  the neighbor)
+	 * the neighbor)
 	 */
 	BATADV_ORIG_DUP,
 
@@ -133,8 +134,8 @@ static u8 batadv_ring_buffer_avg(const u8 lq_recv[])
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: mac address of the originator
  *
- * Return: the originator object corresponding to the passed mac address or NULL
- * on failure.
+ * Return: the originator object corresponding to the passed mac address or
+ * %NULL on failure.
  * If the object does not exist, it is created and initialised.
  * The returned object has an increased refcounter.
  */
@@ -178,7 +179,7 @@ free_orig_node_hash:
  * @neigh_addr: the mac address of the neighbour
  * @orig_node: originator object representing the neighbour
  *
- * Return: pointer to the neigh_node or NULL in case of failure.
+ * Return: pointer to the neigh_node or %NULL in case of failure.
  * The returned object has an increased refcounter.
  */
 static struct batadv_neigh_node * __must_check
@@ -199,7 +200,7 @@ batadv_iv_ogm_neigh_new(struct batadv_hard_iface *hard_iface,
  *
  * Allocate and prepare the per-interface OGM buffer
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_iv_ogm_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -287,7 +288,7 @@ unlock:
 
 /**
  * batadv_iv_ogm_primary_iface_set() - apply primary interface state to
- *  a batadv_hard_iface
+ *  a &struct batadv_hard_iface
  * @hard_iface: interface which just became the primary
  *
  * The primary interface uses the full TTL for its own OGMs, so adjust the TTL
@@ -318,7 +319,7 @@ unlock:
  * @bat_priv: the bat priv with all the mesh interface information
  *
  * The next emission point is the configured orig_interval randomised by
- * +/- BATADV_JITTER milliseconds to reduce chance of potential collisions
+ * +/- %BATADV_JITTER milliseconds to reduce chance of potential collisions
  * between neighbours.
  *
  * Return: jiffies value when the next OGM should be transmitted
@@ -369,7 +370,7 @@ static u8 batadv_hop_penalty(u8 tq, const struct batadv_priv *bat_priv)
  * @packet_len: total length of the skb
  * @ogm_packet: potential OGM in buffer
  *
- * Return: true if there is enough space for another OGM, false otherwise.
+ * Return: %true if there is enough space for another OGM, %false otherwise.
  */
 static bool
 batadv_iv_ogm_aggr_packet(int buff_pos, int packet_len,
@@ -402,9 +403,8 @@ batadv_iv_ogm_aggr_packet(int buff_pos, int packet_len,
  * @forw_packet: forward packet containing the OGM(s) to be transmitted
  * @hard_iface: interface to send the OGM out on
  *
- * Update the direct link flags of each aggregated OGM for the outgoing
- * interface, log the transmission and finally hand a clone of the skb to the
- * lower layer for broadcast.
+ * The direct link flag of each aggregated OGM is updated for @hard_iface. The
+ * skb of @forw_packet is not consumed, only a clone of it is sent.
  */
 static void batadv_iv_ogm_send_to_if(struct batadv_forw_packet *forw_packet,
 				     struct batadv_hard_iface *hard_iface)
@@ -500,12 +500,12 @@ static void batadv_iv_ogm_emit(struct batadv_forw_packet *forw_packet)
  * @bat_priv: the bat priv with all the mesh interface information
  * @packet_len: (total) length of the OGM
  * @send_time: timestamp (jiffies) when the packet is to be sent
- * @directlink: true if this is a direct link packet
+ * @directlink: %true if this is a direct link packet
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  * @forw_packet: the forwarded packet which should be checked
  *
- * Return: true if @new_bat_ogm_packet can be aggregated with @forw_packet
+ * Return: %true if @new_bat_ogm_packet can be aggregated with @forw_packet
  */
 static bool
 batadv_iv_ogm_can_aggregate(const struct batadv_ogm_packet *new_bat_ogm_packet,
@@ -616,7 +616,7 @@ out:
  * @direct_link: whether this OGM has direct link status
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
- * @own_packet: true if it is a self-generated ogm
+ * @own_packet: %true if it is a self-generated ogm
  *
  * Return: whether forward packet was scheduled
  */
@@ -682,7 +682,7 @@ static bool batadv_iv_ogm_aggregate_new(const unsigned char *packet_buff,
  * @forw_packet_aggr: aggregated forward packet to extend
  * @packet_buff: pointer to the OGM to append
  * @packet_len: length of the OGM to append
- * @direct_link: true if @packet_buff was received as a direct link OGM
+ * @direct_link: %true if @packet_buff was received as a direct link OGM
  */
 static void batadv_iv_ogm_aggregate(struct batadv_forw_packet *forw_packet_aggr,
 				    const unsigned char *packet_buff,
@@ -706,7 +706,7 @@ static void batadv_iv_ogm_aggregate(struct batadv_forw_packet *forw_packet_aggr,
  * @packet_len: (total) length of the OGM
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
- * @own_packet: true if it is a self-generated ogm
+ * @own_packet: %true if it is a self-generated ogm
  * @send_time: timestamp (jiffies) when the packet is to be sent
  *
  * Return: whether forward packet was scheduled
@@ -784,15 +784,16 @@ static bool batadv_iv_ogm_queue_add(struct batadv_priv *bat_priv,
  * @orig_node: originator that sent the OGM
  * @ethhdr: ethernet header of the OGM packet
  * @batadv_ogm_packet: OGM packet to be forwarded
- * @is_single_hop_neigh: true if the OGM was received via a one-hop neighbour
- * @is_from_best_next_hop: true if the sender is the currently selected best
- *  next hop towards @orig_node
+ * @is_single_hop_neigh: %true if the OGM was received via a one-hop neighbour
+ * @is_from_best_next_hop: %true if the sender is the currently selected best
+ *                         next hop towards @orig_node
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  *
  * Decrement the TTL, apply the hop penalty and queue the OGM for
  * retransmission. OGMs that do not arrive over the best next hop are only
- * forwarded for link-quality measurement reasons (and marked accordingly).
+ * forwarded (and marked accordingly) when they come from a single hop
+ * neighbour, for link-quality measurement reasons.
  */
 static void batadv_iv_ogm_forward(struct batadv_orig_node *orig_node,
 				  const struct ethhdr *ethhdr,
@@ -864,6 +865,8 @@ batadv_iv_ogm_slide_own_bcast_window(struct batadv_hard_iface *hard_iface)
 	u32 i;
 	u8 *w;
 
+	/* do not process pending softirqs after each originator */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 
@@ -875,22 +878,25 @@ batadv_iv_ogm_slide_own_bcast_window(struct batadv_hard_iface *hard_iface)
 				if (orig_ifinfo->if_outgoing != hard_iface)
 					continue;
 
-				spin_lock_bh(&orig_node->bat_iv.ogm_cnt_lock);
+				spin_lock(&orig_node->bat_iv.ogm_cnt_lock);
 				word = orig_ifinfo->bat_iv.bcast_own;
 				batadv_bit_get_packet(bat_priv, word, 1, 0);
 				w = &orig_ifinfo->bat_iv.bcast_own_sum;
 				*w = bitmap_weight(word,
 						   BATADV_TQ_LOCAL_WINDOW_SIZE);
-				spin_unlock_bh(&orig_node->bat_iv.ogm_cnt_lock);
+				spin_unlock(&orig_node->bat_iv.ogm_cnt_lock);
 			}
 		}
 		rcu_read_unlock();
 	}
+	local_bh_enable();
 }
 
 /**
  * batadv_iv_ogm_schedule_buff() - schedule submission of hardif ogm buffer
  * @hard_iface: interface whose ogm buffer should be transmitted
+ *
+ * Context: The caller must hold the hard_iface->bat_iv.ogm_buff_mutex.
  */
 static void batadv_iv_ogm_schedule_buff(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_iv.ogm_buff_mutex)
@@ -1000,8 +1006,6 @@ out:
  * batadv_iv_ogm_schedule() - schedule the next OGM transmission on an
  *  interface
  * @hard_iface: interface for which the next OGM should be scheduled
- *
- * Take the OGM buffer mutex and prepare the next OGM for transmission.
  */
 static void batadv_iv_ogm_schedule(struct batadv_hard_iface *hard_iface)
 {
@@ -1035,7 +1039,7 @@ static void batadv_iv_ogm_reschedule(struct work_struct *work)
  * batadv_iv_orig_ifinfo_sum() - Get bcast_own sum for originator over interface
  * @orig_node: originator which rebroadcasted the OGMs directly
  * @if_outgoing: interface which transmitted the original OGM and received the
- *  direct rebroadcast
+ *               direct rebroadcast
  *
  * Return: Number of replied (rebroadcasted) OGMs which were transmitted by
  *  an originator and directly (without intermediate hop) received by a specific
@@ -1067,7 +1071,7 @@ static u8 batadv_iv_orig_ifinfo_sum(struct batadv_orig_node *orig_node,
  *
  * Return: Number of own OGMs of the neighbor's incoming interface which were
  * directly rebroadcasted by the neighbor and received again on this
- * interface. Returns 0 if the neighbor's originator entry is not available
+ * interface. Returns %0 if the neighbor's originator entry is not available
  * anymore.
  */
 static u8 batadv_iv_ogm_neigh_ifinfo_sum(struct batadv_priv *bat_priv,
@@ -1091,7 +1095,7 @@ static u8 batadv_iv_ogm_neigh_ifinfo_sum(struct batadv_priv *bat_priv,
  *  originator
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: the orig node who originally emitted the ogm packet
- * @orig_ifinfo: ifinfo for the outgoing interface of the orig_node
+ * @orig_ifinfo: ifinfo for the outgoing interface of the @orig_node
  * @ethhdr: Ethernet header of the OGM
  * @batadv_ogm_packet: the ogm packet
  * @if_incoming: interface where the packet was received
@@ -1237,7 +1241,7 @@ out:
  * @if_incoming: interface where the packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  *
- * Return: true if the link can be considered bidirectional, false otherwise
+ * Return: %true if the link can be considered bidirectional, %false otherwise
  */
 static bool batadv_iv_ogm_calc_tq(struct batadv_orig_node *orig_node,
 				  struct batadv_orig_node *orig_neigh_node,
@@ -1384,7 +1388,7 @@ out:
  * @if_incoming: interface on which the OGM packet was received
  * @if_outgoing: interface for which the retransmission should be considered
  *
- * Return: duplicate status as enum batadv_dup_status
+ * Return: duplicate status as &enum batadv_dup_status
  */
 static enum batadv_dup_status
 batadv_iv_ogm_update_seqnos(const struct ethhdr *ethhdr,
@@ -1892,8 +1896,9 @@ static void batadv_iv_ogm_process(const struct sk_buff *skb, int ogm_offset,
  *  queued forward packet
  * @work: work item embedded in the forward packet
  *
- * Emit the queued OGM forward packet and, for own primary-interface packets,
- * schedule the next periodic OGM. The forward packet is freed afterwards.
+ * Emit the queued OGM forward packet and, for an own OGM sent on its
+ * originating interface, schedule the next periodic OGM. The forward packet is
+ * freed afterwards.
  */
 static void batadv_iv_send_outstanding_bat_ogm_packet(struct work_struct *work)
 {
@@ -1943,11 +1948,9 @@ out:
  * @skb: skb containing the OGM packet
  * @if_incoming: interface where the packet was received
  *
- * Validate the packet, then split the aggregated OGM packet into individual
- * OGMs and hand each of them to batadv_iv_ogm_process(). Ownership of @skb is
- * always taken over by this function.
+ * @skb is always consumed by this function.
  *
- * Return: NET_RX_SUCCESS or NET_RX_DROP
+ * Return: %NET_RX_SUCCESS or %NET_RX_DROP
  */
 static int batadv_iv_ogm_receive(struct sk_buff *skb,
 				 struct batadv_hard_iface *if_incoming)
@@ -2006,7 +2009,7 @@ free_skb:
  * @if_outgoing: Outgoing interface of interest
  * @tq_avg: Pointer of where to store the TQ average
  *
- * Return: False if no average TQ available, otherwise true.
+ * Return: %false if no average TQ available, otherwise %true.
  */
 static bool
 batadv_iv_ogm_neigh_get_tq_avg(struct batadv_neigh_node *neigh_node,
@@ -2035,9 +2038,9 @@ batadv_iv_ogm_neigh_get_tq_avg(struct batadv_neigh_node *neigh_node,
  * @if_outgoing: Limit dump to entries with this outgoing interface
  * @orig_node: Originator to dump
  * @neigh_node: Single hops neighbour
- * @best: Is the best originator
+ * @best: Is the best neighbour
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2101,9 +2104,9 @@ batadv_iv_ogm_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @orig_node: Originator to dump
  * @sub_s: Number of sub entries to skip
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2165,7 +2168,7 @@ batadv_iv_ogm_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
  * @idx_s: Number of entries to be skipped
  * @sub: Number of sub entries to be skipped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_orig_dump_bucket(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2240,11 +2243,11 @@ batadv_iv_ogm_orig_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @if_outgoing2: outgoing interface for the second neighbor
  * @diff: pointer to integer receiving the calculated difference
  *
- * The content of *@diff is only valid when this function returns true.
- * It is less, equal to or greater than 0 if the metric via neigh1 is lower,
- * the same as or higher than the metric via neigh2
+ * The content of *@diff is only valid when this function returns %true.
+ * It is less, equal to or greater than %0 if the metric via @neigh1 is lower,
+ * the same as or higher than the metric via @neigh2
  *
- * Return: true when the difference could be calculated, false otherwise
+ * Return: %true when the difference could be calculated, %false otherwise
  */
 static bool batadv_iv_ogm_neigh_diff(struct batadv_neigh_node *neigh1,
 				     struct batadv_hard_iface *if_outgoing1,
@@ -2284,7 +2287,7 @@ out:
  * @seq: Sequence number of netlink message
  * @hardif_neigh: Neighbour to be dumped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2330,9 +2333,9 @@ batadv_iv_ogm_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
  * @hard_iface: Hard interface to dump the neighbours for
  * @idx_s: Number of entries to skip
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_iv_ogm_neigh_dump_hardif(struct sk_buff *msg, u32 portid, u32 seq,
@@ -2416,8 +2419,8 @@ batadv_iv_ogm_neigh_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @neigh2: the second neighbor object of the comparison
  * @if_outgoing2: outgoing interface for the second neighbor
  *
- * Return: a value less, equal to or greater than 0 if the metric via neigh1 is
- * lower, the same as or higher than the metric via neigh2
+ * Return: a value less, equal to or greater than %0 if the metric via @neigh1
+ * is lower, the same as or higher than the metric via @neigh2
  */
 static int batadv_iv_ogm_neigh_cmp(struct batadv_neigh_node *neigh1,
 				   struct batadv_hard_iface *if_outgoing1,
@@ -2443,8 +2446,8 @@ static int batadv_iv_ogm_neigh_cmp(struct batadv_neigh_node *neigh1,
  * @reference: the second neighbor object of the comparison
  * @if_outgoing_ref: outgoing interface for the @reference neighbor
  *
- * Return: true if the metric via @candidate is similarly good or better than
- * the metric via @reference, false otherwise.
+ * Return: %true if the metric via @candidate is similarly good or better than
+ * the metric via @reference, %false otherwise.
  */
 static bool
 batadv_iv_ogm_neigh_is_sob(struct batadv_neigh_node *candidate,
@@ -2466,8 +2469,8 @@ batadv_iv_ogm_neigh_is_sob(struct batadv_neigh_node *candidate,
 }
 
 /**
- * batadv_iv_iface_enabled() - notification handler for activated interfaces
- * @hard_iface: interface that was just activated
+ * batadv_iv_iface_enabled() - notification handler for enabled interfaces
+ * @hard_iface: interface that was just enabled
  *
  * Set up the per-interface reschedule work and start sending periodic OGMs.
  */
@@ -2495,7 +2498,7 @@ static void batadv_iv_init_sel_class(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  *
  * Return: gateway node with the highest score for the current selection class,
- *  or NULL if no eligible gateway exists.
+ *  or %NULL if no eligible gateway exists.
  * The returned object has an increased refcounter.
  */
 static struct batadv_gw_node * __must_check
@@ -2586,7 +2589,7 @@ next:
  * Compare the TQ values of @curr_gw_orig and @orig_node, taking the configured
  * gateway selection class into account.
  *
- * Return: true if @orig_node should take over as the active gateway, false
+ * Return: %true if @orig_node should take over as the active gateway, %false
  *  otherwise
  */
 static bool batadv_iv_gw_is_eligible(struct batadv_priv *bat_priv,
@@ -2663,7 +2666,7 @@ out:
  * @bat_priv: The bat priv with all the mesh interface information
  * @gw_node: Gateway to be dumped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int batadv_iv_gw_dump_entry(struct sk_buff *msg, u32 portid,
 				   struct netlink_callback *cb,
@@ -2795,7 +2798,7 @@ static struct batadv_algo_ops batadv_batman_iv __read_mostly = {
 /**
  * batadv_iv_init() - B.A.T.M.A.N. IV initialization function
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int __init batadv_iv_init(void)
 {

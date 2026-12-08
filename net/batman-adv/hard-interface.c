@@ -54,8 +54,8 @@ static const struct rhashtable_params batadv_wifi_net_devices_params = {
 static struct rhashtable batadv_wifi_net_devices;
 
 /**
- * batadv_hardif_release() - release hard interface from lists and queue for
- *  free after rcu grace period
+ * batadv_hardif_release() - release hard interface and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the hard interface
  */
 void batadv_hardif_release(struct kref *ref)
@@ -73,7 +73,9 @@ void batadv_hardif_release(struct kref *ref)
  * batadv_hardif_get_by_netdev() - Get hard interface object of a net_device
  * @net_dev: net_device to search for
  *
- * Return: batadv_hard_iface of net_dev, NULL on errors.
+ * Context: The caller must hold the rtnl lock.
+ *
+ * Return: &struct batadv_hard_iface of @net_dev, %NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_hard_iface *
@@ -123,7 +125,7 @@ static struct net *batadv_getlink_net(const struct net_device *netdev,
  *
  * veth devices come in pairs and each is the parent of the other!
  *
- * Return: true if the devices are each others parent, otherwise false
+ * Return: %true if the devices are each others parent, otherwise %false
  */
 static bool batadv_mutual_parents(const struct net_device *dev1,
 				  struct net *net1,
@@ -157,8 +159,8 @@ static bool batadv_mutual_parents(const struct net_device *dev1,
  * configuration). This function recursively checks all the fathers of the
  * device passed as argument looking for a batman-adv mesh interface.
  *
- * Return: true if the device is descendant of a batman-adv mesh interface (or
- * if it is a batman-adv interface itself), false otherwise
+ * Return: %true if the device is descendant of a batman-adv mesh interface (or
+ * if it is a batman-adv interface itself), %false otherwise
  */
 static bool batadv_is_on_batman_iface(const struct net_device *net_dev)
 {
@@ -207,7 +209,7 @@ static bool batadv_is_on_batman_iface(const struct net_device *net_dev)
  * address length and any device that is already part of a batman-adv mesh
  * interface stack.
  *
- * Return: true if @net_dev can be used as a hard interface, false otherwise
+ * Return: %true if @net_dev can be used as a hard interface, %false otherwise
  */
 static bool batadv_is_valid_iface(const struct net_device *net_dev)
 {
@@ -232,10 +234,11 @@ static bool batadv_is_valid_iface(const struct net_device *net_dev)
  *  interface on top of another 'real' interface
  * @netdev: the device to check
  *
- * Callers must hold the rtnl semaphore. You may want batadv_get_real_netdev()
- * instead of this.
+ * You may want batadv_get_real_netdev() instead of this.
  *
- * Return: the 'real' net device or the original net device and NULL in case
+ * Context: The caller must hold the rtnl lock.
+ *
+ * Return: the 'real' net device or the original net device and %NULL in case
  *  of an error.
  * The returned object has an increased refcounter.
  */
@@ -284,7 +287,7 @@ out:
  *  interface on top of another 'real' interface
  * @net_device: the device to check
  *
- * Return: the 'real' net device or the original net device and NULL in case
+ * Return: the 'real' net device or the original net device and %NULL in case
  *  of an error.
  * The returned object has an increased refcounter.
  */
@@ -304,7 +307,7 @@ struct net_device *batadv_get_real_netdev(struct net_device *net_device)
  *  wext wifi interface
  * @net_device: the device to check
  *
- * Return: true if the net device is a wext wireless device, false
+ * Return: %true if the net device is a wext wireless device, %false
  *  otherwise.
  */
 static bool batadv_is_wext_netdev(struct net_device *net_device)
@@ -328,7 +331,7 @@ static bool batadv_is_wext_netdev(struct net_device *net_device)
  *  cfg80211 wifi interface
  * @net_device: the device to check
  *
- * Return: true if the net device is a cfg80211 wireless device, false
+ * Return: %true if the net device is a cfg80211 wireless device, %false
  *  otherwise.
  */
 static bool batadv_is_cfg80211_netdev(struct net_device *net_device)
@@ -346,10 +349,10 @@ static bool batadv_is_cfg80211_netdev(struct net_device *net_device)
 }
 
 /**
- * batadv_wifi_flags_evaluate() - calculate wifi flags for net_device
+ * batadv_wifi_flags_evaluate() - calculate wifi flags for @net_device
  * @net_device: the device to check
  *
- * Return: batadv_hard_iface_wifi_flags flags of the device
+ * Return: &enum batadv_hard_iface_wifi_flags flags of the device
  */
 static u32 batadv_wifi_flags_evaluate(struct net_device *net_device)
 {
@@ -384,7 +387,7 @@ out:
  * batadv_netdev_get_wifi_flags() - retrieve wifi flags for net_device
  * @net_dev: the device to check
  *
- * Return: batadv_hard_iface_wifi_flags flags of the device
+ * Return: &enum batadv_hard_iface_wifi_flags flags of the device
  */
 u32 batadv_netdev_get_wifi_flags(struct net_device *net_dev)
 {
@@ -403,10 +406,10 @@ u32 batadv_netdev_get_wifi_flags(struct net_device *net_dev)
 }
 
 /**
- * batadv_hardif_get_wifi_flags() - retrieve wifi flags for hard_iface
+ * batadv_hardif_get_wifi_flags() - retrieve wifi flags for @hard_iface
  * @hard_iface: the device to check
  *
- * Return: batadv_hard_iface_wifi_flags flags of the device
+ * Return: &enum batadv_hard_iface_wifi_flags flags of the device
  */
 u32 batadv_hardif_get_wifi_flags(struct batadv_hard_iface *hard_iface)
 {
@@ -420,7 +423,8 @@ u32 batadv_hardif_get_wifi_flags(struct batadv_hard_iface *hard_iface)
  * batadv_is_wifi_hardif() - check if the given hardif is a wifi interface
  * @hard_iface: the device to check
  *
- * Return: true if the net device is a 802.11 wireless device, false otherwise.
+ * Return: %true if the net device is a 802.11 wireless device, %false
+ * otherwise.
  */
 bool batadv_is_wifi_hardif(struct batadv_hard_iface *hard_iface)
 {
@@ -434,15 +438,15 @@ bool batadv_is_wifi_hardif(struct batadv_hard_iface *hard_iface)
  * @if_outgoing: the outgoing interface checked and considered for (re)broadcast
  * @orig_addr: the originator of this packet
  * @orig_neigh: originator address of the forwarder we just got the packet from
- *  (NULL if we originated)
+ *              (%NULL if we originated)
  *
  * Checks whether a packet needs to be (re)broadcasted on the given interface.
  *
  * Return:
- *	BATADV_HARDIF_BCAST_NORECIPIENT: No neighbor on interface
- *	BATADV_HARDIF_BCAST_DUPFWD: Just one neighbor, but it is the forwarder
- *	BATADV_HARDIF_BCAST_DUPORIG: Just one neighbor, but it is the originator
- *	BATADV_HARDIF_BCAST_OK: Several neighbors, must broadcast
+ * * %BATADV_HARDIF_BCAST_NORECIPIENT - No neighbor on interface
+ * * %BATADV_HARDIF_BCAST_DUPFWD - Just one neighbor, but it is the forwarder
+ * * %BATADV_HARDIF_BCAST_DUPORIG - Just one neighbor, but it is the originator
+ * * %BATADV_HARDIF_BCAST_OK - Several neighbors, must broadcast
  */
 int batadv_hardif_no_broadcast(struct batadv_hard_iface *if_outgoing,
 			       const u8 *orig_addr, const u8 *orig_neigh)
@@ -486,8 +490,8 @@ out:
  *  interface
  * @mesh_iface: mesh interface to search
  *
- * Return: first hard interface in BATADV_IF_ACTIVE state attached to
- *  @mesh_iface, or NULL if none is active.
+ * Return: first hard interface in %BATADV_IF_ACTIVE state attached to
+ *  @mesh_iface, or %NULL if none is active.
  * The returned object has an increased refcounter.
  */
 static struct batadv_hard_iface * __must_check
@@ -514,7 +518,7 @@ out:
  * batadv_primary_if_update_addr() - propagate the new primary interface MAC
  *  address to all dependent components
  * @bat_priv: the bat priv with all the mesh interface information
- * @oldif: previously used primary interface, or NULL if none
+ * @oldif: previously used primary interface, or %NULL if none
  *
  * Inform DAT and BLA that the originator address has changed so they can
  * adjust their state accordingly.
@@ -537,11 +541,13 @@ out:
 /**
  * batadv_primary_if_select() - select the new primary interface
  * @bat_priv: the bat priv with all the mesh interface information
- * @new_hard_iface: new primary interface, may be NULL
+ * @new_hard_iface: new primary interface, may be %NULL
  *
  * Replace the currently selected primary interface with @new_hard_iface,
  * invoke the algorithm-specific primary_set hook and update the originator
  * MAC address.
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void batadv_primary_if_select(struct batadv_priv *bat_priv,
 				     struct batadv_hard_iface *new_hard_iface)
@@ -571,7 +577,7 @@ out:
  *  hard interface is up
  * @hard_iface: the hard interface to check
  *
- * Return: true if the underlying net_device has the IFF_UP flag set
+ * Return: %true if the underlying net_device has the %IFF_UP flag set
  */
 static bool
 batadv_hardif_is_iface_up(const struct batadv_hard_iface *hard_iface)
@@ -587,8 +593,7 @@ batadv_hardif_is_iface_up(const struct batadv_hard_iface *hard_iface)
  *  addresses
  * @hard_iface: hard interface that was just added or had its MAC changed
  *
- * Iterate over all hard interfaces of the same mesh interface and emit a
- * warning if another in-use interface shares the same MAC address as
+ * Only the hard interfaces of the same mesh interface are checked against
  * @hard_iface.
  */
 static void batadv_check_known_mac_addr(const struct batadv_hard_iface *hard_iface)
@@ -724,13 +729,13 @@ void batadv_update_min_mtu(struct net_device *mesh_iface)
 }
 
 /**
- * batadv_hardif_activate_interface() - move a hard interface to the active
- *  state
+ * batadv_hardif_activate_interface() - start activation of a hard interface
  * @hard_iface: the interface that has come up
  *
- * Activate an interface, select it as the primary interface if no
- * primary is currently active and invoke the algorithm-specific
- * activate hook.
+ * Move an inactive interface to %BATADV_IF_TO_BE_ACTIVATED, select it as the
+ * primary interface if no primary is currently active and invoke the
+ * algorithm-specific activate hook. The routing algorithm then moves it to
+ * %BATADV_IF_ACTIVE.
  */
 static void
 batadv_hardif_activate_interface(struct batadv_hard_iface *hard_iface)
@@ -770,7 +775,7 @@ out:
  *  inactive state
  * @hard_iface: the interface that went down
  *
- * Demote @hard_iface to BATADV_IF_INACTIVE and recalculate the mesh minimum
+ * Demote @hard_iface to %BATADV_IF_INACTIVE and recalculate the mesh minimum
  * MTU based on the remaining active interfaces.
  */
 static void
@@ -793,7 +798,9 @@ batadv_hardif_deactivate_interface(struct batadv_hard_iface *hard_iface)
  * @net_dev: netdev struct of the interface to add to mesh interface
  * @mesh_iface: netdev struct of the mesh interface
  *
- * Return: 0 on success or negative error number in case of failure
+ * Context: The caller must hold the rtnl lock.
+ *
+ * Return: %0 on success or negative error number in case of failure
  */
 int batadv_hardif_enable_interface(struct net_device *net_dev,
 				   struct net_device *mesh_iface)
@@ -902,6 +909,8 @@ err_dev:
 /**
  * batadv_hardif_disable_interface() - Remove hard interface from mesh interface
  * @hard_iface: hard interface to be removed
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 void batadv_hardif_disable_interface(struct batadv_hard_iface *hard_iface)
 {
@@ -973,9 +982,11 @@ static int batadv_hard_if_event_meshif(unsigned long event,
 /**
  * batadv_wifi_net_device_insert() - save information about wifi net_device
  * @net_dev: net_device to add to batadv_wifi_net_devices
- * @wifi_flags: extracted batadv_hard_iface_wifi_flags of a net_device
+ * @wifi_flags: extracted &enum batadv_hard_iface_wifi_flags of a net_device
  *
- * Return: 0 on success, negative value on error
+ * Context: The caller must hold the rtnl lock.
+ *
+ * Return: %0 on success, negative value on error
  */
 static int
 batadv_wifi_net_device_insert(struct net_device *net_dev, u32 wifi_flags)
@@ -1009,6 +1020,8 @@ err_free:
 /**
  * batadv_wifi_net_device_remove() - remove information about wifi net_device
  * @device_state: wifi net_device state to remove from batadv_wifi_net_devices
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void
 batadv_wifi_net_device_remove(struct batadv_wifi_net_device_state *device_state)
@@ -1029,6 +1042,8 @@ batadv_wifi_net_device_remove(struct batadv_wifi_net_device_state *device_state)
  * it could be identified as wifi device. If the net_device is no
  * longer a wifi device, it is automatically removed from
  * batadv_wifi_net_devices.
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void
 batadv_wifi_net_device_update(struct net_device *net_dev)
@@ -1056,6 +1071,8 @@ batadv_wifi_net_device_update(struct net_device *net_dev)
 /**
  * batadv_wifi_net_device_unregister() - remove wifi state of net_device
  * @net_dev: net_device to remove from batadv_wifi_net_devices
+ *
+ * Context: The caller must hold the rtnl lock.
  */
 static void
 batadv_wifi_net_device_unregister(struct net_device *net_dev)
@@ -1075,7 +1092,7 @@ batadv_wifi_net_device_unregister(struct net_device *net_dev)
 
 /**
  * batadv_wifi_net_device_event() - handle network events for batadv_wifi_net_devices
- * @event: enum netdev_cmd event to handle
+ * @event: &enum netdev_cmd event to handle
  * @net_dev: net_device to update in batadv_wifi_net_devices
  */
 static void batadv_wifi_net_device_event(unsigned long event,
@@ -1104,7 +1121,7 @@ static void batadv_wifi_net_device_event(unsigned long event,
  * interfaces. Mesh interfaces are handled separately by
  * batadv_hard_if_event_meshif().
  *
- * Return: NOTIFY_DONE
+ * Return: %NOTIFY_DONE
  */
 static int batadv_hard_if_event(struct notifier_block *this,
 				unsigned long event, void *ptr)
@@ -1175,7 +1192,7 @@ struct notifier_block batadv_hard_if_notifier = {
 /**
  * batadv_wifi_net_devices_init() - Initialize wifi devices cache
  *
- * Return: 0 on success, negative error code on failure
+ * Return: %0 on success, negative error code on failure
  */
 int __init batadv_wifi_net_devices_init(void)
 {

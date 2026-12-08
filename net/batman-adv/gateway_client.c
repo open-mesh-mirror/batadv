@@ -56,8 +56,8 @@
 #define BATADV_DHCP_CHADDR_OFFSET	28
 
 /**
- * batadv_gw_node_release() - release gw_node from lists and queue for free
- *  after rcu grace period
+ * batadv_gw_node_release() - release gw_node and queue for free after rcu grace
+ *  period
  * @ref: kref pointer of the gw_node
  */
 void batadv_gw_node_release(struct kref *ref)
@@ -74,7 +74,7 @@ void batadv_gw_node_release(struct kref *ref)
  * batadv_gw_get_selected_gw_node() - Get currently selected gateway
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: selected gateway, NULL on errors.
+ * Return: selected gateway, %NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_gw_node *
@@ -99,7 +99,7 @@ out:
  * batadv_gw_get_selected_orig() - Get originator of currently selected gateway
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: orig_node of selected gateway, NULL on errors.
+ * Return: orig_node of selected gateway, %NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *
@@ -130,7 +130,7 @@ out:
 /**
  * batadv_gw_select() - select a new currently active gateway
  * @bat_priv: the bat priv with all the mesh interface information
- * @new_gw_node: gateway node to be set as the current gateway, may be NULL
+ * @new_gw_node: gateway node to be set as the current gateway, may be %NULL
  *
  * Atomically replace the currently active gateway with @new_gw_node and drop
  * the reference to the previous one.
@@ -329,8 +329,7 @@ out:
  * @orig_node: originator announcing gateway capabilities
  * @gateway: announced bandwidth information
  *
- * Has to be called with the appropriate locks being acquired
- * (gw.list_lock).
+ * Context: The caller must hold bat_priv->gw.list_lock.
  */
 static void batadv_gw_node_add(struct batadv_priv *bat_priv,
 			       struct batadv_orig_node *orig_node,
@@ -376,7 +375,7 @@ static void batadv_gw_node_add(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: originator announcing gateway capabilities
  *
- * Return: gateway node if found or NULL otherwise.
+ * Return: gateway node if found or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 struct batadv_gw_node *batadv_gw_node_get(struct batadv_priv *bat_priv,
@@ -472,7 +471,7 @@ out:
 }
 
 /**
- * batadv_gw_node_delete() - Remove orig_node from gateway list
+ * batadv_gw_node_delete() - Remove @orig_node from gateway list
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is currently in process of being removed
  */
@@ -556,8 +555,8 @@ out:
  * batadv_gw_dhcp_recipient_get() - check if a packet is a DHCP message
  * @skb: the packet to check
  * @header_len: a pointer to the batman-adv header size
- * @chaddr: buffer where the client address will be stored. Valid
- *  only if the function returns BATADV_DHCP_TO_CLIENT
+ * @chaddr: buffer where the client address will be stored. Valid only if the
+ *          function returns %BATADV_DHCP_TO_CLIENT
  *
  * Warning: This function may reallocate the skb data buffer via
  * pskb_may_pull()/... Any pointer into the skb data (e.g.
@@ -565,10 +564,10 @@ out:
  * invalid afterwards and has to be reacquired.
  *
  * Return:
- * - BATADV_DHCP_NO if the packet is not a dhcp message or if there was an error
- *   while parsing it
- * - BATADV_DHCP_TO_SERVER if this is a message going to the DHCP server
- * - BATADV_DHCP_TO_CLIENT if this is a message going to a DHCP client
+ * * %BATADV_DHCP_NO - if the packet is not a dhcp message or if there was an
+ *   error while parsing it
+ * * %BATADV_DHCP_TO_SERVER - if this is a message going to the DHCP server
+ * * %BATADV_DHCP_TO_CLIENT - if this is a message going to a DHCP client
  */
 enum batadv_dhcp_recipient
 batadv_gw_dhcp_recipient_get(struct sk_buff *skb, unsigned int *header_len,
@@ -693,8 +692,8 @@ batadv_gw_dhcp_recipient_get(struct sk_buff *skb, unsigned int *header_len,
  *
  * Must be invoked only when the DHCP packet is going TO a DHCP SERVER.
  *
- * Return: true if the packet destination is unicast and it is not the best gw,
- * false otherwise.
+ * Return: %true if the packet destination is unicast and it is not the best gw,
+ * %false otherwise.
  */
 bool batadv_gw_out_of_range(struct batadv_priv *bat_priv,
 			    struct sk_buff *skb)

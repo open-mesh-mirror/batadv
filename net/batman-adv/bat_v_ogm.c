@@ -50,7 +50,7 @@
  *
  * Return: the orig_node corresponding to the specified address. If such an
  * object does not exist, it is allocated here. In case of allocation failure
- * returns NULL.
+ * returns %NULL.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *batadv_v_ogm_orig_get(struct batadv_priv *bat_priv,
@@ -157,9 +157,9 @@ static unsigned int batadv_v_ogm_len(struct sk_buff *skb)
  * @skb: the OGM to check
  * @hard_iface: the interface to use to send the OGM
  *
- * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
+ * Context: The caller must hold the hard_iface->bat_v.aggr_list.lock.
  *
- * Return: True, if the given OGMv2 packet still fits, false otherwise.
+ * Return: %true, if the given OGMv2 packet still fits, %false otherwise.
  */
 static bool batadv_v_ogm_queue_left(struct sk_buff *skb,
 				    struct batadv_hard_iface *hard_iface)
@@ -175,12 +175,12 @@ static bool batadv_v_ogm_queue_left(struct sk_buff *skb,
 }
 
 /**
- * batadv_v_ogm_aggr_list_free - free all elements in an aggregation queue
+ * batadv_v_ogm_aggr_list_free() - free all elements in an aggregation queue
  * @hard_iface: the interface holding the aggregation queue
  *
  * Empties the OGMv2 aggregation queue and frees all the skbs it contains.
  *
- * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
+ * Context: The caller must hold the hard_iface->bat_v.aggr_list.lock.
  */
 static void batadv_v_ogm_aggr_list_free(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_v.aggr_list.lock)
@@ -200,7 +200,7 @@ static void batadv_v_ogm_aggr_list_free(struct batadv_hard_iface *hard_iface)
  *
  * The aggregation queue is empty after this call.
  *
- * Caller needs to hold the hard_iface->bat_v.aggr_list.lock.
+ * Context: The caller must hold the hard_iface->bat_v.aggr_list.lock.
  */
 static void batadv_v_ogm_aggr_send(struct batadv_hard_iface *hard_iface)
 	__must_hold(&hard_iface->bat_v.aggr_list.lock)
@@ -268,8 +268,10 @@ unlock:
 }
 
 /**
- * batadv_v_ogm_send_meshif() - periodic worker broadcasting the own OGM
+ * batadv_v_ogm_send_meshif() - broadcast the own OGM
  * @bat_priv: the bat priv with all the mesh interface information
+ *
+ * Context: The caller must hold the bat_priv->bat_v.ogm_buff_mutex.
  */
 static void batadv_v_ogm_send_meshif(struct batadv_priv *bat_priv)
 	__must_hold(&bat_priv->bat_v.ogm_buff_mutex)
@@ -414,7 +416,7 @@ void batadv_v_ogm_aggr_work(struct work_struct *work)
  *
  * Takes care of scheduling its own OGM sending routine for this interface.
  *
- * Return: 0 on success or a negative error code otherwise
+ * Return: %0 on success or a negative error code otherwise
  */
 int batadv_v_ogm_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -479,13 +481,12 @@ unlock:
  *
  * Initially the per hardif hop penalty is applied to the throughput. After
  * that the return value is then computed as follows:
- * - throughput * 50%          if the incoming and outgoing interface are the
- *                             same WiFi interface and the throughput is above
- *                             1MBit/s
- * - throughput                if the outgoing interface is the default
- *                             interface (i.e. this OGM is processed for the
- *                             internal table and not forwarded)
- * - throughput * node hop penalty  otherwise
+ *
+ * * throughput * 50% - if the incoming and outgoing interface are the same
+ *   WiFi interface and the throughput is above 1MBit/s
+ * * throughput - if the outgoing interface is the default interface (i.e. this
+ *   OGM is processed for the internal table and not forwarded)
+ * * throughput * node hop penalty - otherwise
  *
  * Return: the penalised throughput metric.
  */
@@ -617,9 +618,9 @@ out:
  * @if_outgoing: the interface for which the packet should be considered
  *
  * Return:
- *  1  if the OGM is new,
- *  0  if it is not new but valid,
- *  <0 on error (e.g. old OGM)
+ * * %1 - if the OGM is new
+ * * %0 - if it is not new but valid
+ * * <%0 - on error (e.g. old OGM)
  */
 static int batadv_v_ogm_metric_update(struct batadv_priv *bat_priv,
 				      const struct batadv_ogm2_packet *ogm2,
@@ -694,56 +695,29 @@ out:
 /**
  * batadv_v_ogm_route_update() - update routes based on OGM
  * @bat_priv: the bat priv with all the mesh interface information
- * @ethhdr: the Ethernet header of the OGM2
  * @ogm2: OGM2 structure
  * @orig_node: Originator structure for which the OGM has been received
  * @neigh_node: the neigh_node through which the OGM has been received
  * @if_incoming: the interface where this packet was received
  * @if_outgoing: the interface for which the packet should be considered
- *
- * Return: true if the packet should be forwarded, false otherwise
  */
-static bool batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
-				      const struct ethhdr *ethhdr,
+static void batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
 				      const struct batadv_ogm2_packet *ogm2,
 				      struct batadv_orig_node *orig_node,
 				      struct batadv_neigh_node *neigh_node,
 				      struct batadv_hard_iface *if_incoming,
 				      struct batadv_hard_iface *if_outgoing)
 {
-	struct batadv_neigh_node *orig_neigh_router = NULL;
 	struct batadv_neigh_ifinfo *router_ifinfo = NULL;
 	struct batadv_neigh_ifinfo *neigh_ifinfo = NULL;
-	struct batadv_orig_node *orig_neigh_node;
-	struct batadv_neigh_node *router = NULL;
+	struct batadv_neigh_node *router;
 	u32 router_throughput;
 	u32 router_last_seqno;
 	u32 neigh_throughput;
 	u32 neigh_last_seqno;
-	bool forward = false;
 	s32 neigh_seq_diff;
 
-	orig_neigh_node = batadv_v_ogm_orig_get(bat_priv, ethhdr->h_source);
-	if (!orig_neigh_node)
-		goto out;
-
-	orig_neigh_router = batadv_orig_router_get(orig_neigh_node,
-						   if_outgoing);
-
-	/* drop packet if sender is not a direct neighbor and if we
-	 * don't route towards it
-	 */
 	router = batadv_orig_router_get(orig_node, if_outgoing);
-	if (router && ACCESS_PRIVATE(router, orig_node_id) != orig_node && !orig_neigh_router) {
-		batadv_dbg(BATADV_DBG_BATMAN, bat_priv,
-			   "Drop packet: OGM via unknown neighbor!\n");
-		goto out;
-	}
-
-	/* Mark the OGM to be considered for forwarding, and update routes
-	 * if needed.
-	 */
-	forward = true;
 
 	batadv_dbg(BATADV_DBG_BATMAN, bat_priv,
 		   "Searching and updating originator entry of received packet\n");
@@ -780,18 +754,13 @@ static bool batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
 	batadv_update_route(bat_priv, orig_node, if_outgoing, neigh_node);
 out:
 	batadv_neigh_node_put(router);
-	batadv_neigh_node_put(orig_neigh_router);
-	batadv_orig_node_put(orig_neigh_node);
 	batadv_neigh_ifinfo_put(router_ifinfo);
 	batadv_neigh_ifinfo_put(neigh_ifinfo);
-
-	return forward;
 }
 
 /**
  * batadv_v_ogm_process_per_outif() - process a batman v OGM for an outgoing if
  * @bat_priv: the bat priv with all the mesh interface information
- * @ethhdr: the Ethernet header of the OGM2
  * @ogm2: OGM2 structure
  * @orig_node: Originator structure for which the OGM has been received
  * @neigh_node: the neigh_node through which the OGM has been received
@@ -800,7 +769,6 @@ out:
  */
 static void
 batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
-			       const struct ethhdr *ethhdr,
 			       const struct batadv_ogm2_packet *ogm2,
 			       struct batadv_orig_node *orig_node,
 			       struct batadv_neigh_node *neigh_node,
@@ -808,7 +776,6 @@ batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
 			       struct batadv_hard_iface *if_outgoing)
 {
 	int seqno_age;
-	bool forward;
 
 	/* first, update the metric with according sanity checks */
 	seqno_age = batadv_v_ogm_metric_update(bat_priv, ogm2, orig_node,
@@ -827,14 +794,11 @@ batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
 					       ntohs(ogm2->tvlv_len));
 
 	/* if the metric update went through, update routes if needed */
-	forward = batadv_v_ogm_route_update(bat_priv, ethhdr, ogm2, orig_node,
-					    neigh_node, if_incoming,
-					    if_outgoing);
+	batadv_v_ogm_route_update(bat_priv, ogm2, orig_node, neigh_node,
+				  if_incoming, if_outgoing);
 
-	/* if the routes have been processed correctly, check and forward */
-	if (forward)
-		batadv_v_ogm_forward(bat_priv, ogm2, orig_node, neigh_node,
-				     if_incoming, if_outgoing);
+	batadv_v_ogm_forward(bat_priv, ogm2, orig_node, neigh_node,
+			     if_incoming, if_outgoing);
 }
 
 /**
@@ -843,7 +807,7 @@ batadv_v_ogm_process_per_outif(struct batadv_priv *bat_priv,
  * @packet_len: total length of the skb
  * @ogm2_packet: potential OGM2 in buffer
  *
- * Return: true if there is enough space for another OGM, false otherwise.
+ * Return: %true if there is enough space for another OGM, %false otherwise.
  */
 static bool
 batadv_v_ogm_aggr_packet(int buff_pos, int packet_len,
@@ -948,7 +912,7 @@ static void batadv_v_ogm_process(const struct sk_buff *skb, int ogm_offset,
 	path_throughput = min_t(u32, link_throughput, ogm_throughput);
 	ogm_packet->throughput = htonl(path_throughput);
 
-	batadv_v_ogm_process_per_outif(bat_priv, ethhdr, ogm_packet, orig_node,
+	batadv_v_ogm_process_per_outif(bat_priv, ogm_packet, orig_node,
 				       neigh_node, if_incoming,
 				       BATADV_IF_DEFAULT);
 
@@ -989,9 +953,9 @@ static void batadv_v_ogm_process(const struct sk_buff *skb, int ogm_offset,
 			continue;
 		}
 
-		batadv_v_ogm_process_per_outif(bat_priv, ethhdr, ogm_packet,
-					       orig_node, neigh_node,
-					       if_incoming, hard_iface);
+		batadv_v_ogm_process_per_outif(bat_priv, ogm_packet, orig_node,
+					       neigh_node, if_incoming,
+					       hard_iface);
 
 		batadv_hardif_put(hard_iface);
 	}
@@ -1007,8 +971,8 @@ out:
  * @skb: the received OGM
  * @if_incoming: the interface where this OGM has been received
  *
- * Return: NET_RX_SUCCESS and consume the skb on success or returns NET_RX_DROP
- * (freeing the skb) on failure
+ * Return: %NET_RX_SUCCESS and consume the skb on success or returns
+ * %NET_RX_DROP (freeing the skb) on failure
  */
 int batadv_v_ogm_packet_recv(struct sk_buff *skb,
 			     struct batadv_hard_iface *if_incoming)
@@ -1066,7 +1030,7 @@ free_skb:
  * batadv_v_ogm_init() - initialise the OGM2 engine
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or a negative error code in case of failure
+ * Return: %0 on success or a negative error code in case of failure
  */
 int batadv_v_ogm_init(struct batadv_priv *bat_priv)
 {
