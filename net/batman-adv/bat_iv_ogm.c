@@ -1490,8 +1490,9 @@ out:
  * @if_outgoing: the interface where the OGM should be sent to
  *
  * Return: A neighbor node which is the best router towards the given originator
- * address. Bonding candidates are ignored.
- * The returned object has an increased refcounter.
+ * address or %NULL if the originator or a router towards it is unknown.
+ * Bonding candidates are ignored. The returned object has an increased
+ * refcounter.
  */
 static struct batadv_neigh_node * __must_check
 batadv_orig_to_direct_router(struct batadv_priv *bat_priv, const u8 *orig_addr,
