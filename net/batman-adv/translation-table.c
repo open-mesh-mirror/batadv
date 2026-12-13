@@ -4016,6 +4016,8 @@ static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 	if (!res_dst_orig_node)
 		goto out;
 
+	spin_lock_bh(&req_dst_orig_node->tt_lock);
+
 	orig_ttvn = READ_ONCE(req_dst_orig_node->last_ttvn);
 	req_ttvn = tt_data->ttvn;
 
@@ -4023,7 +4025,7 @@ static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 	if (orig_ttvn != req_ttvn ||
 	    !batadv_tt_global_check_crc(req_dst_orig_node, tt_data->vlan_data,
 					ntohs(tt_data->num_vlan)))
-		goto out;
+		goto unlock_tt;
 
 	/* If the full table has been explicitly requested */
 	if (tt_data->flags & BATADV_TT_FULL_TABLE ||
@@ -4060,7 +4062,7 @@ static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 							      &tt_change,
 							      &tt_len);
 		if (!tt_len)
-			goto out;
+			goto unlock_tt;
 
 		/* fill the rest of the tvlv with the real TT entries */
 		tvlv_len -= batadv_tt_tvlv_generate(bat_priv,
@@ -4069,6 +4071,8 @@ static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 						    batadv_tt_global_valid,
 						    req_dst_orig_node);
 	}
+
+	spin_unlock_bh(&req_dst_orig_node->tt_lock);
 
 	/* Don't send the response, if larger than fragmented packet. */
 	tt_len = sizeof(struct batadv_unicast_tvlv_packet);
@@ -4103,6 +4107,8 @@ static bool batadv_send_other_tt_response(struct batadv_priv *bat_priv,
 
 unlock:
 	spin_unlock_bh(&req_dst_orig_node->tt_buff_lock);
+unlock_tt:
+	spin_unlock_bh(&req_dst_orig_node->tt_lock);
 
 out:
 	batadv_orig_node_put(res_dst_orig_node);
