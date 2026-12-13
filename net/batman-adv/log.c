@@ -15,8 +15,9 @@
  * batadv_debug_log() - Add debug log entry
  * @bat_priv: the bat priv with all the mesh interface information
  * @fmt: format string
+ * @...: arguments for the format string
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int batadv_debug_log(struct batadv_priv *bat_priv, const char *fmt, ...)
 {

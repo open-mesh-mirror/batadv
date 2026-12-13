@@ -9,6 +9,7 @@
 
 #include <linux/atomic.h>
 #include <linux/bitops.h>
+#include <linux/bottom_half.h>
 #include <linux/bug.h>
 #include <linux/byteorder/generic.h>
 #include <linux/compiler.h>
@@ -173,8 +174,8 @@ static void batadv_dat_start_timer(struct batadv_priv *bat_priv)
 }
 
 /**
- * batadv_dat_entry_release() - release dat_entry from lists and queue for free
- *  after rcu grace period
+ * batadv_dat_entry_release() - release dat_entry and queue for free after rcu
+ *  grace period
  * @ref: kref pointer of the dat_entry
  */
 static void batadv_dat_entry_release(struct kref *ref)
@@ -203,7 +204,7 @@ static void batadv_dat_entry_put(struct batadv_dat_entry *dat_entry)
  * batadv_dat_to_purge() - check whether a dat_entry has to be purged or not
  * @dat_entry: the entry to check
  *
- * Return: true if the entry has to be purged now, false otherwise.
+ * Return: %true if the entry has to be purged now, %false otherwise.
  */
 static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
 {
@@ -215,12 +216,12 @@ static bool batadv_dat_to_purge(struct batadv_dat_entry *dat_entry)
  * __batadv_dat_purge() - delete entries from the DAT local storage
  * @bat_priv: the bat priv with all the mesh interface information
  * @to_purge: function in charge to decide whether an entry has to be purged or
- *	      not. This function takes the dat_entry as argument and has to
- *	      returns a boolean value: true is the entry has to be deleted,
- *	      false otherwise
+ *            not. This function takes the dat_entry as argument and has to
+ *            returns a boolean value: %true is the entry has to be deleted,
+ *            %false otherwise. %NULL deletes all entries
  *
  * Loops over each entry in the DAT local storage and deletes it if and only if
- * the to_purge function passed as argument returns true.
+ * the @to_purge function passed as argument returns %true.
  */
 static void __batadv_dat_purge(struct batadv_priv *bat_priv,
 			       bool (*to_purge)(struct batadv_dat_entry *))
@@ -234,11 +235,13 @@ static void __batadv_dat_purge(struct batadv_priv *bat_priv,
 	if (!bat_priv->dat.hash)
 		return;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < bat_priv->dat.hash->size; i++) {
 		head = &bat_priv->dat.hash->table[i];
 		list_lock = &bat_priv->dat.hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(dat_entry, node_tmp, head,
 					  hash_entry) {
 			/* if a helper function has been passed as parameter,
@@ -251,8 +254,9 @@ static void __batadv_dat_purge(struct batadv_priv *bat_priv,
 			atomic_inc(&bat_priv->dat.hash->generation);
 			batadv_dat_entry_put(dat_entry);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 }
 
 /**
@@ -279,7 +283,7 @@ static void batadv_dat_purge(struct work_struct *work)
  * @node: node in the local table
  * @data2: &struct batadv_dat_entry_key to compare the node to
  *
- * Return: true if the entry has the given key, false otherwise.
+ * Return: %true if the entry has the given key, %false otherwise.
  */
 static bool batadv_compare_dat(const struct hlist_node *node, const void *data2)
 {
@@ -355,7 +359,7 @@ static __be32 batadv_arp_ip_dst(struct sk_buff *skb, int hdr_size)
  * @data: &struct batadv_dat_entry_key to hash
  * @size: size of the hash table
  *
- * Return: the selected index in the hash table for the given data.
+ * Return: the selected index in the hash table for the given @data.
  */
 static u32 batadv_hash_dat(const void *data, u32 size)
 {
@@ -394,7 +398,7 @@ static u32 batadv_hash_dat(const void *data, u32 size)
  * @ip: search key
  * @vid: VLAN identifier
  *
- * Return: the dat_entry if found, NULL otherwise.
+ * Return: the dat_entry if found, %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_dat_entry * __must_check
@@ -581,9 +585,9 @@ static void batadv_dbg_arp(struct batadv_priv *bat_priv, struct sk_buff *skb,
  * @max: current round max address
  * @last_max: address of the last selected candidate
  * @candidate: orig_node under evaluation
- * @max_orig_node: last selected candidate
+ * @max_orig_node: current round max candidate
  *
- * Return: true if the node has been elected as next candidate or false
+ * Return: %true if the node has been elected as next candidate or %false
  * otherwise.
  */
 static bool batadv_is_orig_node_eligible(struct batadv_dat_candidate *res,
@@ -701,9 +705,9 @@ static void batadv_choose_next_candidate(struct batadv_priv *bat_priv,
  *
  * An originator O is selected if and only if its DHT_ID value is one of three
  * closest values (from the LEFT, with wrap around if needed) then the hash
- * value of the key. ip_dst is the key.
+ * value of the key. @ip_dst is the key.
  *
- * Return: the candidate array of size BATADV_DAT_CANDIDATES_NUM or NULL on
+ * Return: the candidate array of size %BATADV_DAT_CANDIDATES_NUM or %NULL on
  * error. The selected orig_nodes have an increased refcounter.
  */
 static struct batadv_dat_candidate * __must_check
@@ -748,10 +752,10 @@ batadv_dat_select_candidates(struct batadv_priv *bat_priv, __be32 ip_dst,
  * @vid: VLAN identifier
  * @packet_subtype: unicast4addr packet subtype to use
  *
- * This function copies the skb with pskb_copy() and is sent as a unicast packet
- * to each of the selected candidates.
+ * This function copies the skb with pskb_copy_for_clone() and is sent as a
+ * unicast packet to each of the selected candidates.
  *
- * Return: true if the packet is sent to at least one candidate, false
+ * Return: %true if the packet is sent to at least one candidate, %false
  * otherwise.
  */
 static bool batadv_dat_forward_data(struct batadv_priv *bat_priv,
@@ -856,8 +860,8 @@ void batadv_dat_status_update(struct net_device *net_dev)
  * batadv_dat_tvlv_ogm_handler_v1() - process incoming dat tvlv container
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig: the orig_node of the ogm
- * @flags: flags indicating the tvlv state (see batadv_tvlv_handler_flags)
- * @tvlv_value: tvlv buffer containing the gateway data
+ * @flags: flags indicating the tvlv state (see &enum batadv_tvlv_handler_flags)
+ * @tvlv_value: tvlv buffer (unused, the dat container is empty)
  * @tvlv_value_len: tvlv buffer length
  */
 static void batadv_dat_tvlv_ogm_handler_v1(struct batadv_priv *bat_priv,
@@ -889,7 +893,7 @@ static void batadv_dat_hash_free(struct batadv_priv *bat_priv)
  * batadv_dat_init() - initialise the DAT internals
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 in case of success, a negative error code otherwise
+ * Return: %0 in case of success, a negative error code otherwise
  */
 int batadv_dat_init(struct batadv_priv *bat_priv)
 {
@@ -933,7 +937,7 @@ void batadv_dat_free(struct batadv_priv *bat_priv)
  * @cb: Control block containing additional options
  * @dat_entry: entry to dump
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_dat_cache_dump_entry(struct sk_buff *msg, u32 portid,
@@ -982,7 +986,7 @@ batadv_dat_cache_dump_entry(struct sk_buff *msg, u32 portid,
  * @bucket: bucket index to dump
  * @idx_skip: How many entries to skip
  *
- * Return: 0 or error code.
+ * Return: %0 or error code.
  */
 static int
 batadv_dat_cache_dump_bucket(struct sk_buff *msg, u32 portid,
@@ -1079,7 +1083,7 @@ out:
  * or eth_hdr()) before this call must be considered invalid afterwards and has
  * to be reacquired.
  *
- * Return: the ARP type if the skb contains a valid ARP packet, 0 otherwise.
+ * Return: the ARP type if the skb contains a valid ARP packet, %0 otherwise.
  */
 static u16 batadv_arp_get_type(struct batadv_priv *bat_priv,
 			       struct sk_buff *skb, int hdr_size)
@@ -1152,9 +1156,10 @@ out:
 /**
  * batadv_dat_get_vid() - extract the VLAN identifier from skb if any
  * @skb: the buffer containing the packet to extract the VID from
- * @hdr_size: the size of the batman-adv header encapsulating the packet
+ * @hdr_size: the size of the batman-adv header encapsulating the packet,
+ *            increased by %VLAN_HLEN if the packet is vlan tagged
  *
- * The caller must ensure that at least @hdr_size + ETH_HLEN bytes are
+ * The caller must ensure that at least @hdr_size + %ETH_HLEN bytes are
  * accessible after skb->data.
  *
  * Warning: This function calls batadv_get_vid() and may therefore reallocate
@@ -1163,8 +1168,8 @@ out:
  * afterwards and has to be reacquired.
  *
  * Return: If the packet embedded in the skb is vlan tagged this function
- * returns the VID with the BATADV_VLAN_HAS_TAG flag. Otherwise BATADV_NO_FLAGS
- * is returned.
+ * returns the VID with the %BATADV_VLAN_HAS_TAG flag. Otherwise
+ * %BATADV_NO_FLAGS is returned.
  */
 static unsigned short batadv_dat_get_vid(struct sk_buff *skb, int *hdr_size)
 {
@@ -1195,7 +1200,7 @@ static unsigned short batadv_dat_get_vid(struct sk_buff *skb, int *hdr_size)
  * Creates an ARP Reply from the given values, optionally encapsulated in a
  * VLAN header.
  *
- * Return: An skb containing an ARP Reply or NULL on error.
+ * Return: An skb containing an ARP Reply or %NULL on error.
  */
 static struct sk_buff * __must_check
 batadv_dat_arp_create_reply(struct batadv_priv *bat_priv, __be32 ip_src,
@@ -1229,9 +1234,9 @@ batadv_dat_arp_create_reply(struct batadv_priv *bat_priv, __be32 ip_src,
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: true if the request was answered locally, needs no DAT answer or
- * has been sent to the dht candidates, false otherwise. In case of a positive
- * return value the message has to be enqueued to permit the fallback.
+ * Return: %true if the request was answered locally, needs no DAT answer or
+ * has been sent to the dht candidates, %false otherwise. A broadcast request
+ * must still be sent with a delay as fallback when %true is returned.
  */
 bool batadv_dat_snoop_outgoing_arp_request(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb)
@@ -1342,7 +1347,7 @@ out:
  *
  * The skb is never consumed by this function.
  *
- * Return: true if the request has been answered, false otherwise.
+ * Return: %true if the request has been answered, %false otherwise.
  */
 bool batadv_dat_snoop_incoming_arp_request(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb, int hdr_size)
@@ -1471,7 +1476,7 @@ void batadv_dat_snoop_outgoing_arp_reply(struct batadv_priv *bat_priv,
  *
  * The skb is never consumed by this function.
  *
- * Return: true if the packet was snooped and has to be dropped. False if the
+ * Return: %true if the packet was snooped and has to be dropped. %false if the
  * packet has to be delivered to the interface
  */
 bool batadv_dat_snoop_incoming_arp_reply(struct batadv_priv *bat_priv,
@@ -1575,7 +1580,7 @@ out:
  * message from a DHCP server. And if so, stores the IPv4 source address in
  * the provided buffer.
  *
- * Return: True if valid, false otherwise.
+ * Return: %true if valid, %false otherwise.
  */
 static bool
 batadv_dat_check_dhcp_ipudp(struct sk_buff *skb, __be32 *ip_src)
@@ -1617,7 +1622,7 @@ batadv_dat_check_dhcp_ipudp(struct sk_buff *skb, __be32 *ip_src)
  * Caller needs to ensure that the skb network header is set correctly.
  *
  * Return: If skb is a valid DHCP packet, then returns its op code
- * (e.g. BOOTREPLY vs. BOOTREQUEST). Otherwise returns -EINVAL.
+ * (e.g. BOOTREPLY vs. BOOTREQUEST). Otherwise returns %-EINVAL.
  */
 static int
 batadv_dat_check_dhcp(struct sk_buff *skb, __be16 proto, __be32 *ip_src)
@@ -1662,7 +1667,7 @@ batadv_dat_check_dhcp(struct sk_buff *skb, __be16 proto, __be32 *ip_src)
  * Caller needs to ensure that the given skb is a valid DHCP packet and
  * that the skb transport header is set correctly.
  *
- * Return: The found DHCP message type value, if found. -EINVAL otherwise.
+ * Return: The found DHCP message type value, if found. %-EINVAL otherwise.
  */
 static int batadv_dat_get_dhcp_message_type(struct sk_buff *skb)
 {
@@ -1709,7 +1714,7 @@ static int batadv_dat_get_dhcp_message_type(struct sk_buff *skb)
  * Caller needs to ensure that the given skb is a valid DHCP packet and
  * that the skb transport header is set correctly.
  *
- * Return: True on success, false otherwise.
+ * Return: %true on success, %false otherwise.
  */
 static bool batadv_dat_dhcp_get_yiaddr(struct sk_buff *skb, __be32 *buf)
 {
@@ -1736,7 +1741,7 @@ static bool batadv_dat_dhcp_get_yiaddr(struct sk_buff *skb, __be32 *buf)
  * Caller needs to ensure that the given skb is a valid DHCP packet and
  * that the skb transport header is set correctly.
  *
- * Return: True on success, false otherwise
+ * Return: %true on success, %false otherwise
  */
 static bool batadv_dat_get_dhcp_chaddr(struct sk_buff *skb, u8 *buf)
 {
@@ -1769,7 +1774,7 @@ static bool batadv_dat_get_dhcp_chaddr(struct sk_buff *skb, u8 *buf)
  * into the DHT.
  *
  * For the DHT propagation, client MAC + IP will appear as the ARP Reply
- * transmitter (and hw_dst/ip_dst as the target).
+ * transmitter (and @hw_dst/@ip_dst as the target).
  */
 static void batadv_dat_put_dhcp(struct batadv_priv *bat_priv, const u8 *chaddr,
 				__be32 yiaddr, const u8 *hw_dst, __be32 ip_dst,
@@ -1811,12 +1816,12 @@ static void batadv_dat_put_dhcp(struct batadv_priv *bat_priv, const u8 *chaddr,
  * @yiaddr: a buffer to store the DHCP Your IP Address in
  *
  * Checks whether the given skb is a valid DHCPACK. And if so, stores the
- * IPv4 server source address (ip_src), client MAC address (chaddr) and client
- * IPv4 address (yiaddr) in the provided buffers.
+ * IPv4 server source address (@ip_src), client MAC address (@chaddr) and client
+ * IPv4 address (@yiaddr) in the provided buffers.
  *
  * Caller needs to ensure that the skb network header is set correctly.
  *
- * Return: True if the skb is a valid DHCPACK. False otherwise.
+ * Return: %true if the skb is a valid DHCPACK. %false otherwise.
  */
 static bool
 batadv_dat_check_dhcp_ack(struct sk_buff *skb, __be16 proto, __be32 *ip_src,
@@ -1886,7 +1891,7 @@ void batadv_dat_snoop_outgoing_dhcp_ack(struct batadv_priv *bat_priv,
  * field and DHCP Your IP Address field are added to the local DAT cache.
  *
  * Warning: This function may reallocate the skb data buffer via
- * pskb_may_pull()/batadv_dat_get_vid()/... Any pointer into the skb data
+ * pskb_may_pull()/batadv_get_vid()/... Any pointer into the skb data
  * (e.g.obtained from skb->data or eth_hdr()) before this call must be
  * considered invalid afterwards and has to be reacquired.
  */
@@ -1894,9 +1899,10 @@ void batadv_dat_snoop_incoming_dhcp_ack(struct batadv_priv *bat_priv,
 					struct sk_buff *skb, int hdr_size)
 {
 	u8 chaddr[BATADV_DHCP_CHADDR_LEN];
+	struct vlan_ethhdr *vhdr;
 	struct ethhdr *ethhdr;
 	unsigned short vid;
-	int hdr_size_tmp;
+	int network_offset;
 	__be32 ip_src;
 	__be32 yiaddr;
 	__be16 proto;
@@ -1908,15 +1914,27 @@ void batadv_dat_snoop_incoming_dhcp_ack(struct batadv_priv *bat_priv,
 	if (unlikely(!pskb_may_pull(skb, hdr_size + ETH_HLEN)))
 		return;
 
+	vid = batadv_get_vid(skb, hdr_size);
+
 	ethhdr = (struct ethhdr *)(skb->data + hdr_size);
-	skb_set_network_header(skb, hdr_size + ETH_HLEN);
+	network_offset = hdr_size + ETH_HLEN;
 	proto = ethhdr->h_proto;
+
+	/* the IP header is behind a potential vlan header */
+	if (proto == htons(ETH_P_8021Q)) {
+		if (unlikely(!pskb_may_pull(skb, hdr_size + VLAN_ETH_HLEN)))
+			return;
+
+		vhdr = (struct vlan_ethhdr *)(skb->data + hdr_size);
+		proto = vhdr->h_vlan_encapsulated_proto;
+		network_offset += VLAN_HLEN;
+	}
+
+	skb_set_network_header(skb, network_offset);
 
 	if (!batadv_dat_check_dhcp_ack(skb, proto, &ip_src, chaddr, &yiaddr))
 		return;
 
-	hdr_size_tmp = hdr_size;
-	vid = batadv_dat_get_vid(skb, &hdr_size_tmp);
 	ethhdr = (struct ethhdr *)(skb->data + hdr_size);
 	hw_src = ethhdr->h_source;
 
@@ -1942,7 +1960,7 @@ void batadv_dat_snoop_incoming_dhcp_ack(struct batadv_priv *bat_priv,
  * from skb->data or eth_hdr()) before this call must be considered
  * invalid afterwards and has to be reacquired.
  *
- * Return: true if the node can drop the packet, false otherwise.
+ * Return: %true if the node can drop the packet, %false otherwise.
  */
 bool batadv_dat_drop_broadcast_packet(struct batadv_priv *bat_priv,
 				      struct batadv_forw_packet *forw_packet)

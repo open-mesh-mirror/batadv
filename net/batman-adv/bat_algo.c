@@ -38,7 +38,7 @@ void batadv_algo_init(void)
  * batadv_algo_get() - Search for algorithm with specific name
  * @name: algorithm name to find
  *
- * Return: Pointer to batadv_algo_ops on success, NULL otherwise
+ * Return: Pointer to &struct batadv_algo_ops on success, %NULL otherwise
  */
 struct batadv_algo_ops *batadv_algo_get(const char *name)
 {
@@ -60,7 +60,7 @@ struct batadv_algo_ops *batadv_algo_get(const char *name)
  * batadv_algo_register() - Register callbacks for a mesh algorithm
  * @bat_algo_ops: mesh algorithm callbacks to add
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int batadv_algo_register(struct batadv_algo_ops *bat_algo_ops)
 {
@@ -99,10 +99,10 @@ int batadv_algo_register(struct batadv_algo_ops *bat_algo_ops)
  * The algorithm callbacks for the mesh interface will be set when the algorithm
  * with the correct name was found. Any previous selected algorithm will not be
  * deinitialized and the new selected algorithm will also not be initialized.
- * It is therefore not allowed to call batadv_algo_select outside the creation
+ * It is therefore not allowed to call batadv_algo_select() outside the creation
  * function of the mesh interface.
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int batadv_algo_select(struct batadv_priv *bat_priv, const char *name)
 {
@@ -125,7 +125,7 @@ int batadv_algo_select(struct batadv_priv *bat_priv, const char *name)
  * Check that the requested algorithm is known to batman-adv and then store
  * the name as the new default routing algorithm.
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_param_set_ra(const char *val, const struct kernel_param *kp)
 {
@@ -167,7 +167,7 @@ module_param_cb(routing_algo, &batadv_param_ops_ra, &batadv_param_string_ra,
  * @seq: Sequence number of message
  * @bat_algo_ops: Algorithm to be dumped
  *
- * Return: Error number, or 0 on success
+ * Return: Error number, or %0 on success
  */
 static int batadv_algo_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
 				  struct batadv_algo_ops *bat_algo_ops)

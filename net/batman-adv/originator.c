@@ -8,6 +8,7 @@
 #include "main.h"
 
 #include <linux/atomic.h>
+#include <linux/bottom_half.h>
 #include <linux/container_of.h>
 #include <linux/err.h>
 #include <linux/errno.h>
@@ -22,6 +23,7 @@
 #include <linux/netlink.h>
 #include <linux/rculist.h>
 #include <linux/rcupdate.h>
+#include <linux/sched.h>
 #include <linux/skbuff.h>
 #include <linux/slab.h>
 #include <linux/spinlock.h>
@@ -43,12 +45,17 @@
 /* hash class keys */
 static struct lock_class_key batadv_orig_hash_lock_class_key;
 
+/* non-empty buckets which batadv_purge_orig_ref() handles before it lets
+ * pending softirqs and other tasks run
+ */
+#define BATADV_ORIG_PURGE_BUDGET 64
+
 /**
  * batadv_orig_hash_find() - Find and return originator from orig_hash
  * @bat_priv: the bat priv with all the mesh interface information
  * @addr: mac address of the originator
  *
- * Return: orig_node, NULL on errors.
+ * Return: orig_node, %NULL on errors.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *
@@ -89,7 +96,7 @@ static void batadv_purge_orig(struct work_struct *work);
  * @node: node in the local table
  * @data2: mac address of the originator to compare the node to
  *
- * Return: true if the node is the originator with the given address
+ * Return: %true if the node is the originator with the given address
  */
 bool batadv_compare_orig(const struct hlist_node *node, const void *data2)
 {
@@ -105,8 +112,8 @@ bool batadv_compare_orig(const struct hlist_node *node, const void *data2)
  * @orig_node: the originator serving the VLAN
  * @vid: the VLAN identifier
  *
- * Return: the vlan object identified by vid and belonging to orig_node or NULL
- * if it does not exist.
+ * Return: the vlan object identified by @vid and belonging to @orig_node or
+ * %NULL if it does not exist.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node_vlan *
@@ -137,8 +144,8 @@ batadv_orig_node_vlan_get(struct batadv_orig_node *orig_node,
  * batadv_vlan_id_valid() - check if vlan id is in valid batman-adv encoding
  * @vid: the VLAN identifier
  *
- * Return: true when either no vlan is set or if VLAN is in correct range,
- *  false otherwise
+ * Return: %true when either no vlan is set or if VLAN is in correct range,
+ *  %false otherwise
  */
 static bool batadv_vlan_id_valid(unsigned short vid)
 {
@@ -162,9 +169,9 @@ static bool batadv_vlan_id_valid(unsigned short vid)
  * @orig_node: the originator serving the VLAN
  * @vid: the VLAN identifier
  *
- * Return: NULL in case of failure or the vlan object identified by vid and
- * belonging to orig_node otherwise. The object is created and added to the list
- * if it does not exist.
+ * Return: %NULL in case of failure or the vlan object identified by @vid and
+ * belonging to @orig_node otherwise. The object is created and added to the
+ * list if it does not exist.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node_vlan *
@@ -200,8 +207,8 @@ out:
 }
 
 /**
- * batadv_orig_node_vlan_release() - release originator-vlan object from lists
- *  and queue for free after rcu grace period
+ * batadv_orig_node_vlan_release() - release originator-vlan object and queue
+ *  for free after rcu grace period
  * @ref: kref pointer of the originator-vlan object
  */
 void batadv_orig_node_vlan_release(struct kref *ref)
@@ -217,7 +224,7 @@ void batadv_orig_node_vlan_release(struct kref *ref)
  * batadv_originator_init() - Initialize all originator structures
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 int batadv_originator_init(struct batadv_priv *bat_priv)
 {
@@ -244,8 +251,8 @@ err:
 }
 
 /**
- * batadv_neigh_ifinfo_release() - release neigh_ifinfo from lists and queue for
- *  free after rcu grace period
+ * batadv_neigh_ifinfo_release() - release neigh_ifinfo and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the neigh_ifinfo
  */
 void batadv_neigh_ifinfo_release(struct kref *ref)
@@ -281,8 +288,8 @@ void batadv_hardif_neigh_release(struct kref *ref)
 }
 
 /**
- * batadv_neigh_node_release() - release neigh_node from lists and queue for
- *  free after rcu grace period
+ * batadv_neigh_node_release() - release neigh_node and queue for free after rcu
+ *  grace period
  * @ref: kref pointer of the neigh_node
  */
 void batadv_neigh_node_release(struct kref *ref)
@@ -308,10 +315,10 @@ void batadv_neigh_node_release(struct kref *ref)
 /**
  * batadv_orig_router_get() - router to the originator depending on iface
  * @orig_node: the orig node for the router
- * @if_outgoing: the interface where the payload packet has been received or
- *  the OGM should be sent to
+ * @if_outgoing: the interface where the payload packet has been received or the
+ *               OGM should be sent to
  *
- * Return: the neighbor which should be the router for this orig_node/iface.
+ * Return: the neighbor which should be the router for this @orig_node/iface.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -341,11 +348,11 @@ batadv_orig_router_get(struct batadv_orig_node *orig_node,
  * batadv_orig_to_router() - get next hop neighbor to an orig address
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_addr: the originator MAC address to search the best next hop router for
- * @if_outgoing: the interface where the payload packet has been received or
- *  the OGM should be sent to
+ * @if_outgoing: the interface where the payload packet has been received or the
+ *               OGM should be sent to
  *
  * Return: A neighbor node which is the best router towards the given originator
- * address or NULL if there is none.
+ * address or %NULL if there is none.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -370,7 +377,7 @@ batadv_orig_to_router(struct batadv_priv *bat_priv, const u8 *orig_addr,
  * @orig_node: the orig node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: the requested orig_ifinfo or NULL if not found.
+ * Return: the requested orig_ifinfo or %NULL if not found.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_ifinfo *
@@ -402,8 +409,8 @@ batadv_orig_ifinfo_get(struct batadv_orig_node *orig_node,
  * @orig_node: the orig node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: NULL in case of failure or the orig_ifinfo object for the if_outgoing
- * interface otherwise. The object is created and added to the list
+ * Return: %NULL in case of failure or the orig_ifinfo object for the
+ * @if_outgoing interface otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
  */
@@ -447,7 +454,7 @@ out:
  * @neigh: the neigh node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: the requested neigh_ifinfo or NULL if not found.
+ * Return: the requested neigh_ifinfo or %NULL if not found.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_ifinfo *
@@ -479,8 +486,8 @@ batadv_neigh_ifinfo_get(struct batadv_neigh_node *neigh,
  * @neigh: the neigh node to be queried
  * @if_outgoing: the interface for which the ifinfo should be acquired
  *
- * Return: NULL in case of failure or the neigh_ifinfo object for the
- * if_outgoing interface otherwise. The object is created and added to the list
+ * Return: %NULL in case of failure or the neigh_ifinfo object for the
+ * @if_outgoing interface otherwise. The object is created and added to the list
  * if it does not exist.
  * The returned object has an increased refcounter.
  */
@@ -525,7 +532,7 @@ out:
  * Looks for and possibly returns a neighbour belonging to this originator list
  * which is connected through the provided hard interface.
  *
- * Return: neighbor when found. Otherwise NULL.
+ * Return: neighbor when found. Otherwise %NULL.
  * The returned object has an increased refcounter.
  */
 static struct batadv_neigh_node * __must_check
@@ -561,7 +568,7 @@ batadv_neigh_node_get(const struct batadv_orig_node *orig_node,
  * @neigh_addr: the interface address of the neighbour to retrieve
  * @orig_node: originator object representing the neighbour
  *
- * Return: the hardif neighbour node if found or created or NULL otherwise.
+ * Return: the hardif neighbour node if found or created or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_hardif_neigh_node * __must_check
@@ -609,7 +616,7 @@ out:
  * @neigh_addr: the interface address of the neighbour to retrieve
  * @orig_node: originator object representing the neighbour
  *
- * Return: the hardif neighbour node if found or created or NULL otherwise.
+ * Return: the hardif neighbour node if found or created or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_hardif_neigh_node * __must_check
@@ -634,7 +641,7 @@ batadv_hardif_neigh_get_or_create(struct batadv_hard_iface *hard_iface,
  *
  * Looks for and possibly returns a neighbour belonging to this hard interface.
  *
- * Return: neighbor when found. Otherwise NULL.
+ * Return: neighbor when found. Otherwise %NULL.
  * The returned object has an increased refcounter.
  */
 struct batadv_hardif_neigh_node *
@@ -669,7 +676,7 @@ batadv_hardif_neigh_get(const struct batadv_hard_iface *hard_iface,
  *
  * Allocates a new neigh_node object and initialises all the generic fields.
  *
- * Return: the neighbour node if found or created or NULL otherwise.
+ * Return: the neighbour node if found or created or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 static struct batadv_neigh_node * __must_check
@@ -704,10 +711,6 @@ batadv_neigh_node_create(struct batadv_orig_node *orig_node,
 	neigh_node->if_incoming = hard_iface;
 	WRITE_ONCE(neigh_node->last_seen, jiffies);
 
-#ifdef CONFIG_BATMAN_ADV_BATMAN_V
-	ACCESS_PRIVATE(neigh_node, orig_node_id) = orig_node;
-#endif
-
 	/* increment unique neighbor refcount */
 	kref_get(&hardif_neigh->refcount);
 	neigh_node->hardif_neigh = hardif_neigh;
@@ -735,7 +738,7 @@ out:
  * @hard_iface: the interface where the neighbour is connected to
  * @neigh_addr: the mac address of the neighbour interface
  *
- * Return: the neighbour node if found or created or NULL otherwise.
+ * Return: the neighbour node if found or created or %NULL otherwise.
  * The returned object has an increased refcounter.
  */
 struct batadv_neigh_node *
@@ -817,8 +820,8 @@ out_put_mesh_iface:
 }
 
 /**
- * batadv_orig_ifinfo_release() - release orig_ifinfo from lists and queue for
- *  free after rcu grace period
+ * batadv_orig_ifinfo_release() - release orig_ifinfo and queue for free after
+ *  rcu grace period
  * @ref: kref pointer of the orig_ifinfo
  */
 void batadv_orig_ifinfo_release(struct kref *ref)
@@ -923,18 +926,21 @@ void batadv_originator_free(struct batadv_priv *bat_priv)
 
 	bat_priv->orig_hash = NULL;
 
+	/* do not process pending softirqs after each bucket */
+	local_bh_disable();
 	for (i = 0; i < hash->size; i++) {
 		head = &hash->table[i];
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(orig_node, node_tmp,
 					  head, hash_entry) {
 			hlist_del_rcu(&orig_node->hash_entry);
 			batadv_orig_node_put(orig_node);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
 	}
+	local_bh_enable();
 
 	batadv_hash_destroy(hash);
 }
@@ -947,7 +953,7 @@ void batadv_originator_free(struct batadv_priv *bat_priv)
  * Creates a new originator object and initialises all the generic fields.
  * The new object is not added to the originator list.
  *
- * Return: the newly created object or NULL on failure.
+ * Return: the newly created object or %NULL on failure.
  * The returned object has an increased refcounter.
  */
 struct batadv_orig_node *batadv_orig_node_new(struct batadv_priv *bat_priv,
@@ -1022,7 +1028,7 @@ free_orig_node:
 /**
  * batadv_purge_neigh_ifinfo() - purge obsolete ifinfo entries from neighbor
  * @bat_priv: the bat priv with all the mesh interface information
- * @neigh: orig node which is to be checked
+ * @neigh: neighbor which is to be checked
  */
 static void
 batadv_purge_neigh_ifinfo(struct batadv_priv *bat_priv,
@@ -1064,7 +1070,7 @@ batadv_purge_neigh_ifinfo(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
  *
- * Return: true if any ifinfo entry was purged, false otherwise.
+ * Return: %true if any ifinfo entry was purged, %false otherwise.
  */
 static bool
 batadv_purge_orig_ifinfo(struct batadv_priv *bat_priv,
@@ -1115,7 +1121,7 @@ batadv_purge_orig_ifinfo(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
  *
- * Return: true if any neighbor was purged, false otherwise
+ * Return: %true if any neighbor was purged, %false otherwise
  */
 static bool
 batadv_purge_orig_neighbors(struct batadv_priv *bat_priv,
@@ -1172,7 +1178,7 @@ batadv_purge_orig_neighbors(struct batadv_priv *bat_priv,
  * @orig_node: orig node which is to be checked
  * @if_outgoing: the interface for which the metric should be compared
  *
- * Return: the current best neighbor, with refcount increased, or NULL if there
+ * Return: the current best neighbor, with refcount increased, or %NULL if there
  * is none.
  */
 static struct batadv_neigh_node * __must_check
@@ -1206,14 +1212,17 @@ batadv_find_best_neighbor(struct batadv_priv *bat_priv,
  * batadv_purge_orig_node() - purges obsolete information from an orig_node
  * @bat_priv: the bat priv with all the mesh interface information
  * @orig_node: orig node which is to be checked
+ * @work: work counter of the hash walk, the budget is used up when the routes
+ *        of the @orig_node have to be updated
  *
- * This function checks if the orig_node or substructures of it have become
+ * This function checks if the @orig_node or substructures of it have become
  * obsolete, and purges this information if that's the case.
  *
- * Return: true if the orig_node is to be removed, false otherwise.
+ * Return: %true if the @orig_node is to be removed, %false otherwise.
  */
 static bool batadv_purge_orig_node(struct batadv_priv *bat_priv,
-				   struct batadv_orig_node *orig_node)
+				   struct batadv_orig_node *orig_node,
+				   u32 *work)
 {
 	struct batadv_neigh_node *best_neigh_node;
 	struct batadv_hard_iface *hard_iface;
@@ -1236,6 +1245,9 @@ static bool batadv_purge_orig_node(struct batadv_priv *bat_priv,
 
 	if (!changed_ifinfo && !changed_neigh)
 		return false;
+
+	/* each deleted route walks over the complete global TT */
+	*work = BATADV_ORIG_PURGE_BUDGET;
 
 	/* first for NULL ... */
 	best_neigh_node = batadv_find_best_neighbor(bat_priv, orig_node,
@@ -1278,10 +1290,16 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 	struct batadv_orig_node *orig_node;
 	struct hlist_node *node_tmp;
 	struct hlist_head *head;
+	u32 work = 0;
 	u32 i;
 
 	if (!hash)
 		return;
+
+	/* Do not process pending softirqs after each bucket. They are only
+	 * processed when the budget is used up.
+	 */
+	local_bh_disable();
 
 	/* for all origins... */
 	for (i = 0; i < hash->size; i++) {
@@ -1290,10 +1308,11 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 			continue;
 		list_lock = &hash->list_locks[i];
 
-		spin_lock_bh(list_lock);
+		spin_lock(list_lock);
 		hlist_for_each_entry_safe(orig_node, node_tmp,
 					  head, hash_entry) {
-			if (batadv_purge_orig_node(bat_priv, orig_node)) {
+			if (batadv_purge_orig_node(bat_priv, orig_node,
+						   &work)) {
 				batadv_gw_node_delete(bat_priv, orig_node);
 				hlist_del_rcu(&orig_node->hash_entry);
 				atomic_inc(&hash->generation);
@@ -1301,14 +1320,27 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 							  orig_node, -1,
 							  "originator timed out");
 				batadv_orig_node_put(orig_node);
+
+				/* the complete global TT was walked */
+				work = BATADV_ORIG_PURGE_BUDGET;
 				continue;
 			}
 
 			batadv_frag_purge_orig(orig_node,
 					       batadv_frag_check_entry);
 		}
-		spin_unlock_bh(list_lock);
+		spin_unlock(list_lock);
+
+		work++;
+		if (work < BATADV_ORIG_PURGE_BUDGET)
+			continue;
+
+		local_bh_enable();
+		cond_resched();
+		local_bh_disable();
+		work = 0;
 	}
+	local_bh_enable();
 
 	batadv_gw_election(bat_priv);
 }
@@ -1316,9 +1348,6 @@ void batadv_purge_orig_ref(struct batadv_priv *bat_priv)
 /**
  * batadv_purge_orig() - periodic worker to purge stale originator entries
  * @work: delayed work embedded in the bat_priv
- *
- * Invoke batadv_purge_orig_ref() to drop stale originators and reschedule the
- * next run after BATADV_ORIG_WORK_PERIOD milliseconds.
  */
 static void batadv_purge_orig(struct work_struct *work)
 {

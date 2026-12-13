@@ -43,18 +43,15 @@ static void batadv_send_outstanding_bcast_packet(struct work_struct *work);
 /**
  * batadv_send_skb_packet() - send an already prepared packet
  * @skb: the packet to send
- * @hard_iface: the interface to use to send the broadcast packet
+ * @hard_iface: the interface to use to send the packet
  * @dst_addr: the payload destination
  *
- * Send out an already prepared packet to the given neighbor or broadcast it
- * using the specified interface. Either hard_iface or neigh_node must be not
- * NULL.
- * If neigh_node is NULL, then the packet is broadcasted using hard_iface,
- * otherwise it is sent as unicast to the given neighbor.
+ * Send out an already prepared packet to @dst_addr using the specified
+ * interface.
  *
  * Regardless of the return value, the skb is consumed.
  *
- * Return: NET_XMIT_DROP or a negative errno code on a failure. A success does
+ * Return: %NET_XMIT_DROP or a negative errno code on a failure. A success does
  * not guarantee the frame will be transmitted as it may be dropped due
  * to congestion or traffic shaping.
  */
@@ -112,7 +109,7 @@ send_skb_err:
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_XMIT_DROP or a negative errno code on a failure. A success does
+ * Return: %NET_XMIT_DROP or a negative errno code on a failure. A success does
  * not guarantee the frame will be transmitted as it may be dropped due
  * to congestion or traffic shaping.
  */
@@ -131,7 +128,7 @@ int batadv_send_broadcast_skb(struct sk_buff *skb,
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_XMIT_DROP or a negative errno code on a failure. A success does
+ * Return: %NET_XMIT_DROP or a negative errno code on a failure. A success does
  * not guarantee the frame will be transmitted as it may be dropped due
  * to congestion or traffic shaping.
  */
@@ -161,11 +158,11 @@ int batadv_send_unicast_skb(struct sk_buff *skb,
  * batadv_send_skb_to_orig() - Lookup next-hop and transmit skb.
  * @skb: Packet to be transmitted.
  * @orig_node: Final destination of the packet.
- * @recv_if: Interface used when receiving the packet (can be NULL).
+ * @recv_if: Interface used when receiving the packet (can be %NULL).
  *
  * Looks up the best next-hop towards the passed originator and passes the
  * skb on for preparation of MAC header. If the packet originated from this
- * host, NULL can be passed as recv_if and no interface alternating is
+ * host, %NULL can be passed as @recv_if and no interface alternating is
  * attempted.
  *
  * The skb is always consumed by this function.
@@ -221,7 +218,7 @@ free_skb:
  * @hdr_size: amount of bytes to push at the beginning of the skb
  * @orig_node: the destination node
  *
- * Return: false if the buffer extension was not possible or true otherwise.
+ * Return: %false if the buffer extension was not possible or %true otherwise.
  */
 static bool
 batadv_send_skb_push_fill_unicast(struct sk_buff *skb, int hdr_size,
@@ -252,7 +249,7 @@ batadv_send_skb_push_fill_unicast(struct sk_buff *skb, int hdr_size,
  * @skb: the skb containing the payload to encapsulate
  * @orig_node: the destination node
  *
- * Return: false if the payload could not be encapsulated or true otherwise.
+ * Return: %false if the payload could not be encapsulated or %true otherwise.
  */
 static bool batadv_send_skb_prepare_unicast(struct sk_buff *skb,
 					    struct batadv_orig_node *orig_node)
@@ -270,7 +267,7 @@ static bool batadv_send_skb_prepare_unicast(struct sk_buff *skb,
  * @orig: the destination node
  * @packet_subtype: the unicast 4addr packet subtype to use
  *
- * Return: false if the payload could not be encapsulated or true otherwise.
+ * Return: %false if the payload could not be encapsulated or %true otherwise.
  */
 bool batadv_send_skb_prepare_unicast_4addr(struct batadv_priv *bat_priv,
 					   struct sk_buff *skb,
@@ -311,17 +308,17 @@ out:
  * @skb: payload to send
  * @packet_type: the batman unicast packet type to use
  * @packet_subtype: the unicast 4addr packet subtype (only relevant for unicast
- *  4addr packets)
+ *                  4addr packets)
  * @orig_node: the originator to send the packet to
  * @vid: the vid to be used to search the translation table
  *
  * Wrap the given skb into a batman-adv unicast or unicast-4addr header
- * depending on whether BATADV_UNICAST or BATADV_UNICAST_4ADDR was supplied
- * as packet_type. Then send this frame to the given orig_node.
+ * depending on whether %BATADV_UNICAST or %BATADV_UNICAST_4ADDR was supplied
+ * as @packet_type. Then send this frame to the given @orig_node.
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
  */
 int batadv_send_skb_unicast(struct batadv_priv *bat_priv,
 			    struct sk_buff *skb, int packet_type,
@@ -387,19 +384,19 @@ out:
  * @skb: payload to send
  * @packet_type: the batman unicast packet type to use
  * @packet_subtype: the unicast 4addr packet subtype (only relevant for unicast
- *  4addr packets)
+ *                  4addr packets)
  * @dst_hint: can be used to override the destination contained in the skb
  * @vid: the vid to be used to search the translation table
  *
  * Look up the recipient node for the destination address in the ethernet
  * header via the translation table. Wrap the given skb into a batman-adv
- * unicast or unicast-4addr header depending on whether BATADV_UNICAST or
- * BATADV_UNICAST_4ADDR was supplied as packet_type. Then send this frame
+ * unicast or unicast-4addr header depending on whether %BATADV_UNICAST or
+ * %BATADV_UNICAST_4ADDR was supplied as @packet_type. Then send this frame
  * to the according destination node.
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
  */
 int batadv_send_skb_via_tt_generic(struct batadv_priv *bat_priv,
 				   struct sk_buff *skb, int packet_type,
@@ -437,11 +434,11 @@ int batadv_send_skb_via_tt_generic(struct batadv_priv *bat_priv,
  * @vid: the vid to be used to search the translation table
  *
  * Look up the currently selected gateway. Wrap the given skb into a batman-adv
- * unicast header and send this frame to this gateway node.
+ * unicast-4addr header and send this frame to this gateway node.
  *
  * The skb is always consumed by this function.
  *
- * Return: NET_XMIT_DROP in case of error or NET_XMIT_SUCCESS otherwise.
+ * Return: %NET_XMIT_DROP in case of error or %NET_XMIT_SUCCESS otherwise.
  */
 int batadv_send_skb_via_gw(struct batadv_priv *bat_priv, struct sk_buff *skb,
 			   unsigned short vid)
@@ -490,13 +487,13 @@ void batadv_forw_packet_free(struct batadv_forw_packet *forw_packet,
  * @skb: The raw packet this forwarding packet shall contain
  *
  * Allocates a forwarding packet and tries to get a reference to the
- * (optional) if_incoming, if_outgoing and queue_left. If queue_left
- * is NULL then bat_priv is optional, too.
+ * (optional) @if_incoming, @if_outgoing and @queue_left. If @queue_left
+ * is %NULL then @bat_priv is optional, too.
  *
  * The skb is always consumed: on success, it is owned by the returned
  * forwarding packet, on failure it is freed.
  *
- * Return: An allocated forwarding packet on success, NULL otherwise.
+ * Return: An allocated forwarding packet on success, %NULL otherwise.
  */
 struct batadv_forw_packet *
 batadv_forw_packet_alloc(struct batadv_hard_iface *if_incoming,
@@ -559,7 +556,7 @@ err:
  * This function checks whether the given forwarding packet was claimed by
  * someone else for free().
  *
- * Return: True if someone stole it, false otherwise.
+ * Return: %true if someone stole it, %false otherwise.
  */
 static bool
 batadv_forw_packet_was_stolen(struct batadv_forw_packet *forw_packet)
@@ -572,11 +569,11 @@ batadv_forw_packet_was_stolen(struct batadv_forw_packet *forw_packet)
  * @forw_packet: the forwarding packet to steal
  * @lock: a key to the store to steal from (e.g. forw_{bat,bcast}_list_lock)
  *
- * This function tries to steal a specific forw_packet from global
+ * This function tries to steal a specific @forw_packet from global
  * visibility for the purpose of getting it for free(). That means
  * the caller is *not* allowed to requeue it afterwards.
  *
- * Return: True if stealing was successful. False if someone else stole it
+ * Return: %true if stealing was successful. %false if someone else stole it
  * before us.
  */
 bool batadv_forw_packet_steal(struct batadv_forw_packet *forw_packet,
@@ -605,10 +602,10 @@ bool batadv_forw_packet_steal(struct batadv_forw_packet *forw_packet,
  * @hard_iface: the interface to steal forward packets from
  *
  * This function claims responsibility to free any forw_packet queued on the
- * given hard_iface. If hard_iface is NULL forwarding packets on all hard
+ * given @hard_iface. If @hard_iface is %NULL forwarding packets on all hard
  * interfaces will be claimed.
  *
- * The packets are being moved from the forw_list to the cleanup_list. This
+ * The packets are being moved from the @forw_list to the @cleanup_list. This
  * makes it possible for already running threads to notice the claim.
  */
 static void
@@ -642,7 +639,7 @@ batadv_forw_packet_list_steal(struct hlist_head *forw_list,
  * waits for any possibly running packet forwarding thread to finish and
  * finally, safely frees this forward packet.
  *
- * This function might sleep.
+ * Context: May sleep.
  */
 static void batadv_forw_packet_list_free(struct hlist_head *head)
 {
@@ -744,7 +741,7 @@ void batadv_forw_packet_ogmv1_queue(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  * @if_in: the interface where the packet was received on
  * @if_out: the outgoing interface to queue on
  *
@@ -755,7 +752,7 @@ void batadv_forw_packet_ogmv1_queue(struct batadv_priv *bat_priv,
  * account that the data segment of the original skb might not be
  * modifiable anymore.
  *
- * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
+ * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
  */
 static int batadv_forw_bcast_packet_to_list(struct batadv_priv *bat_priv,
 					    struct sk_buff *skb,
@@ -794,7 +791,7 @@ static int batadv_forw_bcast_packet_to_list(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  * @if_in: the interface where the packet was received on
  * @if_out: the outgoing interface to forward to
  *
@@ -806,7 +803,7 @@ static int batadv_forw_bcast_packet_to_list(struct batadv_priv *bat_priv,
  * account that the data segment of the original skb might not be
  * modifiable anymore.
  *
- * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
+ * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
  */
 static int batadv_forw_bcast_packet_if(struct batadv_priv *bat_priv,
 				       struct sk_buff *skb,
@@ -844,11 +841,11 @@ static int batadv_forw_bcast_packet_if(struct batadv_priv *bat_priv,
  * batadv_send_no_broadcast() - check whether (re)broadcast is necessary
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to check
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  * @if_out: the outgoing interface checked and considered for (re)broadcast
  *
- * Return: False if a packet needs to be (re)broadcasted on the given interface,
- * true otherwise.
+ * Return: %false if a packet needs to be (re)broadcasted on the given
+ * interface, %true otherwise.
  */
 static bool batadv_send_no_broadcast(struct batadv_priv *bat_priv,
 				     struct sk_buff *skb, bool own_packet,
@@ -907,7 +904,7 @@ static bool batadv_send_no_broadcast(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  *
  * Transmits a broadcast packet either immediately or if a delay is given
  * after that. Furthermore, queues additional retransmissions on wireless
@@ -917,7 +914,7 @@ static bool batadv_send_no_broadcast(struct batadv_priv *bat_priv,
  * account that the data segment of the given skb might not be
  * modifiable anymore.
  *
- * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
+ * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
  */
 static int __batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
 				      struct sk_buff *skb,
@@ -963,13 +960,15 @@ static int __batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  *
  * Transmits a broadcast packet either immediately or if a delay is given
  * after that. Furthermore, queues additional retransmissions on wireless
  * interfaces.
  *
- * Return: NETDEV_TX_OK on success and NETDEV_TX_BUSY on errors.
+ * The skb is not consumed by this function.
+ *
+ * Return: %NETDEV_TX_OK on success and %NETDEV_TX_BUSY on errors.
  */
 int batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
 			     struct sk_buff *skb,
@@ -984,7 +983,7 @@ int batadv_forw_bcast_packet(struct batadv_priv *bat_priv,
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: broadcast packet to add
  * @delay: number of jiffies to wait before sending
- * @own_packet: true if it is a self-generated broadcast packet
+ * @own_packet: %true if it is a self-generated broadcast packet
  *
  * Transmits a broadcast packet either immediately or if a delay is given
  * after that. Furthermore, queues additional retransmissions on wireless
@@ -1005,14 +1004,7 @@ void batadv_send_bcast_packet(struct batadv_priv *bat_priv,
  * batadv_forw_packet_bcasts_left() - check if a retransmission is necessary
  * @forw_packet: the forwarding packet to check
  *
- * Checks whether a given packet has any (re)transmissions left on the provided
- * interface.
- *
- * hard_iface may be NULL: In that case the number of transmissions this skb had
- * so far is compared with the maximum amount of retransmissions independent of
- * any interface instead.
- *
- * Return: True if (re)transmissions are left, false otherwise.
+ * Return: %true if (re)transmissions are left, %false otherwise.
  */
 static bool
 batadv_forw_packet_bcasts_left(struct batadv_forw_packet *forw_packet)
@@ -1035,7 +1027,7 @@ batadv_forw_packet_bcasts_dec(struct batadv_forw_packet *forw_packet)
  * batadv_forw_packet_is_rebroadcast() - check packet for previous transmissions
  * @forw_packet: the packet to check
  *
- * Return: True if this packet was transmitted before, false otherwise.
+ * Return: %true if this packet was transmitted before, %false otherwise.
  */
 bool batadv_forw_packet_is_rebroadcast(struct batadv_forw_packet *forw_packet)
 {
@@ -1101,10 +1093,10 @@ out:
  * @hard_iface: the hard interface to cancel and purge bcast/ogm packets on
  *
  * This method cancels and purges any broadcast and OGMv1 packet on the given
- * hard_iface. If hard_iface is NULL, broadcast and OGMv1 packets on all hard
+ * @hard_iface. If @hard_iface is %NULL, broadcast and OGMv1 packets on all hard
  * interfaces will be canceled and purged.
  *
- * This function might sleep.
+ * Context: May sleep.
  */
 void
 batadv_purge_outstanding_packets(struct batadv_priv *bat_priv,

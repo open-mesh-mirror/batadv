@@ -24,7 +24,7 @@
  * batadv_tp_is_error() - Check throughput meter return code for error
  * @n: throughput meter return code
  *
- * Return: 0 when not error was detected, != 0 otherwise
+ * Return: %0 when not error was detected, != %0 otherwise
  */
 #define batadv_tp_is_error(n) ((__u8)(n) > 127 ? 1 : 0)
 
@@ -36,12 +36,11 @@
  * @BATADV_ELP: echo location packets for B.A.T.M.A.N. V
  * @BATADV_OGM2: originator messages for B.A.T.M.A.N. V
  * @BATADV_MCAST: multicast packet with multiple destination addresses
- *
  * @BATADV_UNICAST: unicast packets carrying unicast payload traffic
  * @BATADV_UNICAST_FRAG: unicast packets carrying a fragment of the original
- *     payload packet
- * @BATADV_UNICAST_4ADDR: unicast packet including the originator address of
- *     the sender
+ *                       payload packet
+ * @BATADV_UNICAST_4ADDR: unicast packet including the originator address of the
+ *                        sender
  * @BATADV_ICMP: unicast packet like IP ICMP used for ping or traceroute
  * @BATADV_UNICAST_TVLV: unicast packet carrying TVLV containers
  */
@@ -84,10 +83,12 @@ enum batadv_subtype {
 /**
  * enum batadv_iv_flags - flags used in B.A.T.M.A.N. IV OGM packets
  * @BATADV_NOT_BEST_NEXT_HOP: flag is set when the ogm packet is forwarded and
- *  was previously received from someone other than the best neighbor.
+ *                            was previously received from someone other than
+ *                            the best neighbor.
  * @BATADV_PRIMARIES_FIRST_HOP: flag unused.
- * @BATADV_DIRECTLINK: flag is for the first hop or if rebroadcasted from a
- *     one hop neighbor on the interface where it was originally received.
+ * @BATADV_DIRECTLINK: flag is for the first hop or if rebroadcasted from a one
+ *                     hop neighbor on the interface where it was originally
+ *                     received.
  */
 enum batadv_iv_flags {
 	BATADV_NOT_BEST_NEXT_HOP   = 1UL << 0,
@@ -97,10 +98,11 @@ enum batadv_iv_flags {
 
 /**
  * enum batadv_icmp_packettype - ICMP message types
- * @BATADV_ECHO_REPLY: success reply to BATADV_ECHO_REQUEST
+ * @BATADV_ECHO_REPLY: success reply to @BATADV_ECHO_REQUEST
  * @BATADV_DESTINATION_UNREACHABLE: failure when route to destination not found
- * @BATADV_ECHO_REQUEST: request BATADV_ECHO_REPLY from destination
- * @BATADV_TTL_EXCEEDED: error after BATADV_ECHO_REQUEST traversed too many hops
+ * @BATADV_ECHO_REQUEST: request @BATADV_ECHO_REPLY from destination
+ * @BATADV_TTL_EXCEEDED: error after @BATADV_ECHO_REQUEST traversed too many
+ *                       hops
  * @BATADV_PARAMETER_PROBLEM: return code for malformed messages
  * @BATADV_TP: throughput meter packet
  */
@@ -116,18 +118,22 @@ enum batadv_icmp_packettype {
 /**
  * enum batadv_mcast_flags - flags for multicast capabilities and settings
  * @BATADV_MCAST_WANT_ALL_UNSNOOPABLES: we want all packets destined for
- *  224.0.0.0/24 or ff02::1
- * @BATADV_MCAST_WANT_ALL_IPV4: we want all IPv4 multicast packets
- *  (both link-local and routable ones)
- * @BATADV_MCAST_WANT_ALL_IPV6: we want all IPv6 multicast packets
- *  (both link-local and routable ones)
+ *                                      224.0.0.0/24 or ff02::1
+ * @BATADV_MCAST_WANT_ALL_IPV4: we want all IPv4 multicast packets (both
+ *                              link-local and routable ones)
+ * @BATADV_MCAST_WANT_ALL_IPV6: we want all IPv6 multicast packets (both
+ *                              link-local and routable ones)
  * @BATADV_MCAST_WANT_NO_RTR4: we have no IPv4 multicast router and therefore
- * only need routable IPv4 multicast packets we signed up for explicitly
+ *                             only need routable IPv4 multicast packets we
+ *                             signed up for explicitly
  * @BATADV_MCAST_WANT_NO_RTR6: we have no IPv6 multicast router and therefore
- * only need routable IPv6 multicast packets we signed up for explicitly
+ *                             only need routable IPv6 multicast packets we
+ *                             signed up for explicitly
  * @BATADV_MCAST_HAVE_MC_PTYPE_CAPA: we can parse, receive and forward
- * batman-adv multicast packets with a multicast tracker TVLV. And all our
- * hard interfaces have an MTU of at least 1280 bytes.
+ *                                   batman-adv multicast packets with a
+ *                                   multicast tracker TVLV. And all our hard
+ *                                   interfaces have an MTU of at least 1280
+ *                                   bytes.
  */
 enum batadv_mcast_flags {
 	BATADV_MCAST_WANT_ALL_UNSNOOPABLES	= 1UL << 0,
@@ -220,7 +226,7 @@ struct batadv_bla_claim_dst {
  * @packet_type: batman-adv packet type, part of the general header
  * @version: batman-adv protocol version, part of the general header
  * @ttl: time to live for this packet, part of the general header
- * @flags: contains routing relevant flags - see enum batadv_iv_flags
+ * @flags: contains routing relevant flags - see &enum batadv_iv_flags
  * @seqno: sequence identification
  * @orig: address of the source node
  * @prev_sender: address of the previous sender
@@ -248,7 +254,7 @@ struct batadv_ogm_packet {
  * @packet_type: batman-adv packet type, part of the general header
  * @version: batman-adv protocol version, part of the general header
  * @ttl: time to live for this packet, part of the general header
- * @flags: reserved for routing relevant flags - currently always 0
+ * @flags: reserved for routing relevant flags - currently always %0
  * @seqno: sequence number
  * @orig: originator mac address
  * @tvlv_len: length of the appended tvlv buffer (in bytes)
@@ -344,13 +350,13 @@ struct batadv_icmp_packet {
  * @dst: address of the destination node
  * @orig: address of the source node
  * @uid: local ICMP socket identifier
- * @subtype: TP packet subtype (see batadv_icmp_tp_subtype)
+ * @subtype: TP packet subtype (see &enum batadv_icmp_tp_subtype)
  * @session: TP session identifier
  * @seqno: the TP sequence number
  * @timestamp: time when the packet has been sent. This value is filled in a
- *  TP_MSG and echoed back in the next TP_ACK so that the sender can compute the
- *  RTT. Since it is read only by the host which wrote it, there is no need to
- *  store it using network order
+ *             TP_MSG and echoed back in the next TP_ACK so that the sender can
+ *             compute the RTT. Since it is read only by the host which wrote
+ *             it, there is no need to store it using network order
  */
 struct batadv_icmp_tp_packet {
 	__u8   packet_type;
@@ -586,7 +592,7 @@ struct batadv_unicast_tvlv_packet {
 
 /**
  * struct batadv_tvlv_hdr - base tvlv header struct
- * @type: tvlv container type (see batadv_tvlv_type)
+ * @type: tvlv container type (see &enum batadv_tvlv_type)
  * @version: tvlv container version
  * @len: tvlv container length
  */
@@ -622,11 +628,11 @@ struct batadv_tvlv_tt_vlan_data {
 
 /**
  * struct batadv_tvlv_tt_data - tt data propagated through the tt tvlv container
- * @flags: translation table flags (see batadv_tt_data_flags)
+ * @flags: translation table flags (see &enum batadv_tt_data_flags)
  * @ttvn: translation table version number
  * @num_vlan: number of announced VLANs. In the TVLV this struct is followed by
- *  one batadv_tvlv_tt_vlan_data object per announced vlan
- * @vlan_data: array of batadv_tvlv_tt_vlan_data objects
+ *            one &struct batadv_tvlv_tt_vlan_data object per announced vlan
+ * @vlan_data: array of &struct batadv_tvlv_tt_vlan_data objects
  */
 struct batadv_tvlv_tt_data {
 	__u8   flags;
@@ -637,8 +643,8 @@ struct batadv_tvlv_tt_data {
 
 /**
  * struct batadv_tvlv_tt_change - translation table diff data
- * @flags: status indicators concerning the non-mesh client (see
- *  batadv_tt_client_flags)
+ * @flags: status indicators concerning the non-mesh client (see &enum
+ *         batadv_tt_client_flags)
  * @reserved: reserved for alignment; also see note on reserved space
  * @addr: mac address of non-mesh client that triggered this tt change
  * @vid: VLAN identifier

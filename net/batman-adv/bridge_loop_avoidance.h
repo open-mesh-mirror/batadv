@@ -21,8 +21,8 @@
  *  detect frame sent by bridge loop avoidance
  * @mac: mac address to check
  *
- * Return: true if it looks like a loop detect frame
- * (mac starts with BA:BE), false otherwise
+ * Return: %true if it looks like a loop detect frame
+ * (mac starts with BA:BE), %false otherwise
  */
 static inline bool batadv_bla_is_loopdetect_mac(const uint8_t *mac)
 {

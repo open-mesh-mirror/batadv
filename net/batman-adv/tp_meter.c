@@ -51,44 +51,46 @@
 #include "send.h"
 
 /**
- * BATADV_TP_DEF_TEST_LENGTH - Default test length if not specified by the user
- *  in milliseconds
+ * define BATADV_TP_DEF_TEST_LENGTH - Default test length if not specified by
+ *  the user in milliseconds
  */
 #define BATADV_TP_DEF_TEST_LENGTH 10000
 
 /**
- * BATADV_TP_AWND - Advertised window by the receiver (in bytes)
+ * define BATADV_TP_AWND - Advertised window by the receiver (in bytes)
  */
 #define BATADV_TP_AWND 0x20000000
 
 /**
- * BATADV_TP_RECV_TIMEOUT - Receiver activity timeout. If the receiver does not
- *  get anything for such amount of milliseconds, the connection is killed
+ * define BATADV_TP_RECV_TIMEOUT - Receiver activity timeout. If the receiver
+ *  does not get anything for such amount of milliseconds, the connection is
+ *  killed
  */
 #define BATADV_TP_RECV_TIMEOUT 1000
 
 /**
- * BATADV_TP_MAX_RTO - Maximum sender timeout. If the sender RTO gets beyond
- * such amount of milliseconds, the receiver is considered unreachable and the
- * connection is killed
+ * define BATADV_TP_MAX_RTO - Maximum sender timeout. If the sender RTO gets
+ *  beyond such amount of milliseconds, the receiver is considered unreachable
+ *  and the connection is killed
  */
 #define BATADV_TP_MAX_RTO 30000
 
 /**
- * BATADV_TP_FIRST_SEQ - First seqno of each session. The number is rather high
- *  in order to immediately trigger a wrap around (test purposes)
+ * define BATADV_TP_FIRST_SEQ - First seqno of each session. The number is
+ *  rather high in order to immediately trigger a wrap around (test purposes)
  */
 #define BATADV_TP_FIRST_SEQ ((u32)-1 - 2000)
 
 /**
- * BATADV_TP_PLEN - length of the payload (data after the batadv_unicast header)
- *  to simulate
+ * define BATADV_TP_PLEN - length of the payload (data after the batadv_unicast
+ *  header) to simulate
  */
 #define BATADV_TP_PLEN (BATADV_TP_PACKET_LEN - ETH_HLEN - \
 			sizeof(struct batadv_unicast_packet))
 
 /**
- * BATADV_TP_MAX_UNACKED - maximum number of packets a receiver didn't yet ack
+ * define BATADV_TP_MAX_UNACKED - maximum number of packets a receiver didn't
+ *  yet ack
  */
 #define BATADV_TP_MAX_UNACKED 100
 
@@ -115,7 +117,7 @@ static u32 batadv_tp_session_cookie(const u8 session[2], u8 icmp_uid)
 /**
  * batadv_tp_cwnd() - compute the new cwnd size
  * @base: base cwnd size value
- * @increment: the value to add to base to get the new size
+ * @increment: the value to add to @base to get the new size
  * @min: minimum cwnd value (usually MSS)
  *
  * Return the new cwnd size and ensure it does not exceed the Advertised
@@ -143,9 +145,11 @@ static u32 batadv_tp_cwnd(u32 base, u32 increment, u32 min)
  * @mss: maximum segment size of transmission
  *
  * 1) if the session is in Slow Start, the CWND has to be increased by 1
- * MSS every unique received ACK
+ *    MSS every unique received ACK
  * 2) if the session is in Congestion Avoidance, the CWND has to be
- * increased by MSS * MSS / CWND for every unique received ACK
+ *    increased by MSS * MSS / CWND for every unique received ACK
+ *
+ * Context: The caller must hold tp_vars->cc_lock.
  */
 static void batadv_tp_update_cwnd(struct batadv_tp_sender *tp_vars, u32 mss)
 	__must_hold(&tp_vars->cc_lock)
@@ -174,6 +178,8 @@ static void batadv_tp_update_cwnd(struct batadv_tp_sender *tp_vars, u32 mss)
  * batadv_tp_update_rto() - calculate new retransmission timeout
  * @tp_vars: the private data of the current TP meter session
  * @new_rtt: new roundtrip time in msec
+ *
+ * Context: The caller must hold tp_vars->cc_lock.
  */
 static void batadv_tp_update_rto(struct batadv_tp_sender *tp_vars,
 				 u32 new_rtt)
@@ -259,10 +265,7 @@ static void batadv_tp_batctl_error_notify(enum batadv_tp_meter_reason reason,
  * @bat_priv: the bat priv with all the mesh interface information
  * @dst: the other endpoint MAC address to look for
  *
- * Look for a tp_vars object matching dst as end_point and return it after
- * having increment the refcounter. Return NULL is not found
- *
- * Return: matching tp_vars or NULL when no tp_vars with @dst was found.
+ * Return: matching tp_vars or %NULL when no tp_vars with @dst was found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_sender * __must_check
@@ -296,7 +299,9 @@ batadv_tp_list_find_sender(struct batadv_priv *bat_priv, const u8 *dst)
  * @bat_priv: the bat priv with all the mesh interface information
  * @dst: the other endpoint MAC address to look for
  *
- * Return: true if a matching session with @dst was found, false otherwise
+ * Context: The caller must hold bat_priv->tp_list_lock.
+ *
+ * Return: %true if a matching session with @dst was found, %false otherwise
  */
 static bool batadv_tp_list_active(struct batadv_priv *bat_priv, const u8 *dst)
 	__must_hold(&bat_priv->tp_list_lock)
@@ -324,11 +329,7 @@ static bool batadv_tp_list_active(struct batadv_priv *bat_priv, const u8 *dst)
  * @dst: the other endpoint MAC address to look for
  * @session: session identifier
  *
- * Look for a tp_vars object matching dst as end_point, session as tp meter
- * session and return it after having increment the refcounter. Return NULL
- * is not found
- *
- * Return: matching tp_vars or NULL when no tp_vars was found.
+ * Return: matching tp_vars or %NULL when no tp_vars was found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_sender * __must_check
@@ -362,9 +363,9 @@ batadv_tp_list_find_sender_session(struct batadv_priv *bat_priv, const u8 *dst,
 }
 
 /**
- * batadv_tp_sender_release() - release batadv_tp_sender
+ * batadv_tp_sender_release() - release &struct batadv_tp_sender
  *  and queue for free after rcu grace period
- * @ref: kref pointer of the batadv_tp_sender
+ * @ref: kref pointer of the &struct batadv_tp_sender
  */
 static void batadv_tp_sender_release(struct kref *ref)
 {
@@ -375,7 +376,7 @@ static void batadv_tp_sender_release(struct kref *ref)
 }
 
 /**
- * batadv_tp_sender_put() - decrement the batadv_tp_sender
+ * batadv_tp_sender_put() - decrement the &struct batadv_tp_sender
  *  refcounter and possibly release it
  * @tp_vars: the private data of the current TP meter session to be free'd
  */
@@ -391,7 +392,7 @@ static void batadv_tp_sender_put(struct batadv_tp_sender *tp_vars)
  * batadv_tp_list_detach() - remove tp session from mesh session list once
  * @tp_vars: the private data of the current TP meter session
  *
- * Return: whether tp_vars was detached from list and reference must be freed
+ * Return: whether @tp_vars was detached from list and reference must be freed
  */
 static bool batadv_tp_list_detach(struct batadv_tp_vars_common *tp_vars)
 {
@@ -618,8 +619,8 @@ static void batadv_tp_fill_prerandom(struct batadv_tp_sender *tp_vars,
  *
  * Create and send a single TP Meter message.
  *
- * Return: 0 on success, BATADV_TP_REASON_MEMORY_ERROR if the packet couldn't
- * be allocated, BATADV_TP_REASON_CANT_SEND if the packet could not be
+ * Return: %0 on success, %BATADV_TP_REASON_MEMORY_ERROR if the packet couldn't
+ * be allocated, %BATADV_TP_REASON_CANT_SEND if the packet could not be
  * transmitted
  */
 static int batadv_tp_send_msg(struct batadv_tp_sender *tp_vars, const u8 *src,
@@ -688,6 +689,8 @@ enum batadv_tp_ack_reaction {
  * @tp_vars: the private data of the current TP meter session
  * @recv_ack: received ACK seqno
  * @mss: maximum segment size for transmission
+ *
+ * Context: The caller must hold tp_vars->cc_lock.
  *
  * Return: expected reaction to this ack
  */
@@ -863,7 +866,7 @@ out:
  * @tp_vars: the private data of the current TP meter session
  * @payload_len: size of the payload of a single message
  *
- * Return: true when congestion window is not full, false otherwise
+ * Return: %true when congestion window is not full, %false otherwise
  */
 static bool batadv_tp_avail(struct batadv_tp_sender *tp_vars,
 			    size_t payload_len)
@@ -891,10 +894,10 @@ static bool batadv_tp_avail(struct batadv_tp_sender *tp_vars,
  * @tp_vars: the private data of the current TP meter session
  * @plen: size of the payload of a single message
  *
- * Return: 0 if the condition evaluated to false after the timeout elapsed,
- *  1 if the condition evaluated to true after the timeout elapsed, the
- *  remaining jiffies (at least 1) if the condition evaluated to true before
- *  the timeout elapsed, or -ERESTARTSYS if it was interrupted by a signal.
+ * Return: %0 if the condition evaluated to %false after the timeout elapsed,
+ *  %1 if the condition evaluated to %true after the timeout elapsed, the
+ *  remaining jiffies (at least 1) if the condition evaluated to %true before
+ *  the timeout elapsed, or %-ERESTARTSYS if it was interrupted by a signal.
  */
 static int batadv_tp_wait_available(struct batadv_tp_sender *tp_vars, size_t plen)
 {
@@ -911,7 +914,7 @@ static int batadv_tp_wait_available(struct batadv_tp_sender *tp_vars, size_t ple
  * batadv_tp_send() - main sending thread of a tp meter session
  * @arg: address of the related tp_vars
  *
- * Return: 0
+ * Return: %0
  */
 static int batadv_tp_send(void *arg)
 {
@@ -1122,7 +1125,7 @@ void batadv_tp_start(struct batadv_priv *bat_priv, const u8 *dst,
 	 */
 	tp_vars->cc.ss_threshold = BATADV_TP_AWND;
 
-	/* RTO initial value is 3 seconds.
+	/* RTO initial value is 1 second.
 	 * Details in Section 2.1 of RFC6298
 	 */
 	WRITE_ONCE(tp_vars->cc.rto, 1000);
@@ -1208,11 +1211,7 @@ out_put_orig_node:
  * @dst: the other endpoint MAC address to look for
  * @session: session identifier
  *
- * Look for a tp_vars object matching dst as end_point, session as tp meter
- * session and return it after having increment the refcounter. Return NULL
- * is not found
- *
- * Return: matching tp_vars or NULL when no tp_vars was found.
+ * Return: matching tp_vars or %NULL when no tp_vars was found.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_receiver * __must_check
@@ -1246,9 +1245,9 @@ batadv_tp_list_find_receiver_session(struct batadv_priv *bat_priv, const u8 *dst
 }
 
 /**
- * batadv_tp_receiver_release() - release batadv_tp_receiver
+ * batadv_tp_receiver_release() - release &struct batadv_tp_receiver
  *  and queue for free after rcu grace period
- * @ref: kref pointer of the batadv_tp_receiver
+ * @ref: kref pointer of the &struct batadv_tp_receiver
  */
 static void batadv_tp_receiver_release(struct kref *ref)
 {
@@ -1273,7 +1272,7 @@ static void batadv_tp_receiver_release(struct kref *ref)
 }
 
 /**
- * batadv_tp_receiver_put() - decrement the batadv_tp_receiver
+ * batadv_tp_receiver_put() - decrement the &struct batadv_tp_receiver
  *  refcounter and possibly release it
  * @tp_vars: the private data of the current TP meter session to be free'd
  */
@@ -1299,7 +1298,7 @@ static void batadv_tp_reset_receiver_timer(struct batadv_tp_receiver *tp_vars)
 
 /**
  * batadv_tp_receiver_shutdown() - stop a tp meter receiver when timeout is
- *  reached without received ack
+ *  reached without received message
  * @t: address to timer_list inside tp_vars
  */
 static void batadv_tp_receiver_shutdown(struct timer_list *t)
@@ -1350,7 +1349,7 @@ static void batadv_tp_receiver_shutdown(struct timer_list *t)
  * @session: session identifier
  * @socket_index: local ICMP socket identifier
  *
- * Return: 0 on success, a positive integer representing the reason of the
+ * Return: %0 on success, a positive integer representing the reason of the
  * failure otherwise
  */
 static int batadv_tp_send_ack(struct batadv_priv *bat_priv, const u8 *dst,
@@ -1422,7 +1421,9 @@ out:
  * packets are kept in this list so that they can be ACKed at once as soon as
  * all the previous packets have been received
  *
- * Return: true if the packet has been successfully processed, false otherwise
+ * Context: The caller must hold tp_vars->ack_seqno_lock.
+ *
+ * Return: %true if the packet has been successfully processed, %false otherwise
  */
 static bool batadv_tp_handle_out_of_order(struct batadv_tp_receiver *tp_vars,
 					  u32 seqno, u32 payload_len)
@@ -1535,6 +1536,8 @@ static bool batadv_tp_handle_out_of_order(struct batadv_tp_receiver *tp_vars,
  * batadv_tp_ack_unordered() - update number received bytes in current stream
  *  without gaps
  * @tp_vars: the private data of the current TP meter session
+ *
+ * Context: The caller must hold tp_vars->ack_seqno_lock.
  */
 static void batadv_tp_ack_unordered(struct batadv_tp_receiver *tp_vars)
 	__must_hold(&tp_vars->ack_seqno_lock)
@@ -1570,7 +1573,7 @@ static void batadv_tp_ack_unordered(struct batadv_tp_receiver *tp_vars)
  * @bat_priv: the bat priv with all the mesh interface information
  * @icmp: received icmp tp msg
  *
- * Return: corresponding tp_vars or NULL on errors.
+ * Return: corresponding tp_vars or %NULL on errors.
  * The returned object has an increased refcounter.
  */
 static struct batadv_tp_receiver * __must_check
@@ -1719,6 +1722,8 @@ out:
  * batadv_tp_meter_recv() - main TP Meter receiving function
  * @bat_priv: the bat priv with all the mesh interface information
  * @skb: the buffer containing the received packet
+ *
+ * The skb is always consumed.
  */
 void batadv_tp_meter_recv(struct batadv_priv *bat_priv, struct sk_buff *skb)
 {

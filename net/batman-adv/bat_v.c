@@ -76,7 +76,7 @@ static void batadv_v_iface_activate(struct batadv_hard_iface *hard_iface)
  * Enable the ELP and OGM components for @hard_iface. On error, the partially
  * enabled state is rolled back before returning.
  *
- * Return: 0 on success or negative error number in case of failure
+ * Return: %0 on success or negative error number in case of failure
  */
 static int batadv_v_iface_enable(struct batadv_hard_iface *hard_iface)
 {
@@ -154,7 +154,7 @@ batadv_v_hardif_neigh_init(struct batadv_hardif_neigh_node *hardif_neigh)
  * @seq: Sequence number of netlink message
  * @hardif_neigh: Neighbour to dump
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
@@ -204,9 +204,9 @@ batadv_v_neigh_dump_neigh(struct sk_buff *msg, u32 portid, u32 seq,
  * @hard_iface: The hard interface to be dumped
  * @idx_s: Entries to be skipped
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_neigh_dump_hardif(struct sk_buff *msg, u32 portid, u32 seq,
@@ -234,8 +234,7 @@ batadv_v_neigh_dump_hardif(struct sk_buff *msg, u32 portid, u32 seq,
 }
 
 /**
- * batadv_v_neigh_dump() - Dump the neighbours of a hard interface  into a
- *  message
+ * batadv_v_neigh_dump() - Dump the neighbours into a message
  * @msg: Netlink message to dump into
  * @cb: Control block containing additional options
  * @bat_priv: The bat priv with all the mesh interface information
@@ -291,9 +290,9 @@ batadv_v_neigh_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @if_outgoing: Limit dump to entries with this outgoing interface
  * @orig_node: Originator to dump
  * @neigh_node: Single hops neighbour
- * @best: Is the best originator
+ * @best: Is the best neighbour
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -313,7 +312,7 @@ batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
 	if (!n_ifinfo)
 		return 0;
 
-	throughput = n_ifinfo->bat_v.throughput * 100;
+	throughput = READ_ONCE(n_ifinfo->bat_v.throughput) * 100;
 
 	batadv_neigh_ifinfo_put(n_ifinfo);
 
@@ -362,9 +361,9 @@ batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
  * @orig_node: Originator to dump
  * @sub_s: Number of sub entries to skip
  *
- * This function assumes the caller holds rcu_read_lock().
+ * Context: The caller must hold rcu_read_lock().
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
@@ -416,7 +415,7 @@ batadv_v_orig_dump_entry(struct sk_buff *msg, u32 portid, u32 seq,
  * @idx_s: Number of entries to be skipped
  * @sub: Number of sub entries to be skipped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int
 batadv_v_orig_dump_bucket(struct sk_buff *msg, u32 portid, u32 seq,
@@ -490,7 +489,7 @@ batadv_v_orig_dump(struct sk_buff *msg, struct netlink_callback *cb,
  * @if_outgoing2: outgoing interface to use for @neigh2
  *
  * Return: a positive value if @neigh1 is better, a negative value if @neigh2
- *  is better and 0 if both have equal throughput
+ *  is better and %0 if both have equal throughput
  */
 static int batadv_v_neigh_cmp(struct batadv_neigh_node *neigh1,
 			      struct batadv_hard_iface *if_outgoing1,
@@ -511,8 +510,8 @@ static int batadv_v_neigh_cmp(struct batadv_neigh_node *neigh1,
 	if (!ifinfo2)
 		goto err_ifinfo2;
 
-	throughput1 = ifinfo1->bat_v.throughput;
-	throughput2 = ifinfo2->bat_v.throughput;
+	throughput1 = READ_ONCE(ifinfo1->bat_v.throughput);
+	throughput2 = READ_ONCE(ifinfo2->bat_v.throughput);
 
 	if (throughput1 > throughput2)
 		ret = 1;
@@ -534,7 +533,7 @@ err_ifinfo1:
  * @reference: the second neighbor object of the comparison
  * @if_outgoing_ref: outgoing interface for the @reference neighbor
  *
- * Return: true if the throughput of @candidate is more than 3/4 of the
+ * Return: %true if the throughput of @candidate is more than 3/4 of the
  *  @reference throughput
  */
 static bool batadv_v_neigh_is_sob(struct batadv_neigh_node *candidate,
@@ -544,6 +543,7 @@ static bool batadv_v_neigh_is_sob(struct batadv_neigh_node *candidate,
 {
 	struct batadv_neigh_ifinfo *ifinfo_cand;
 	struct batadv_neigh_ifinfo *ifinfo_ref;
+	u32 ref_throughput;
 	bool ret = false;
 	u32 threshold;
 
@@ -555,10 +555,11 @@ static bool batadv_v_neigh_is_sob(struct batadv_neigh_node *candidate,
 	if (!ifinfo_ref)
 		goto err_ifinfo2;
 
-	threshold = ifinfo_ref->bat_v.throughput / 4;
-	threshold = ifinfo_ref->bat_v.throughput - threshold;
+	ref_throughput = READ_ONCE(ifinfo_ref->bat_v.throughput);
+	threshold = ref_throughput / 4;
+	threshold = ref_throughput - threshold;
 
-	ret = ifinfo_cand->bat_v.throughput > threshold;
+	ret = READ_ONCE(ifinfo_cand->bat_v.throughput) > threshold;
 
 	batadv_neigh_ifinfo_put(ifinfo_ref);
 err_ifinfo2:
@@ -581,10 +582,10 @@ static void batadv_v_init_sel_class(struct batadv_priv *bat_priv)
  * batadv_v_gw_throughput_get() - retrieve the GW-bandwidth for a given GW
  * @gw_node: the GW to retrieve the metric for
  * @bw: the pointer where the metric will be stored. The metric is computed as
- *  the minimum between the GW advertised throughput and the path throughput to
- *  it in the mesh
+ *      the minimum between the GW advertised throughput and the path throughput
+ *      to it in the mesh
  *
- * Return: 0 on success, -1 on failure
+ * Return: %0 on success, %-1 on failure
  */
 static int batadv_v_gw_throughput_get(struct batadv_gw_node *gw_node, u32 *bw)
 {
@@ -607,7 +608,7 @@ static int batadv_v_gw_throughput_get(struct batadv_gw_node *gw_node, u32 *bw)
 	 * This gives us an approximation of the effective throughput that the
 	 * client can expect via this particular GW node
 	 */
-	*bw = router_ifinfo->bat_v.throughput;
+	*bw = READ_ONCE(router_ifinfo->bat_v.throughput);
 	*bw = min_t(u32, *bw, gw_node->bandwidth_down);
 
 	ret = 0;
@@ -622,7 +623,7 @@ out:
  * batadv_v_gw_get_best_gw_node() - retrieve the best GW node
  * @bat_priv: the bat priv with all the mesh interface information
  *
- * Return: the GW node having the best GW-metric, NULL if no GW is known.
+ * Return: the GW node having the best GW-metric, %NULL if no GW is known.
  * The returned object has an increased refcounter.
  */
 static struct batadv_gw_node * __must_check
@@ -664,7 +665,7 @@ next:
  * @curr_gw_orig: originator representing the currently selected GW
  * @orig_node: the originator representing the new candidate
  *
- * Return: true if orig_node can be selected as current GW, false otherwise
+ * Return: %true if @orig_node can be selected as current GW, %false otherwise
  */
 static bool batadv_v_gw_is_eligible(struct batadv_priv *bat_priv,
 				    struct batadv_orig_node *curr_gw_orig,
@@ -723,7 +724,7 @@ out:
  * @bat_priv: The bat priv with all the mesh interface information
  * @gw_node: Gateway to be dumped
  *
- * Return: Error code, or 0 on success
+ * Return: Error code, or %0 on success
  */
 static int batadv_v_gw_dump_entry(struct sk_buff *msg, u32 portid,
 				  struct netlink_callback *cb,
@@ -772,7 +773,7 @@ static int batadv_v_gw_dump_entry(struct sk_buff *msg, u32 portid,
 	}
 
 	if (nla_put_u32(msg, BATADV_ATTR_THROUGHPUT,
-			router_ifinfo->bat_v.throughput)) {
+			READ_ONCE(router_ifinfo->bat_v.throughput))) {
 		genlmsg_cancel(msg, hdr);
 		goto out;
 	}
@@ -904,7 +905,7 @@ void batadv_v_hardif_init(struct batadv_hard_iface *hard_iface)
  *  mesh
  * @bat_priv: the object representing the mesh interface to initialise
  *
- * Return: 0 on success or a negative error code otherwise
+ * Return: %0 on success or a negative error code otherwise
  */
 int batadv_v_mesh_init(struct batadv_priv *bat_priv)
 {
@@ -932,7 +933,7 @@ void batadv_v_mesh_free(struct batadv_priv *bat_priv)
  * Description: Takes care of initializing all the subcomponents.
  * It is invoked upon module load only.
  *
- * Return: 0 on success or a negative error code otherwise
+ * Return: %0 on success or a negative error code otherwise
  */
 int __init batadv_v_init(void)
 {
