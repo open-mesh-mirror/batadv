@@ -43,6 +43,15 @@
 #include "routing.h"
 #include "send.h"
 
+/* The throughput EWMA shifts the value by its precision (10) and its weight
+ * (8 -> 3) in an unsigned long. The hop penalty multiplies the path
+ * throughput, which is never above the link throughput, by
+ * BATADV_TQ_MAX_VALUE in an u32.
+ */
+#define BATADV_THROUGHPUT_LIMIT min_t(unsigned long,		\
+				      U32_MAX / BATADV_TQ_MAX_VALUE, \
+				      ULONG_MAX >> (10 + 3))
+
 /**
  * struct batadv_v_metric_queue_entry - list of hardif neighbors which require
  *  a metric update
@@ -212,6 +221,7 @@ batadv_v_elp_throughput_metric_update(struct batadv_hardif_neigh_node *neigh)
 	if (!valid)
 		return;
 
+	throughput = min_t(u32, throughput, BATADV_THROUGHPUT_LIMIT);
 	ewma_throughput_add(&neigh->bat_v.throughput, throughput);
 }
 
