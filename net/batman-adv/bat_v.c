@@ -313,7 +313,7 @@ batadv_v_orig_dump_subentry(struct sk_buff *msg, u32 portid, u32 seq,
 	if (!n_ifinfo)
 		return 0;
 
-	throughput = n_ifinfo->bat_v.throughput * 100;
+	throughput = READ_ONCE(n_ifinfo->bat_v.throughput) * 100;
 
 	batadv_neigh_ifinfo_put(n_ifinfo);
 
@@ -511,8 +511,8 @@ static int batadv_v_neigh_cmp(struct batadv_neigh_node *neigh1,
 	if (!ifinfo2)
 		goto err_ifinfo2;
 
-	throughput1 = ifinfo1->bat_v.throughput;
-	throughput2 = ifinfo2->bat_v.throughput;
+	throughput1 = READ_ONCE(ifinfo1->bat_v.throughput);
+	throughput2 = READ_ONCE(ifinfo2->bat_v.throughput);
 
 	if (throughput1 > throughput2)
 		ret = 1;
@@ -544,6 +544,7 @@ static bool batadv_v_neigh_is_sob(struct batadv_neigh_node *candidate,
 {
 	struct batadv_neigh_ifinfo *ifinfo_cand;
 	struct batadv_neigh_ifinfo *ifinfo_ref;
+	u32 ref_throughput;
 	bool ret = false;
 	u32 threshold;
 
@@ -555,10 +556,11 @@ static bool batadv_v_neigh_is_sob(struct batadv_neigh_node *candidate,
 	if (!ifinfo_ref)
 		goto err_ifinfo2;
 
-	threshold = ifinfo_ref->bat_v.throughput / 4;
-	threshold = ifinfo_ref->bat_v.throughput - threshold;
+	ref_throughput = READ_ONCE(ifinfo_ref->bat_v.throughput);
+	threshold = ref_throughput / 4;
+	threshold = ref_throughput - threshold;
 
-	ret = ifinfo_cand->bat_v.throughput > threshold;
+	ret = READ_ONCE(ifinfo_cand->bat_v.throughput) > threshold;
 
 	batadv_neigh_ifinfo_put(ifinfo_ref);
 err_ifinfo2:
@@ -607,7 +609,7 @@ static int batadv_v_gw_throughput_get(struct batadv_gw_node *gw_node, u32 *bw)
 	 * This gives us an approximation of the effective throughput that the
 	 * client can expect via this particular GW node
 	 */
-	*bw = router_ifinfo->bat_v.throughput;
+	*bw = READ_ONCE(router_ifinfo->bat_v.throughput);
 	*bw = min_t(u32, *bw, gw_node->bandwidth_down);
 
 	ret = 0;
@@ -772,7 +774,7 @@ static int batadv_v_gw_dump_entry(struct sk_buff *msg, u32 portid,
 	}
 
 	if (nla_put_u32(msg, BATADV_ATTR_THROUGHPUT,
-			router_ifinfo->bat_v.throughput)) {
+			READ_ONCE(router_ifinfo->bat_v.throughput))) {
 		genlmsg_cancel(msg, hdr);
 		goto out;
 	}

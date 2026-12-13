@@ -591,7 +591,7 @@ static void batadv_v_ogm_forward(struct batadv_priv *bat_priv,
 
 	/* apply forward penalty */
 	ogm_forward = (struct batadv_ogm2_packet *)skb_buff;
-	ogm_forward->throughput = htonl(neigh_ifinfo->bat_v.throughput);
+	ogm_forward->throughput = htonl(READ_ONCE(neigh_ifinfo->bat_v.throughput));
 	ogm_forward->ttl--;
 
 	batadv_dbg(BATADV_DBG_BATMAN, bat_priv,
@@ -676,7 +676,7 @@ static int batadv_v_ogm_metric_update(struct batadv_priv *bat_priv,
 	path_throughput = batadv_v_forward_penalty(bat_priv, if_incoming,
 						   if_outgoing,
 						   ntohl(ogm2->throughput));
-	neigh_ifinfo->bat_v.throughput = path_throughput;
+	WRITE_ONCE(neigh_ifinfo->bat_v.throughput, path_throughput);
 	neigh_ifinfo->bat_v.last_seqno = ntohl(ogm2->seqno);
 	neigh_ifinfo->last_ttl = ogm2->ttl;
 
@@ -742,8 +742,8 @@ static void batadv_v_ogm_route_update(struct batadv_priv *bat_priv,
 		neigh_last_seqno = neigh_ifinfo->bat_v.last_seqno;
 		router_last_seqno = router_ifinfo->bat_v.last_seqno;
 		neigh_seq_diff = neigh_last_seqno - router_last_seqno;
-		router_throughput = router_ifinfo->bat_v.throughput;
-		neigh_throughput = neigh_ifinfo->bat_v.throughput;
+		router_throughput = READ_ONCE(router_ifinfo->bat_v.throughput);
+		neigh_throughput = READ_ONCE(neigh_ifinfo->bat_v.throughput);
 
 		if (neigh_seq_diff < BATADV_OGM_MAX_ORIGDIFF &&
 		    router_throughput >= neigh_throughput)
