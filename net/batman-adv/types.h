@@ -1635,6 +1635,12 @@ struct batadv_priv {
 	int packet_size_max;
 
 	/**
+	 * @ogm_size_max: smallest MTU of the active hard interfaces. OGMs are
+	 * never fragmented and must fit in a single frame on each of them
+	 */
+	int ogm_size_max;
+
+	/**
 	 * @frag_seqno: incremental counter to identify chains of egress
 	 * fragments
 	 */

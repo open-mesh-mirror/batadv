@@ -676,6 +676,8 @@ int batadv_hardif_min_mtu(struct net_device *mesh_iface)
 	}
 	rcu_read_unlock();
 
+	WRITE_ONCE(bat_priv->ogm_size_max, min_mtu);
+
 	if (READ_ONCE(bat_priv->fragmentation) == 0)
 		goto out;
 

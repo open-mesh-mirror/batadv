@@ -1556,6 +1556,39 @@ out:
 }
 
 /**
+ * batadv_tt_ogm_tvlv_max() - get the maximum size of the TT TVLV in an OGM
+ * @bat_priv: the bat priv with all the mesh interface information
+ *
+ * The TT TVLV has to fit in an OGM next to the other OGM TVLV containers. These
+ * can be registered at any time when their feature is built. Their maximum size
+ * is therefore always kept free.
+ *
+ * Return: maximum size of the TT TVLV in an OGM
+ */
+static int batadv_tt_ogm_tvlv_max(struct batadv_priv *bat_priv)
+{
+	int tvlv_max = READ_ONCE(bat_priv->ogm_size_max);
+
+	tvlv_max -= max(sizeof(struct batadv_ogm_packet),
+			sizeof(struct batadv_ogm2_packet));
+	tvlv_max = min_t(int, tvlv_max, U16_MAX);
+
+	/* TVLV headers of TT and GW */
+	tvlv_max -= 2 * sizeof(struct batadv_tvlv_hdr);
+	tvlv_max -= sizeof(struct batadv_tvlv_gateway_data);
+
+	if (IS_ENABLED(CONFIG_BATMAN_ADV_DAT))
+		tvlv_max -= sizeof(struct batadv_tvlv_hdr);
+
+	if (IS_ENABLED(CONFIG_BATMAN_ADV_MCAST)) {
+		tvlv_max -= sizeof(struct batadv_tvlv_hdr);
+		tvlv_max -= sizeof(struct batadv_tvlv_mcast_data);
+	}
+
+	return tvlv_max;
+}
+
+/**
  * batadv_tt_tvlv_container_update() - update the translation table tvlv
  *  container after local tt changes have been committed
  * @bat_priv: the bat priv with all the mesh interface information
@@ -1663,6 +1696,11 @@ static void batadv_tt_tvlv_container_update(struct batadv_priv *bat_priv,
 
 	/* Remove extra packet space for OGM */
 	tvlv_len -= tt_extra_len;
+
+	/* the other nodes request the changes when they are not in the OGM */
+	if (tvlv_len > batadv_tt_ogm_tvlv_max(bat_priv))
+		tvlv_len -= tt_change_len;
+
 container_register:
 	batadv_tvlv_container_register(bat_priv, BATADV_TVLV_TT, 1, tt_data,
 				       tvlv_len);
