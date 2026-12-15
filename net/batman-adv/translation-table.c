@@ -291,6 +291,23 @@ static int batadv_tt_transmit_size_max(struct batadv_priv *bat_priv)
 }
 
 /**
+ * batadv_tt_response_tvlv_max() - get the maximum size of the TT TVLV in a TT
+ *  response
+ * @bat_priv: the bat priv with all the mesh interface information
+ *
+ * Return: maximum size of the TT TVLV in a TT response
+ */
+static int batadv_tt_response_tvlv_max(struct batadv_priv *bat_priv)
+{
+	int tvlv_max = batadv_tt_transmit_size_max(bat_priv);
+
+	tvlv_max -= sizeof(struct batadv_unicast_tvlv_packet);
+	tvlv_max -= sizeof(struct batadv_tvlv_hdr);
+
+	return tvlv_max;
+}
+
+/**
  * batadv_tt_local_reserve() - reserve room in the transmittable local table
  * @bat_priv: the bat priv with all the mesh interface information
  * @num_vlan: number of VLANs to reserve
@@ -4186,6 +4203,7 @@ static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
 				       struct batadv_tvlv_tt_data *tt_data,
 				       const u8 *req_src)
 {
+	int tvlv_max = batadv_tt_response_tvlv_max(bat_priv);
 	struct batadv_tvlv_tt_data *tvlv_tt_data = NULL;
 	struct batadv_hard_iface *primary_if = NULL;
 	struct batadv_tvlv_tt_change *tt_change;
@@ -4233,19 +4251,28 @@ static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
 		tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv,
 							     &tvlv_tt_data,
 							     &tt_change,
-							     &tt_len, U16_MAX);
-		if (!tt_len || !tvlv_len)
-			goto unlock;
+							     &tt_len, tvlv_max);
 
 		/* Copy the last orig_node's OGM buffer */
-		memcpy(tt_change, bat_priv->tt.last_changeset,
-		       bat_priv->tt.last_changeset_len);
+		if (tvlv_len)
+			memcpy(tt_change, bat_priv->tt.last_changeset,
+			       bat_priv->tt.last_changeset_len);
 		spin_unlock_bh(&bat_priv->tt.last_changeset_lock);
-	} else {
+
+		/* the kept changes might not fit, e.g. because the limit
+		 * shrank (or no memory for them)
+		 */
+		if (!tvlv_len)
+			full_table = true;
+	}
+
+	if (full_table) {
 		req_ttvn = (u8)atomic_read(&bat_priv->tt.vn);
 
 		/* allocate the tvlv, put the tt_data and all the tt_vlan_data
-		 * in the initial part
+		 * in the initial part. batadv_tt_local_reserve() and
+		 * batadv_tt_local_resize_to_mtu() keep the full table within
+		 * the limit
 		 */
 		tt_len = -1;
 		tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv,
@@ -4279,10 +4306,6 @@ static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
 				 req_src, BATADV_TVLV_TT, 1, tvlv_tt_data,
 				 tvlv_len);
 
-	goto out;
-
-unlock:
-	spin_unlock_bh(&bat_priv->tt.last_changeset_lock);
 out:
 	spin_unlock_bh(&bat_priv->tt.commit_lock);
 	batadv_orig_node_put(orig_node);
