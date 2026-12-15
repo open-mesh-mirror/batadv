@@ -234,11 +234,14 @@ void batadv_tvlv_container_unregister(struct batadv_priv *bat_priv,
  * @tvlv_value_len: tvlv container content length
  *
  * If a container of the same type and version was already registered the new
- * content is going to replace the old one.
+ * content is going to replace the old one. The old content stays registered
+ * when this fails.
+ *
+ * Return: %0 on success or a negative error code otherwise
  */
-void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
-				    u8 type, u8 version,
-				    void *tvlv_value, u16 tvlv_value_len)
+int batadv_tvlv_container_register(struct batadv_priv *bat_priv,
+				   u8 type, u8 version,
+				   void *tvlv_value, u16 tvlv_value_len)
 {
 	struct batadv_tvlv_container *tvlv_old;
 	struct batadv_tvlv_container *tvlv_new;
@@ -248,7 +251,7 @@ void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
 
 	tvlv_new = kzalloc(sizeof(*tvlv_new) + tvlv_value_len, GFP_ATOMIC);
 	if (!tvlv_new)
-		return;
+		return -ENOMEM;
 
 	tvlv_new->tvlv_hdr.version = version;
 	tvlv_new->tvlv_hdr.type = type;
@@ -268,6 +271,8 @@ void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
 
 	/* don't return reference to new tvlv_container */
 	batadv_tvlv_container_put(tvlv_new);
+
+	return 0;
 }
 
 /**

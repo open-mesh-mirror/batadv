@@ -13,9 +13,9 @@
 #include <linux/types.h>
 #include <uapi/linux/batadv_packet.h>
 
-void batadv_tvlv_container_register(struct batadv_priv *bat_priv,
-				    u8 type, u8 version,
-				    void *tvlv_value, u16 tvlv_value_len);
+int batadv_tvlv_container_register(struct batadv_priv *bat_priv,
+				   u8 type, u8 version,
+				   void *tvlv_value, u16 tvlv_value_len);
 int batadv_tvlv_container_ogm_append(struct batadv_priv *bat_priv,
 				     struct batadv_ogm_buf *ogm_buff);
 void batadv_tvlv_ogm_receive(struct batadv_priv *bat_priv,
