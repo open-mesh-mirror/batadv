@@ -1465,18 +1465,20 @@ out:
  *          function reserves the amount of space needed to send the entire
  *          local TT table. In case of success the value is updated with the
  *          real amount of reserved bytes
+ * @tvlv_max: maximum size of the TT TVLV
  *
  * Allocate the needed amount of memory for the entire TT TVLV and write its
  * header made up by one tvlv_tt_data object and a series of tvlv_tt_vlan_data
  * objects, one per active VLAN.
  *
- * Return: the size of the allocated buffer or %0 in case of failure.
+ * Return: the size of the allocated buffer or %0 in case of failure. It also
+ * fails when the TT TVLV is larger than @tvlv_max.
  */
 static u16
 batadv_tt_prepare_tvlv_local_data(struct batadv_priv *bat_priv,
 				  struct batadv_tvlv_tt_data **tt_data,
 				  struct batadv_tvlv_tt_change **tt_change,
-				  s32 *tt_len)
+				  s32 *tt_len, int tvlv_max)
 {
 	struct batadv_tvlv_tt_vlan_data *tt_vlan;
 	struct batadv_meshif_vlan *vlan;
@@ -1508,7 +1510,12 @@ batadv_tt_prepare_tvlv_local_data(struct batadv_priv *bat_priv,
 	if (*tt_len < 0)
 		*tt_len = batadv_tt_len(total_entries);
 
-	if (check_add_overflow(*tt_len, change_offset, &tvlv_len)) {
+	/* VLANs without entries are left out only after the allocation.
+	 * Reject a TT TVLV which is too large even without VLAN headers
+	 * right away
+	 */
+	if (*tt_len > tvlv_max - (int)sizeof(**tt_data) ||
+	    check_add_overflow(*tt_len, change_offset, &tvlv_len)) {
 		tvlv_len = 0;
 		*tt_len = 0;
 		goto out;
@@ -1543,6 +1550,13 @@ batadv_tt_prepare_tvlv_local_data(struct batadv_priv *bat_priv,
 	/* recalculate in case number of VLANs reduced */
 	change_offset = struct_size(*tt_data, vlan_data, num_vlan);
 	tvlv_len = *tt_len + change_offset;
+	if (tvlv_len > tvlv_max) {
+		kfree(*tt_data);
+		*tt_data = NULL;
+		tvlv_len = 0;
+		*tt_len = 0;
+		goto out;
+	}
 
 	(*tt_data)->num_vlan = htons(num_vlan);
 
@@ -1633,7 +1647,8 @@ static void batadv_tt_tvlv_container_update(struct batadv_priv *bat_priv,
 	}
 
 	tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv, &tt_data,
-						     &tt_change, &tt_diff_len);
+						     &tt_change, &tt_diff_len,
+						     U16_MAX);
 	if (!tvlv_len) {
 		/* the changes are lost and the other nodes have to request the
 		 * full table. Don't answer TT requests for the new TTVN with
@@ -4218,7 +4233,7 @@ static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
 		tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv,
 							     &tvlv_tt_data,
 							     &tt_change,
-							     &tt_len);
+							     &tt_len, U16_MAX);
 		if (!tt_len || !tvlv_len)
 			goto unlock;
 
@@ -4236,7 +4251,7 @@ static bool batadv_send_my_tt_response(struct batadv_priv *bat_priv,
 		tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv,
 							     &tvlv_tt_data,
 							     &tt_change,
-							     &tt_len);
+							     &tt_len, U16_MAX);
 		if (!tt_len || !tvlv_len)
 			goto out;
 
