@@ -1004,6 +1004,12 @@ struct batadv_priv_tt {
 	 */
 	atomic_t ogm_append_cnt;
 
+	/**
+	 * @ogm_tvlv_len: length of the TT TVLV in the registered container when
+	 * it carries changes, otherwise %0. Protected by @commit_lock
+	 */
+	u16 ogm_tvlv_len;
+
 	/** @local_changes: changes registered in an originator interval */
 	size_t local_changes;
 

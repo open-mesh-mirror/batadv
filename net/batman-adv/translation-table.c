@@ -1585,7 +1585,8 @@ static int batadv_tt_ogm_tvlv_max(struct batadv_priv *bat_priv)
 		tvlv_max -= sizeof(struct batadv_tvlv_mcast_data);
 	}
 
-	return tvlv_max;
+	/* never rebuild a TT container without changes (ogm_tvlv_len 0) */
+	return max(tvlv_max, 0);
 }
 
 /**
@@ -1594,10 +1595,13 @@ static int batadv_tt_ogm_tvlv_max(struct batadv_priv *bat_priv)
  * @bat_priv: the bat priv with all the mesh interface information
  * @changes_list: list of committed changes which will be consumed
  * @tt_diff_entries_num: number of entries in @changes_list
+ *
+ * Context: The caller must hold tt->commit_lock.
  */
 static void batadv_tt_tvlv_container_update(struct batadv_priv *bat_priv,
 					    struct list_head *changes_list,
 					    int tt_diff_entries_num)
+	__must_hold(&bat_priv->tt.commit_lock)
 {
 	struct batadv_tvlv_tt_change *tt_change;
 	struct batadv_tt_change_node *entry;
@@ -1609,6 +1613,9 @@ static void batadv_tt_tvlv_container_update(struct batadv_priv *bat_priv,
 	int tt_change_len = 0;
 	int tt_diff_len;
 	u16 tvlv_len;
+	int ret;
+
+	lockdep_assert_held(&bat_priv->tt.commit_lock);
 
 	tt_diff_len = batadv_tt_len(tt_diff_entries_num);
 
@@ -1698,12 +1705,17 @@ static void batadv_tt_tvlv_container_update(struct batadv_priv *bat_priv,
 	tvlv_len -= tt_extra_len;
 
 	/* the other nodes request the changes when they are not in the OGM */
-	if (tvlv_len > batadv_tt_ogm_tvlv_max(bat_priv))
+	if (tvlv_len > batadv_tt_ogm_tvlv_max(bat_priv)) {
 		tvlv_len -= tt_change_len;
+		tt_change_len = 0;
+	}
 
 container_register:
-	batadv_tvlv_container_register(bat_priv, BATADV_TVLV_TT, 1, tt_data,
-				       tvlv_len);
+	ret = batadv_tvlv_container_register(bat_priv, BATADV_TVLV_TT, 1,
+					     tt_data, tvlv_len);
+	/* the old TT container stays registered on failure */
+	if (!ret)
+		bat_priv->tt.ogm_tvlv_len = tt_change_len ? tvlv_len : 0;
 	kfree(tt_data);
 }
 
@@ -4908,6 +4920,7 @@ static void batadv_tt_local_commit_changes_nolock(struct batadv_priv *bat_priv)
 {
 	struct batadv_tt_change_node *tt_change_node;
 	LIST_HEAD(changes_list);
+	int ogm_tvlv_max;
 	int changes_num;
 
 	lockdep_assert_held(&bat_priv->tt.commit_lock);
@@ -4923,7 +4936,14 @@ static void batadv_tt_local_commit_changes_nolock(struct batadv_priv *bat_priv)
 	spin_unlock_bh(&bat_priv->tt.changes_list_lock);
 
 	if (changes_num == 0) {
-		if (!batadv_atomic_dec_not_zero(&bat_priv->tt.ogm_append_cnt))
+		ogm_tvlv_max = batadv_tt_ogm_tvlv_max(bat_priv);
+
+		/* the MTUs might have shrunk since the TT container was
+		 * registered. Rebuild it without the changes when it no longer
+		 * fits in an OGM
+		 */
+		if (!batadv_atomic_dec_not_zero(&bat_priv->tt.ogm_append_cnt) ||
+		    bat_priv->tt.ogm_tvlv_len > ogm_tvlv_max)
 			batadv_tt_tvlv_container_update(bat_priv, &changes_list,
 							changes_num);
 		return;
