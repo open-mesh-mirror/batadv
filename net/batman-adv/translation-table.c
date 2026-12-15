@@ -1594,12 +1594,18 @@ out:
  * can be registered at any time when their feature is built. Their maximum size
  * is therefore always kept free.
  *
+ * The other nodes forward the OGM on their own hard interfaces, whose MTUs are
+ * unknown. The OGM is therefore also limited by the mesh MTU. The mesh MTU is
+ * at most 1500 bytes unless the user raised it.
+ *
  * Return: maximum size of the TT TVLV in an OGM
  */
 static int batadv_tt_ogm_tvlv_max(struct batadv_priv *bat_priv)
 {
+	int mesh_mtu = READ_ONCE(bat_priv->mesh_iface->mtu);
 	int tvlv_max = READ_ONCE(bat_priv->ogm_size_max);
 
+	tvlv_max = min(tvlv_max, mesh_mtu);
 	tvlv_max -= max(sizeof(struct batadv_ogm_packet),
 			sizeof(struct batadv_ogm2_packet));
 	tvlv_max = min_t(int, tvlv_max, U16_MAX);
@@ -1642,37 +1648,52 @@ static void batadv_tt_tvlv_container_update(struct batadv_priv *bat_priv,
 	bool drop_changes = false;
 	size_t tt_extra_len = 0;
 	int tt_change_len = 0;
+	u16 tvlv_len = 0;
 	int tt_diff_len;
-	u16 tvlv_len;
+	int tvlv_max;
 	int ret;
 
 	lockdep_assert_held(&bat_priv->tt.commit_lock);
 
 	tt_diff_len = batadv_tt_len(tt_diff_entries_num);
 
-	/* if we have too many changes for one packet don't send any
-	 * and wait for the tt table request so we can reply with the full
-	 * (fragmented) table.
-	 *
-	 * The local change history should still be cleaned up so the next
-	 * TT round can start again with a clean state.
-	 */
-	if (tt_diff_len > bat_priv->mesh_iface->mtu) {
-		tt_diff_len = 0;
-		tt_diff_entries_num = 0;
-		drop_changes = true;
+	if (tt_diff_entries_num > 0) {
+		tvlv_max = batadv_tt_response_tvlv_max(bat_priv);
+		tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv, &tt_data,
+							     &tt_change,
+							     &tt_diff_len,
+							     tvlv_max);
+		if (!tvlv_len) {
+			/* if we have too many changes for one TT response (or
+			 * no memory for them) don't send any and wait for the
+			 * tt table request so we can reply with the full table.
+			 *
+			 * The local change history should still be cleaned up
+			 * so the next TT round can start again with a clean
+			 * state.
+			 */
+			tt_diff_len = 0;
+			tt_diff_entries_num = 0;
+			drop_changes = true;
+		}
 	}
 
-	tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv, &tt_data,
-						     &tt_change, &tt_diff_len,
-						     U16_MAX);
+	/* only the changes have to fit in a TT response. The TTVN and the CRCs
+	 * are announced in any case
+	 */
+	if (!tvlv_len)
+		tvlv_len = batadv_tt_prepare_tvlv_local_data(bat_priv, &tt_data,
+							     &tt_change,
+							     &tt_diff_len,
+							     U16_MAX);
+
 	if (!tvlv_len) {
 		/* the changes are lost and the other nodes have to request the
 		 * full table. Don't answer TT requests for the new TTVN with
 		 * the stale changeset of the previous TTVN. Without changes, the
 		 * TTVN was not incremented and the last changeset is still valid
 		 */
-		if (drop_changes || tt_diff_entries_num > 0) {
+		if (drop_changes) {
 			list_for_each_entry_safe(entry, safe, changes_list,
 						 list) {
 				list_del(&entry->list);
